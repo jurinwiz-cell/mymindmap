@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="비밀번호로 보호된 페이지입니다.">
+<title>잠긴 비서실</title>
+<style>
+  :root{
+    --bg:#f7efe4; --paper:#fffdf8; --ink:#3c2f24; --sub:#7b6552; --mute:#a08d79;
+    --line:#ebdfcd; --line-soft:#f3ebdd;
+    --wood:#8f6b4e; --wood-soft:#efdfc8;
+    --accent:#a76a3c; --accent-2:#c98a52; --accent-soft:#f6e6d3;
+    --ok:#3f7d5a; --ok-soft:#e6f1e8;
+    --lilac:#8b5cf6; --lilac-soft:#f0e9ff;
+    --warn:#b45309; --warn-soft:#fdf1df;
+    --info:#1f6f8b; --info-soft:#e7f2f6;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(80,56,32,.06), 0 12px 28px -20px rgba(80,56,32,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,'Segoe UI',sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1100px 520px at 4% -10%, #fdf2e2 0%, rgba(253,242,226,0) 62%),
+      radial-gradient(900px 480px at 104% -4%, #f0f7ea 0%, rgba(240,247,234,0) 58%),
+      radial-gradient(820px 520px at 46% 118%, #f6ecf8 0%, rgba(246,236,248,0) 60%);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  h1,h2,h3,p{margin:0}
+
+  /* ── 상단 고정 교차 내비게이션 ─────────────────── */
+  .xnav{
+    position:sticky;top:0;z-index:30;
+    background:rgba(252,246,237,.94);border-bottom:1px solid var(--line);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .xnav-in{
+    max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:2px;
+    padding:5px 10px;overflow:hidden;
+  }
+  .xnav-item{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 6px;border-radius:8px;font-size:11.5px;font-weight:650;letter-spacing:-.1px;
+    color:var(--sub);white-space:nowrap;transition:background .16s,color .16s;
+  }
+  .xnav-item .em{font-size:12px;line-height:1;flex:none}
+  .xnav-item:hover{background:#f3e8d9;color:var(--ink)}
+  .xnav-item[aria-current="page"]{background:var(--accent-soft);color:#8a4f22;font-weight:800;box-shadow:inset 0 0 0 1px #e8d3b7}
+  .xnav-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  @media (max-width:470px){
+    .xnav-in{padding:3px 4px;gap:0}
+    .xnav-item{font-size:10px;gap:2px;padding:6px 1px;letter-spacing:-.5px}
+    .xnav-item .em{font-size:10px}
+  }
+  @media (max-width:359px){ .xnav-item .em{display:none} .xnav-item{font-size:9.5px} }
+
+  /* ── 잠금 화면 ─────────────────────────────────── */
+  #lock{display:none}
+  body.locked #lock{
+    display:flex;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:22px;
+    background:radial-gradient(900px 500px at 40% 0%, #fdf3e4, #f4e9da 70%);
+  }
+  body.locked #app, body.locked .xnav{display:none !important}
+  .lock-card{
+    width:min(384px,100%);background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 26px 60px rgba(80,56,32,.18), 0 2px 6px rgba(80,56,32,.06);
+    padding:26px 24px 20px;text-align:center;
+  }
+  .lock-mark{
+    width:48px;height:48px;margin:0 auto 12px;border-radius:15px;display:grid;place-items:center;
+    background:var(--accent-soft);color:#9a5c2a;border:1px solid #e8d3b7;font-size:24px;
+  }
+  .lock-card h1{font-size:16px;margin:0 0 4px;letter-spacing:-.4px;font-weight:800}
+  .lock-sub{margin:0 0 16px;font-size:12px;color:var(--sub);letter-spacing:-.2px}
+  .lock-field{position:relative;display:flex;align-items:center}
+  .lock-field input{
+    width:100%;padding:12px 58px 12px 13px;border-radius:11px;border:1px solid var(--line);
+    background:#fdf8f0;font-size:14px;font-family:inherit;color:var(--ink);letter-spacing:.02em;
+  }
+  .lock-field input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff;border-color:#e2cbae}
+  .lock-field button{
+    position:absolute;right:8px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;font-size:11px;font-weight:700;color:var(--sub);cursor:pointer;
+  }
+  .lock-err{margin:8px 0 0;font-size:11.5px;color:#c0392b;min-height:16px}
+  .lock-remember{display:flex;align-items:center;gap:7px;margin:10px 0 12px;font-size:11.5px;color:var(--sub);justify-content:center}
+  .lock-btn{
+    width:100%;padding:12px;border:0;border-radius:11px;background:linear-gradient(160deg,#b97a45,#9c5f30);
+    color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:-.2px;
+  }
+  .lock-btn:disabled{opacity:.7;cursor:default}
+  .lock-foot{margin:14px 0 0;font-size:10.5px;color:var(--mute)}
+  .lock-shake{animation:shake .32s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* ── 틀 ────────────────────────────────────────── */
+  #app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:20px 22px 54px}
+  .top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:4px 2px 16px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .mark{
+    width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(150deg,#fffdf8,#f3e4cf);border:1px solid #e8d7bd;
+    box-shadow:0 1px 2px rgba(80,56,32,.06), inset 0 1px 0 #fff;
+  }
+  .brand h1{font-size:19px;line-height:1.2;letter-spacing:-.4px;font-weight:800}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--sub);letter-spacing:-.2px}
+  .top .meta{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);font-size:11.5px;color:var(--sub);font-weight:600;
+    box-shadow:0 1px 1px rgba(80,56,32,.03);white-space:nowrap;
+  }
+  .chip b{color:var(--ink);font-weight:750}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:#5f9e74;flex:none}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  @media (max-width:920px){ .layout{grid-template-columns:minmax(0,1fr)} }
+
+  /* ── 무대(평면도) ──────────────────────────────── */
+  .stage-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .stage{position:relative;background:#f4ead9;line-height:0}
+  .stage canvas{display:block;width:100%;height:auto;aspect-ratio:520/340}
+  .hud{position:absolute;inset:0;pointer-events:none}
+  .room-badge{
+    position:absolute;transform:translate(0,-50%);
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 7px;border-radius:999px;background:rgba(255,252,245,.88);
+    border:1px solid rgba(143,107,78,.28);color:#5e4632;font-weight:750;
+    font-size:clamp(8px,1.02vw,11.5px);letter-spacing:-.2px;line-height:1.5;
+    box-shadow:0 1px 2px rgba(80,56,32,.08);
+    white-space:nowrap;
+  }
+  .room-badge .em{font-size:1.05em}
+  .monitor{
+    position:absolute;background:linear-gradient(160deg,#1f3550,#16283d);color:#dbe9f7;
+    border:1px solid #10202f;border-radius:3px;overflow:hidden;
+    padding:2px 4px;line-height:1.25;display:flex;flex-direction:column;gap:1px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 6px 14px -10px rgba(20,30,50,.6);
+  }
+  .monitor .mh{font-size:clamp(5.5px,.72vw,8.5px);color:#8fc7ef;font-weight:800;letter-spacing:-.1px}
+  .monitor .mt{font-size:clamp(5.5px,.78vw,9.5px);font-weight:700;letter-spacing:-.2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .monitor .mn{font-size:clamp(5px,.66vw,8px);color:#9ad3b4}
+  .bubble{
+    position:absolute;transform:translate(-50%,-100%);max-width:min(152px,38vw);
+    background:#fffdf6;color:#463527;border:1px solid #e3d2ba;border-radius:10px;
+    padding:4px 8px;font-size:clamp(8.5px,1.12vw,12px);line-height:1.35;font-weight:650;letter-spacing:-.2px;
+    box-shadow:0 6px 16px -10px rgba(80,56,32,.5);opacity:0;transition:opacity .18s;white-space:normal;
+    text-align:center;word-break:keep-all;
+  }
+  .bubble.on{opacity:1}
+  .bubble::after{
+    content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
+    width:8px;height:8px;background:#fffdf6;border-right:1px solid #e3d2ba;border-bottom:1px solid #e3d2ba;
+    rotate:45deg;border-bottom-right-radius:2px;
+  }
+  .bubble[data-char="user"]{background:#fffaeb;border-color:#f0cf8a}
+  .bubble[data-char="user"]::after{background:#fffaeb;border-color:#f0cf8a}
+  .user-tag{
+    position:absolute;transform:translate(-50%,-100%);line-height:1.45;
+    display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;
+    background:#2f2418;color:#ffe6b0;font-size:clamp(7.5px,.95vw,10.5px);font-weight:800;
+    letter-spacing:-.2px;white-space:nowrap;box-shadow:0 2px 6px rgba(20,12,4,.28);
+  }
+  .user-tag::after{
+    content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
+    width:6px;height:6px;background:#2f2418;rotate:45deg;border-radius:1px;
+  }
+  .away-chip{
+    position:absolute;transform:translate(-50%,-50%);line-height:1.45;
+    padding:2px 7px;border-radius:999px;background:#fff3d6;border:1px solid #e7c578;color:#8a5c10;
+    font-size:clamp(7.5px,.95vw,10.5px);font-weight:750;white-space:nowrap;display:none;
+  }
+  .stage-foot{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px 12px;border-top:1px solid var(--line-soft);background:#fffcf6;
+    font-size:11px;color:var(--mute);
+  }
+  .stage-foot .em{font-size:12px}
+  .stage-foot b{color:var(--sub);font-weight:700}
+
+  /* ── 조작 버튼 ─────────────────────────────────── */
+  .ctl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line-soft);background:#fdf8f0}
+  .btn{
+    appearance:none;border:1px solid #e4d3ba;background:#fffdf8;color:#5b452f;
+    padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:750;letter-spacing:-.2px;
+    cursor:pointer;white-space:nowrap;transition:transform .1s, background .16s, box-shadow .16s;
+    box-shadow:0 1px 1px rgba(80,56,32,.05);
+  }
+  .btn:hover{background:#fbf1e2}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(160deg,#b97a45,#9d6031);border-color:#9a5f31;color:#fff;
+    box-shadow:0 2px 8px -4px rgba(120,70,30,.6)}
+  .btn.primary:hover{background:linear-gradient(160deg,#c0814c,#a46534)}
+  .btn.ghost{background:#fff;border-style:dashed}
+  .btn[aria-pressed="true"]{background:#fdf1df;border-color:#e2b978;color:#8a5c10}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ctl-hint{margin-left:auto;font-size:11px;color:var(--mute);letter-spacing:-.2px}
+  @media (max-width:520px){ .ctl-hint{display:none} .btn{flex:1 1 45%;text-align:center} }
+
+  /* ── 패널 ──────────────────────────────────────── */
+  .panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 13px 13px}
+  .left{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .agenda-card .agenda-item .det{color:var(--sub)}
+  .howto-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .howto-list li{font-size:11.5px;line-height:1.55;color:#5a4633;letter-spacing:-.2px;background:#faf5ea;border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px}
+  .howto-list b{font-weight:800;color:#4a3828}
+  .card-h{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+  .card-h h2{font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:#4a3828}
+  .card-h .hint{margin-left:auto;font-size:10.5px;color:var(--mute);letter-spacing:-.2px}
+  #miniWrap{position:relative}
+  #miniSvg{display:block;width:100%;height:auto;border-radius:11px;background:#f3e9da;border:1px solid var(--line)}
+  .mini-room{cursor:pointer}
+  .mini-room:hover{filter:brightness(1.04)}
+  .mini-room.active rect{stroke:#e0a63c;stroke-width:4}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;font-size:10.5px;color:var(--sub)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:-1px}
+  .legend .pin{width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #e0a63c}
+
+  .status-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:9px}
+  .status-row + .status-row{border-top:1px dashed var(--line-soft)}
+  .status-row .who{display:flex;align-items:center;gap:6px;min-width:0}
+  .status-row .av{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}
+  .status-row .nm{font-size:12px;font-weight:750;letter-spacing:-.2px;white-space:nowrap}
+  .status-row .nm .me{font-size:9.5px;color:#8a5c10;background:#fdf1df;border:1px solid #eed4a6;border-radius:5px;padding:0 4px;margin-left:4px;font-weight:800}
+  .status-row .st{margin-left:auto;text-align:right;font-size:10.5px;color:var(--sub);letter-spacing:-.2px;white-space:nowrap}
+  .status-row .st b{display:block;font-size:11px;color:#3f6b52;font-weight:750}
+  .status-row[data-away="1"] .st b{color:#9a6a12}
+
+  .agenda-item{display:flex;gap:8px;padding:7px 2px}
+  .agenda-item + .agenda-item{border-top:1px dashed var(--line-soft)}
+  .agenda-item .when{flex:none;width:66px;font-size:10.5px;font-weight:750;color:#8a5c10;letter-spacing:-.2px;line-height:1.5}
+  .agenda-item .body{min-width:0}
+  .agenda-item .ttl{font-size:11.5px;font-weight:750;letter-spacing:-.2px;line-height:1.4}
+  .agenda-item .det{font-size:10.5px;color:var(--sub);letter-spacing:-.2px;line-height:1.45;margin-top:1px}
+  .tagdot{display:inline-block;font-size:9.5px;font-weight:800;padding:0 4px;border-radius:4px;margin-right:4px;
+    background:#f3ead9;color:#7a5a36;vertical-align:1px}
+
+  .auto-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .auto-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;
+    background:#f7f4ec;border:1px solid var(--line);font-size:10.5px;font-weight:700;color:#5b4a38;
+    letter-spacing:-.2px;
+  }
+  .auto-badge .pulse{width:5px;height:5px;border-radius:50%;background:#57a173;animation:pulse 2.4s infinite}
+  .auto-badge span.t{color:#8a7660;font-weight:750}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+  .log{max-height:172px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+  .log-row{display:flex;gap:6px;font-size:11px;letter-spacing:-.2px;line-height:1.45;color:#4b3a2b}
+  .log-row .t{flex:none;width:34px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:10.5px}
+  .log-row .x{min-width:0}
+
+  .memo textarea{
+    width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+    padding:9px 10px;font-family:inherit;font-size:12px;color:var(--ink);background:#fdf9f1;
+    line-height:1.5;letter-spacing:-.2px;
+  }
+  .memo textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff;border-color:#e2cbae}
+  .memo-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .memo-note{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--mute);letter-spacing:-.2px;background:#f8f4ec;border-radius:8px;padding:7px 8px}
+  .memo-list{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .memo-item{background:#f8f3e9;border:1px solid var(--line-soft);border-radius:9px;padding:7px 8px;font-size:11px;line-height:1.45;letter-spacing:-.2px;color:#4b3a2b}
+  .memo-item .mh{display:flex;gap:6px;align-items:center;margin-bottom:3px}
+  .memo-item .mh time{font-size:10px;color:var(--mute)}
+  .memo-item .mh .sp{margin-left:auto;display:flex;gap:4px}
+  .mini-btn{border:1px solid var(--line);background:#fffdf8;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:750;color:var(--sub);cursor:pointer}
+  .mini-btn:hover{background:#f6ecdd}
+  .memo-empty{font-size:10.5px;color:var(--mute);padding:2px 2px 0}
+
+  /* ── 책꽂이 ────────────────────────────────────── */
+  .shelf-card{position:relative;margin-top:16px;background:linear-gradient(180deg,#fbf4e8,#f6ebd9);
+    border:1px solid #e8d7bd;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 14px 10px}
+  .shelf-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .shelf-h h2{font-size:13px;font-weight:800;letter-spacing:-.3px;color:#4a3828}
+  .shelf-h .hint{margin-left:auto;font-size:10.5px;color:var(--mute)}
+  .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+  .book{
+    position:relative;display:flex;gap:8px;align-items:center;text-align:left;
+    padding:9px 10px 9px 9px;border-radius:10px;background:#fffdf8;border:1px solid #e7d8c2;
+    box-shadow:inset 0 -3px 0 #f0e4d2;cursor:pointer;transition:transform .12s, box-shadow .16s;
+    font-family:inherit;color:inherit;width:100%;
+  }
+  .book:hover{transform:translateY(-2px);box-shadow:0 8px 18px -12px rgba(80,56,32,.5), inset 0 -3px 0 #f0e4d2}
+  .book[aria-pressed="true"]{border-color:#d9a865;box-shadow:inset 0 -3px 0 #e6cfa8, 0 0 0 2px #f4e3c8}
+  .book .sp{width:5px;align-self:stretch;border-radius:3px;flex:none;background:#dbbf98}
+  .book .em{font-size:17px;flex:none}
+  .book .bt{min-width:0}
+  .book .bt b{display:block;font-size:11.8px;font-weight:750;letter-spacing:-.3px;line-height:1.35}
+  .book .bt span{display:block;font-size:10px;color:var(--mute);letter-spacing:-.2px;margin-top:1px}
+  .shelf-detail{margin-top:10px;background:#fffdf8;border:1px solid #e7d8c2;border-radius:11px;padding:11px 12px}
+  .shelf-detail[hidden]{display:none}
+  .shelf-detail .sd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .shelf-detail .sd-h b{font-size:12.5px;font-weight:800;letter-spacing:-.3px}
+  .shelf-detail .sd-h .tag{font-size:9.5px;font-weight:800;color:#7a5a36;background:#f3ead9;border-radius:5px;padding:1px 5px}
+  .shelf-detail p{margin-top:5px;font-size:11.5px;line-height:1.55;color:#5a4633;letter-spacing:-.2px}
+  .shelf-detail .sd-f{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .foot{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--mute)}
+  .foot .lock-tag{margin-left:auto;background:#f2ead9;border:1px solid #e6d8c0;border-radius:999px;padding:3px 9px;font-weight:700;color:#7a5a36}
+  @media (max-width:520px){
+    #app{padding:14px 12px 40px}
+    .brand h1{font-size:17px}
+    .top{padding-bottom:12px}
+    .card{padding:11px}
+    .shelf-card{padding:12px 11px 8px}
+    .books{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px}
+  }
+  @media print{ .xnav,#lock,.ctl{display:none !important} }
+</style>
+</head>
+<body class="locked">
+
+<!-- 잠금 화면 — 배포본에서 OFFICE_LOCK이 있으면 body.locked로 보입니다 -->
+<div id="lock" aria-hidden="false">
+  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-mark" aria-hidden="true">🔒</div>
+    <h1 id="lockTitle">이랑 비서실 잠금</h1>
+    <p class="lock-sub">비밀번호를 입력하면 비서실 문이 열립니다.</p>
+    <form id="lockForm" autocomplete="off" novalidate>
+      <div class="lock-field">
+        <input id="lockPw" type="password" name="pw" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password" spellcheck="false">
+        <button type="button" id="lockShow" aria-label="비밀번호 보기" aria-pressed="false">보기</button>
+      </div>
+      <p class="lock-err" id="lockErr" role="alert" aria-live="polite"></p>
+      <label class="lock-remember"><input type="checkbox" id="lockRemember"> 이 기기에서 기억하기</label>
+      <button class="lock-btn" id="lockGo" type="submit">열기</button>
+    </form>
+    <p class="lock-foot">AES-256-GCM · PBKDF2-SHA256 <span id="lockIters">200,000</span>회</p>
+  </div>
+</div>
+
+<nav class="xnav" id="appNav" aria-label="이랑 앱 바로가기">
+  <div class="xnav-in">
+    <a class="xnav-item" data-app="home" href="../home/"><span class="em" aria-hidden="true">🏠</span><span class="lb">홈</span></a>
+    <a class="xnav-item" data-app="daily" href="../daily/"><span class="em" aria-hidden="true">📰</span><span class="lb">이랑 데일리</span></a>
+    <a class="xnav-item" data-app="weekly" href="../daily/#weekly"><span class="em" aria-hidden="true">📅</span><span class="lb">위클리 이랑</span></a>
+    <a class="xnav-item" data-app="mindmap" href="../"><span class="em" aria-hidden="true">🗺️</span><span class="lb">마인드맵</span></a>
+    <a class="xnav-item" data-app="kg" href="../kg/"><span class="em" aria-hidden="true">🕸️</span><span class="lb">지식그래프</span></a>
+    <a class="xnav-item" data-app="office" href="./" aria-current="page"><span class="em" aria-hidden="true">🏢</span><span class="lb">비서실</span></a>
+  </div>
+</nav>
+
+<main id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">🏢</span>
+      <div>
+        <h1>이랑 비서실</h1>
+        <p>2D 탑다운 비서실 — 캐릭터들이 일하고 쉬고 회의하는 다섯 개의 방</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="chip"><span class="dot" aria-hidden="true"></span><b id="todayLab">–</b></span>
+      <span class="chip">지금 <b id="clockLab">–</b></span>
+      <span class="chip" id="skyChip">🌤️ <b id="skyLab">–</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+   <div class="left">
+    <section class="stage-card" aria-label="비서실 평면도">
+      <div class="stage" id="stage">
+        <canvas id="floor" role="img" aria-label="이랑 비서실 평면도 — 오픈형 사무실·다용도 회의실·셀프카페·사랑방·놀이공간"></canvas>
+        <div class="hud" id="hud"></div>
+      </div>
+      <div class="ctl" role="toolbar" aria-label="비서실 조작">
+        <button class="btn primary" id="btnMeeting" type="button">📢 회의 소집</button>
+        <button class="btn" id="btnTea" type="button">☕ 티타임</button>
+        <button class="btn" id="btnWork" type="button">💼 업무 복귀</button>
+        <button class="btn ghost" id="btnAway" type="button" aria-pressed="true">🚗 외근 중 · 입실하기</button>
+        <span class="ctl-hint" id="ctlHint">동그란 캐릭터들이 스스로 걷고, 말풍선으로 오늘을 알려줍니다.</span>
+      </div>
+      <div class="stage-foot">
+        <span class="em" aria-hidden="true">🕰️</span>
+        <span id="footNow">–</span>
+        <span style="margin-left:auto" class="em" aria-hidden="true">🚪</span>
+        <b>현관</b> 왼쪽 복도 끝 · <b>현장(외근)</b> 건물 밖 좌측
+      </div>
+    </section>
+
+    <section class="card agenda-card" aria-labelledby="agendaTitle">
+      <div class="card-h"><h2 id="agendaTitle">📋 오늘의 안건 · 회의실 브리핑</h2><span class="hint" id="agendaN">–</span></div>
+      <div id="agendaList"></div>
+    </section>
+
+    <section class="card howto" aria-labelledby="howtoTitle">
+      <div class="card-h"><h2 id="howtoTitle">🧭 비서실 사용법 · 정적 웹앱 안내</h2><span class="hint">누르면 바로 움직입니다</span></div>
+      <ul class="howto-list">
+        <li><b>📢 회의 소집</b> — 네 캐릭터가 복도를 걸어 회의실로 모여, 오늘 안건을 말풍선으로 하나씩 브리핑합니다.</li>
+        <li><b>☕ 티타임 · 💼 업무 복귀</b> — 카페·사랑방으로 흩어져 쉬거나, 각자 책상으로 돌아가 일합니다.</li>
+        <li><b>🗺️ 위치 지도</b> — 방을 누르면 대표(나)가 그 방으로 이동하고, <b>현장</b>을 누르면 외근으로 나갑니다. 지도의 점이 실시간으로 따라 움직입니다.</li>
+        <li><b>📝 메모</b>는 이 브라우저(localStorage)에만 저장되는 시뮬레이션입니다. 실제 실행 지시는 피클 앱 채팅에서 말씀해 주세요.</li>
+      </ul>
+    </section>
+   </div>
+
+    <aside class="panel">
+      <section class="card">
+        <div class="card-h"><h2>🗺️ 위치 지도</h2><span class="hint">방을 누르면 나(대표) 이동</span></div>
+        <div id="miniWrap"></div>
+        <div class="legend" id="miniLegend"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>💬 비서실 현황</h2><span class="hint" id="modeLab">자율</span></div>
+        <div id="statusList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>⏱ 가동 중인 자동화</h2><span class="hint">매일·주기</span></div>
+        <div class="auto-grid" id="autoList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>📜 활동 로그</h2><span class="hint">최근 12건</span></div>
+        <div class="log" id="logList"></div>
+      </section>
+
+      <section class="card memo">
+        <div class="card-h"><h2>📝 메모 · 지시</h2><span class="hint">이 브라우저에만 저장</span></div>
+        <textarea id="memoText" placeholder="비서실에 남길 메모를 적어 주세요. (예: 내일 기차 시간 다시 확인)" aria-label="메모 입력"></textarea>
+        <div class="memo-actions">
+          <button class="btn primary" id="memoSave" type="button">메모 남기기</button>
+          <button class="btn" id="memoCopy" type="button">복사</button>
+          <button class="btn ghost" id="memoClear" type="button">지우기</button>
+        </div>
+        <p class="memo-note" id="memoNote">–</p>
+        <div class="memo-list" id="memoList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="shelf-card" aria-labelledby="shelfTitle">
+    <div class="shelf-h">
+      <h2 id="shelfTitle">📚 첨부파일 책꽂이</h2>
+      <span class="hint">카드를 누르면 설명과 함께 바로 열 수 있습니다</span>
+    </div>
+    <div class="books" id="books"></div>
+    <div class="shelf-detail" id="shelfDetail" hidden></div>
+  </section>
+
+  <footer class="foot">
+    <span id="footSrc">–</span>
+    <span class="lock-tag">🔒 AES-256-GCM</span>
+  </footer>
+</main>
+
+<script type="application/json" id="office-data"></script>
+
+<!-- 배포 빌드에서 build_encrypted.py 가 이 자리에 암호문(OFFICE_LOCK)을 심습니다 -->
+<script>const OFFICE_LOCK = {"v": 1, "alg": "AES-256-GCM", "kdf": {"name": "PBKDF2", "hash": "SHA-256", "iterations": 200000, "salt": "Vd2LsfVlLBABs2cJrfzqTw=="}, "iv": "6LqqwDAnxvgVDs8Q", "ct": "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", "aad": "office-room-v1", "fp": "89444ace94f6b307731722949f4ad87a", "hint": "", "built": "2026-11-29 10:14", "plainBytes": 5498};</script>
+
+<script>
+/* ============================================================
+   🏢 이랑 비서실 — 2D 탑다운 비서실 시뮬레이션
+   - 평문 빌드(index.html): OFFICE_LOCK 없음 → 내장 데이터로 바로 그린다.
+   - 배포 빌드(dist/index.html): 데이터 블록이 비고 OFFICE_LOCK 만 남는다.
+   ============================================================ */
+const LOCK = (typeof OFFICE_LOCK !== 'undefined' && OFFICE_LOCK) ? OFFICE_LOCK : null;
+const LS_REMEMBER = 'office_unlock_v1';
+const SS_UNLOCK = 'office_unlock_session_v1';
+const LS_MEMO = 'office_memos_v1';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
+function ssGet(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v){ try { sessionStorage.setItem(k, v); } catch (e) {} }
+function ssDel(k){ try { sessionStorage.removeItem(k); } catch (e) {} }
+
+/* ── 평면도 기하 ─────────────────────────────────────────── */
+const VW = 520, VH = 340;
+const ROOMS = {
+  office:   { key: 'office',   emoji: '💻', name: '오픈형 사무실', short: '사무', rect: [45, 73, 229, 98],  tone: '#dbe8f7', floor: '#ecd6b6' },
+  meeting:  { key: 'meeting',  emoji: '🗣️', name: '다용도 회의실', short: '회의', rect: [284, 73, 197, 98], tone: '#f9e2ea', floor: '#e9d3b4' },
+  cafe:     { key: 'cafe',     emoji: '☕', name: '셀프카페',     short: '카페', rect: [45, 202, 131, 125], tone: '#f4e3cc', floor: '#e5cba7' },
+  lounge:   { key: 'lounge',   emoji: '🛋️', name: '사랑방',       short: '사랑', rect: [186, 202, 146, 125], tone: '#e4eedb', floor: '#e8d3b2' },
+  play:     { key: 'play',     emoji: '🎮', name: '놀이공간',     short: '놀이', rect: [342, 202, 139, 125], tone: '#ebe2f8', floor: '#e6d0b0' }
+};
+const ROOM_KEYS = Object.keys(ROOMS);
+const CORRIDOR = { top: [45, 32, 464, 36], right: [486, 32, 23, 295], mid: [45, 176, 441, 21] };
+const OUTDOOR = [6, 8, 34, 324];
+
+const NODES = {
+  car:      [24, 136],
+  walk1:    [24, 52],
+  door:     [40, 52],
+  in0:      [70, 50],
+  t1:       [131, 50],
+  t2:       [300, 50],
+  t3:       [413, 50],
+  tr:       [500, 50],
+  r2:       [500, 189],
+  m5:       [470, 189],
+  m4:       [413, 189],
+  m3:       [363, 189],
+  m2:       [257, 189],
+  m1:       [75, 189],
+  oIn:      [131, 88],
+  oB:       [71, 174],
+  meetIn:   [363, 160],
+  cafeIn:   [75, 220],
+  loungeIn: [257, 220],
+  playIn:   [413, 220]
+};
+const ROOM_NODE = { office: 'oIn', meeting: 'meetIn', cafe: 'cafeIn', lounge: 'loungeIn', play: 'playIn', outside: 'car' };
+const EDGES = [
+  ['car', 'walk1'], ['walk1', 'door'], ['door', 'in0'], ['in0', 't1'],
+  ['t1', 't2'], ['t2', 't3'], ['t3', 'tr'], ['tr', 'r2'], ['r2', 'm5'],
+  ['m5', 'm4'], ['m4', 'm3'], ['m3', 'm2'], ['m2', 'm1'],
+  ['t1', 'oIn'], ['oIn', 'oB'], ['oB', 'm1'],
+  ['m3', 'meetIn'], ['m1', 'cafeIn'], ['m2', 'loungeIn'], ['m4', 'playIn']
+];
+const ADJ = {};
+for (const [a, b] of EDGES) { (ADJ[a] = ADJ[a] || []).push(b); (ADJ[b] = ADJ[b] || []).push(a); }
+
+function graphPath(a, b) {
+  if (a === b) return [NODES[a]];
+  const prev = { [a]: null }, q = [a];
+  while (q.length) {
+    const cur = q.shift();
+    if (cur === b) break;
+    for (const nx of (ADJ[cur] || [])) {
+      if (nx in prev) continue;
+      prev[nx] = cur; q.push(nx);
+    }
+  }
+  if (!(b in prev)) return [NODES[a], NODES[b]];
+  const seq = []; let cur = b;
+  while (cur) { seq.unshift(cur); cur = prev[cur]; }
+  return seq.map((k) => NODES[k].slice());
+}
+
+function nearestNode(x, y) {
+  let best = 't1', bd = Infinity;
+  for (const k in NODES) {
+    const [nx, ny] = NODES[k], d = (nx - x) ** 2 + (ny - y) ** 2;
+    if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+
+/* ── 캐릭터 · 자리 ───────────────────────────────────────── */
+const SEATS = {
+  meeting: { irang: [345, 88], editor: [415, 88], researcher: [415, 152], user: [380, 152] },
+  cafe:    { irang: [66, 236], editor: [96, 268], researcher: [128, 300], user: [96, 236] },
+  lounge:  { irang: [216, 262], editor: [252, 262], researcher: [212, 292], user: [252, 292] },
+  play:    { irang: [360, 264], editor: [396, 292], researcher: [432, 264], user: [396, 258] }
+};
+const DESK = {
+  irang:      [83, 112],
+  editor:     [83, 150],
+  researcher: [163, 112],
+  user:       [231, 118]
+};
+SEATS.office = DESK;
+const CHARS = [
+  { id: 'irang',      name: '이랑',   role: '비서실장', color: '#a78bfa', color2: '#c4b5fd', size: 1.00, seed: 0.4, speed: 96 },
+  { id: 'editor',     name: '에디터', role: '분신',     color: '#34d399', color2: '#a7f3d0', size: 0.84, seed: 1.9, speed: 102 },
+  { id: 'researcher', name: '리서처', role: '분신',     color: '#38bdf8', color2: '#bae6fd', size: 0.84, seed: 3.1, speed: 102 },
+  { id: 'user',       name: '나',     role: '대표',     color: '#e08a1f', color2: '#fcd98a', size: 1.14, seed: 0.9, speed: 92, boss: true }
+];
+
+/* ── 상태 ────────────────────────────────────────────────── */
+let DATA = null;
+const state = {
+  t: 0, mode: 'auto', auto: true, away: true, briefing: 0, briefTimer: null,
+  log: [], memos: [], phase: ''
+};
+const byId = {};
+for (const c of CHARS) {
+  Object.assign(c, {
+    x: DESK[c.id] ? DESK[c.id][0] : 24, y: DESK[c.id] ? DESK[c.id][1] : 150,
+    room: 'office', activity: 'work', path: [], destRoom: null, destActivity: 'work',
+    walking: false, walkT: 0, dir: 1, bubble: null, nextAt: 8 + Math.random() * 10,
+    restUntil: 0, stay: null
+  });
+  byId[c.id] = c;
+}
+byId.user.x = NODES.car[0]; byId.user.y = NODES.car[1];
+byId.user.room = 'outside'; byId.user.activity = 'away';
+
+const PLACE_LABEL = {
+  office: '사무실', meeting: '회의실', cafe: '카페', lounge: '사랑방', play: '놀이공간',
+  outside: '현장(외근)', corridor: '복도'
+};
+const ACT_LABEL = {
+  work: '일하는 중', coffee: '커피 타임', rest: '쉬는 중', play: '노는 중',
+  meeting: '회의 중', away: '외근 중', move: '이동 중'
+};
+
+/* ── 시간 · 하늘 ─────────────────────────────────────────── */
+function phaseOf(h) {
+  if (h >= 5 && h < 8) return 'dawn';
+  if (h >= 8 && h < 17) return 'day';
+  if (h >= 17 && h < 19.5) return 'sunset';
+  return 'night';
+}
+const PHASE_LABEL = { dawn: '아침', day: '낮', sunset: '노을', night: '밤' };
+const PHASE_EMOJI = { dawn: '🌅', day: '🌤️', sunset: '🌇', night: '🌙' };
+
+/* ── 데이터 렌더 (패널) ──────────────────────────────────── */
+function renderPanel(d) {
+  document.title = '이랑 비서실';
+  $('#todayLab').textContent = d.dateLabel || '';
+  $('#footSrc').textContent = '기준 · ' + (d.asOf || '') + (d.today ? ' · ' + d.today : '');
+
+  $('#agendaN').textContent = (d.agenda || []).length + '건';
+  $('#agendaList').innerHTML = (d.agenda || []).map((a) => `
+    <div class="agenda-item">
+      <div class="when">${esc(a.when)}</div>
+      <div class="body">
+        <div class="ttl"><span class="tagdot">${esc(a.tag || '')}</span>${esc(a.title)}</div>
+        ${a.detail ? `<div class="det">${esc(a.detail)}</div>` : ''}
+      </div>
+    </div>`).join('') || '<p class="memo-empty">안건이 없습니다.</p>';
+
+  $('#autoList').innerHTML = (d.automations || []).map((a) => `
+    <span class="auto-badge" title="${esc(a.note || '')}"><span class="pulse" aria-hidden="true"></span>
+      ${esc(a.name)} <span class="t">${esc(a.time)}</span></span>`).join('');
+
+  $('#memoNote').textContent = d.memoNote || '';
+  $('#footNow').textContent = d.nowLine || '';
+
+  // 오늘의 안건 첫 항목을 회의실 모니터에
+  const first = (d.agenda || [])[0];
+  const mon = $('#monitor');
+  if (first) {
+    $('#monTitle').textContent = first.title;
+    $('#monWhen').textContent = first.when + ' · 안건 ' + (d.agenda || []).length + '건';
+  }
+
+  $('#books').innerHTML = (d.bookshelf || []).map((b, i) => `
+    <button class="book" type="button" data-i="${i}" aria-pressed="false">
+      <span class="sp" aria-hidden="true"></span>
+      <span class="em" aria-hidden="true">${esc(b.emoji)}</span>
+      <span class="bt"><b>${esc(b.title)}</b><span>${esc(b.note || '')}</span></span>
+    </button>`).join('');
+
+  renderStatus(); renderLog(); renderMemos();
+  $('#miniLegend').innerHTML = CHARS.map((c) => c.id === 'user'
+    ? '<span><i class="pin"></i>' + esc(d.userName || '나') + '</span>'
+    : '<span><i style="background:' + c.color2 + ';box-shadow:inset 0 0 0 1px ' + c.color + '"></i>' + esc(c.name) + '</span>'
+  ).join('') + '<span><i style="background:#e7ded0"></i>복도</span>';
+}
+
+/* ── 활동 로그 ───────────────────────────────────────────── */
+function hhmm(d) {
+  const x = d || new Date();
+  return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+}
+function addLog(icon, text, at) {
+  state.log.unshift({ icon, text, t: at || hhmm() });
+  if (state.log.length > 40) state.log.length = 40;
+  renderLog();
+}
+function renderLog() {
+  $('#logList').innerHTML = state.log.slice(0, 12).map((l) => `
+    <div class="log-row"><span class="t">${esc(l.t)}</span><span class="x">${esc(l.icon)} ${esc(l.text)}</span></div>
+  `).join('') || '<p class="memo-empty">아직 기록이 없습니다.</p>';
+}
+
+/* ── 상태 패널 ───────────────────────────────────────────── */
+function renderStatus() {
+  const nm = (c) => c.id === 'user' ? (DATA && DATA.userName ? DATA.userName : '나') : c.name;
+  $('#statusList').innerHTML = CHARS.map((c) => `
+    <div class="status-row" data-id="${c.id}" data-away="${c.id === 'user' && c.activity === 'away' ? 1 : 0}">
+      <div class="who">
+        <span class="av" style="background:${c.color}" aria-hidden="true"></span>
+        <span class="nm">${esc(nm(c))}${c.id === 'user' ? '<span class="me">나</span>' : ''}</span>
+      </div>
+      <span class="st"><b>${esc(ACT_LABEL[c.activity] || '대기')}</b>${esc(PLACE_LABEL[c.room] || '이동 중')}</span>
+    </div>`).join('');
+}
+
+/* ── 메모 ────────────────────────────────────────────────── */
+function loadMemos() {
+  try { state.memos = JSON.parse(lsGet(LS_MEMO) || '[]'); } catch (e) { state.memos = []; }
+  if (!Array.isArray(state.memos)) state.memos = [];
+}
+function saveMemos() { lsSet(LS_MEMO, JSON.stringify(state.memos.slice(0, 30))); }
+function renderMemos() {
+  const box = $('#memoList');
+  if (!state.memos.length) { box.innerHTML = '<p class="memo-empty">저장된 메모가 없습니다.</p>'; return; }
+  box.innerHTML = state.memos.map((m, i) => `
+    <div class="memo-item">
+      <div class="mh"><time>${esc(m.t)}</time><span class="sp">
+        <button class="mini-btn" type="button" data-copy="${i}">복사</button>
+        <button class="mini-btn" type="button" data-del="${i}">삭제</button></span></div>
+      <div class="mt">${esc(m.text)}</div>
+    </div>`).join('');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+/* ── 말풍선 ──────────────────────────────────────────────── */
+function say(c, text, secs) {
+  if (!text) return;
+  c.bubble = { text, until: state.t + (secs || 4.4) };
+  const el = $('#bubble-' + c.id);
+  if (el) { el.textContent = text; el.classList.add('on'); }
+}
+function updateBubbles() {
+  for (const c of CHARS) {
+    const el = $('#bubble-' + c.id);
+    if (!el) continue;
+    if (c.bubble && state.t < c.bubble.until) {
+      el.classList.add('on');
+      const halfPct = Math.min(46, 78 / cwCss * 100);
+      el.style.left = Math.min(100 - halfPct, Math.max(halfPct, c.x / VW * 100)) + '%';
+      const topPct = Math.max(9, (c.y - 24) / VH * 100);
+      el.style.top = topPct + '%';
+    } else {
+      el.classList.remove('on');
+      if (c.bubble) c.bubble = null;
+    }
+  }
+}
+
+/* ── 이동 ────────────────────────────────────────────────── */
+function routeTo(c, room, seat, activity, bubbleText) {
+  const destNode = ROOM_NODE[room];
+  const start = (c.room === 'corridor') ? nearestNode(c.x, c.y) : (ROOM_NODE[c.room] || 'in0');
+  let pts;
+  if (c.room === room) {
+    pts = [[seat[0], seat[1]]];
+  } else {
+    pts = graphPath(start, destNode).slice();
+    pts.push([seat[0], seat[1]]);
+  }
+  c.path = pts;
+  c.destRoom = room;
+  c.destActivity = activity;
+  c.activity = 'move';
+  if (c.room !== room) c.room = 'corridor';
+  c.walking = true;
+  if (bubbleText) say(c, bubbleText, 3.6);
+}
+function onArrive(c) {
+  c.walking = false;
+  if (c.destRoom) { c.room = c.destRoom; c.activity = c.destActivity; c.destRoom = null; }
+  if (c.activity === 'coffee' || c.activity === 'rest' || c.activity === 'play') {
+    c.restUntil = state.t + 9 + Math.random() * 7;
+  }
+  if (c.activity === 'meeting') checkMeetingReady();
+  updateUserTag();
+}
+
+function pickSeat(room, id) {
+  const s = (SEATS[room] || {})[id];
+  if (s) return s;
+  const base = (SEATS[room] || {})[CHARS[0].id] || [80, 250];
+  return [base[0] + (Math.random() * 10 - 5), base[1] + (Math.random() * 8 - 4)];
+}
+
+function stepChar(c, dt) {
+  if (!c.path.length) { if (c.walking) onArrive(c); c.walking = false; return; }
+  const [tx, ty] = c.path[0];
+  const dx = tx - c.x, dy = ty - c.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.001) { c.path.shift(); return; }
+  const mv = c.speed * dt;
+  c.walking = true; c.walkT += dt;
+  if (Math.abs(dx) > 0.4) c.dir = dx > 0 ? 1 : -1;
+  if (d <= mv) {
+    c.x = tx; c.y = ty; c.path.shift();
+    if (!c.path.length) onArrive(c);
+  } else {
+    c.x += dx / d * mv; c.y += dy / d * mv;
+  }
+}
+
+/* ── 모드 ────────────────────────────────────────────────── */
+function chatter(place) {
+  const arr = ((DATA && DATA.chatter) || {})[place] || ['…'];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function setMode(mode, quiet) {
+  state.mode = mode;
+  if (state.briefTimer) { clearTimeout(state.briefTimer); state.briefTimer = null; }
+  state.briefing = 0;
+  if (mode === 'meeting') {
+    for (const c of CHARS) {
+      if (c.id === 'user' && c.activity === 'away') {
+        say(c, '외근 중 — 화상으로 들을게요 📱', 5);
+        continue;
+      }
+      routeTo(c, 'meeting', SEATS.meeting[c.id], 'meeting', c.id === 'user' ? '회의실로 갑니다' : null);
+    }
+    if (!quiet) addLog('📢', '회의 소집 — 다섯 개 방의 캐릭터를 회의실로 부릅니다');
+    $('#modeLab').textContent = '회의';
+  } else if (mode === 'tea') {
+    for (const c of CHARS) {
+      if (c.id === 'user' && c.activity === 'away') { continue; }
+      const place = c.id === 'researcher' ? 'lounge' : c.id === 'user' ? 'lounge' : 'cafe';
+      routeTo(c, place, SEATS[place][c.id], place === 'cafe' ? 'coffee' : 'rest',
+        c.id === 'user' ? '잠깐 쉬다 올게요' : chatter(place));
+    }
+    if (!quiet) addLog('☕', '티타임 — 카페와 사랑방으로 흩어집니다');
+    $('#modeLab').textContent = '티타임';
+  } else if (mode === 'work') {
+    for (const c of CHARS) {
+      if (c.id === 'user') {
+        if (c.activity === 'away') continue;
+        routeTo(c, 'office', DESK.user, 'work', null);
+        continue;
+      }
+      routeTo(c, 'office', DESK[c.id], 'work', null);
+    }
+    if (!quiet) addLog('💼', '업무 복귀 — 각자 책상으로 돌아갑니다');
+    $('#modeLab').textContent = '업무';
+  } else {
+    $('#modeLab').textContent = '자율';
+  }
+  renderStatus();
+}
+
+function checkMeetingReady() {
+  if (state.mode !== 'meeting' || state.briefing) return;
+  const waiting = CHARS.filter((c) => !(c.id === 'user' && c.activity === 'away') && c.room !== 'meeting');
+  if (waiting.length === 0) startBriefing();
+}
+
+function startBriefing() {
+  state.briefing = 1;
+  const items = (DATA && DATA.agenda) || [];
+  const speaker = byId.irang;
+  addLog('🗒️', '회의 시작 — 오늘의 안건 ' + items.length + '건을 브리핑합니다');
+  let i = 0;
+  const next = () => {
+    if (state.mode !== 'meeting') return;
+    if (i >= items.length) {
+      for (const c of CHARS) if (c !== speaker) c.bubble = null;
+      say(speaker, '이상입니다. 오늘 결정할 것은 두 가지예요!', 4.5);
+      addLog('✅', '브리핑 종료 — 오늘 결정할 것: 폐막식 참석 · 자정 마감 신청');
+      state.briefing = 2;
+      return;
+    }
+    const it = items[i++];
+    for (const c of CHARS) if (c !== speaker) c.bubble = null;
+    say(speaker, it.when + ' · ' + it.title, 3.0);
+    addLog('📌', it.when + ' ' + it.title);
+    state.briefTimer = setTimeout(next, 3100);
+  };
+  next();
+}
+
+function toggleAway(force) {
+  const u = byId.user;
+  const goAway = (typeof force === 'boolean') ? force : u.activity !== 'away';
+  state.away = goAway;
+  if (goAway) {
+    if (u.activity === 'away') return;
+    routeTo(u, 'outside', NODES.car, 'away', '현장 다녀올게요 🚗');
+    addLog('🚗', '대표 외근 — 현장으로 나갑니다 (현관 → 좌측 현장)');
+  } else {
+    if (u.activity !== 'away') return;
+    u.x = NODES.car[0]; u.y = NODES.car[1]; u.room = 'outside';
+    routeTo(u, 'office', DESK.user, 'work', '들어갑니다 — 보고 받을게요');
+    addLog('🏢', '대표 입실 — 사무실 지정석으로 들어옵니다');
+  }
+  updateUserTag(); renderStatus();
+}
+
+function actFor(room) {
+  return room === 'cafe' ? 'coffee' : room === 'lounge' ? 'rest' : room === 'play' ? 'play' : room === 'meeting' ? 'meeting' : 'work';
+}
+
+function moveUserTo(room) {
+  const u = byId.user;
+  if (room === 'outside') { toggleAway(true); return; }
+  if (!ROOMS[room]) return;
+  if (u.activity === 'away') {
+    // 밖에서 바로 그 방으로 들어간다
+    u.x = NODES.car[0]; u.y = NODES.car[1];
+    u.room = 'outside';
+    routeTo(u, room, pickSeat(room, 'user'), actFor(room), '바로 그 방으로 갈게요');
+    state.away = false;
+    addLog('📍', '지도에서 ' + ROOMS[room].name + '으로 이동 — 대표 입실');
+  } else {
+    routeTo(u, room, pickSeat(room, 'user'), actFor(room), ROOMS[room].name + '으로 갑니다');
+  }
+  updateUserTag(); renderStatus();
+}
+
+function updateUserTag() {
+  const u = byId.user;
+  const tag = $('#userTag');
+  if (!tag) return;
+  const away = u.activity === 'away';
+  tag.textContent = (DATA && DATA.userName ? DATA.userName : '나') + (away ? ' · 🚗 외근 중' : ' · 상주');
+  $('#awayChip').style.display = away ? 'inline-flex' : 'none';
+  const btn = $('#btnAway');
+  btn.textContent = away ? '🚗 외근 중 · 입실하기' : '🏢 상주 중 · 외근 보내기';
+  btn.setAttribute('aria-pressed', String(away));
+}
+
+/* ── 자율 행동 ───────────────────────────────────────────── */
+function autoTick(dt) {
+  if (!state.auto || state.mode !== 'auto') return;
+  for (const c of CHARS) {
+    if (c.path.length) continue;
+    if (c.id === 'user') {
+      c.nextAt -= dt;
+      if (c.nextAt <= 0) {
+        c.nextAt = 24 + Math.random() * 20;
+        if (c.activity === 'away') continue;
+        if (c.activity === 'work') {
+          const r = Math.random();
+          const dest = r < 0.45 ? 'lounge' : r < 0.8 ? 'cafe' : 'play';
+          routeTo(c, dest, pickSeat(dest, 'user'), dest === 'cafe' ? 'coffee' : dest === 'lounge' ? 'rest' : 'play', chatter(dest));
+        } else {
+          routeTo(c, 'office', DESK.user, 'work');
+        }
+      }
+      continue;
+    }
+    if (c.activity === 'meeting') continue;
+    if (c.activity === 'coffee' || c.activity === 'rest' || c.activity === 'play') {
+      if (c.restUntil && state.t > c.restUntil) {
+        routeTo(c, 'office', DESK[c.id], 'work');
+        c.nextAt = 18 + Math.random() * 14;
+      }
+      continue;
+    }
+    c.nextAt -= dt;
+    if (c.nextAt <= 0) {
+      const r = Math.random();
+      if (r < 0.55) {
+        const dest = r < 0.26 ? 'cafe' : r < 0.42 ? 'lounge' : 'play';
+        const act = dest === 'cafe' ? 'coffee' : dest === 'lounge' ? 'rest' : 'play';
+        routeTo(c, dest, pickSeat(dest, c.id), act, chatter(dest));
+      } else {
+        say(c, chatter('office'), 3.2);
+        c.nextAt = 14 + Math.random() * 10;
+      }
+    }
+  }
+}
+
+/* ── 그리기 ──────────────────────────────────────────────── */
+const C = {
+  wall: '#9b7454', wallHi: '#b28a68', wallDark: '#7d5b3f',
+  line: 'rgba(120,90,60,.16)', shadow: 'rgba(90,63,38,.16)'
+};
+const bg = document.createElement('canvas');
+let S = 1, cwCss = 700;
+
+function rr(g, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + rad, y);
+  g.arcTo(x + w, y, x + w, y + h, rad);
+  g.arcTo(x + w, y + h, x, y + h, rad);
+  g.arcTo(x, y + h, x, y, rad);
+  g.arcTo(x, y, x + w, y, rad);
+  g.closePath();
+}
+function fillRR(g, x, y, w, h, r, color) { rr(g, x, y, w, h, r); g.fillStyle = color; g.fill(); }
+
+function woodFloor(g, x, y, w, h, base) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = base; g.fillRect(x, y, w, h);
+  g.strokeStyle = 'rgba(120,84,50,.13)'; g.lineWidth = 0.7;
+  for (let yy = y + 7; yy < y + h; yy += 8) {
+    g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke();
+  }
+  g.strokeStyle = 'rgba(120,84,50,.08)';
+  for (let i = 0, yy = y; yy < y + h; yy += 8, i++) {
+    const off = (i % 2) * 26;
+    for (let xx = x + off; xx < x + w; xx += 52) {
+      g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, Math.min(yy + 8, y + h)); g.stroke();
+    }
+  }
+  g.restore();
+}
+
+function drawSky(g, x, y, w, h, phase) {
+  const grad = g.createLinearGradient(x, y, x, y + h);
+  if (phase === 'dawn') { grad.addColorStop(0, '#f7c58b'); grad.addColorStop(0.6, '#ffe3bd'); grad.addColorStop(1, '#fff2dc'); }
+  else if (phase === 'day') { grad.addColorStop(0, '#9fd0f5'); grad.addColorStop(0.65, '#cfe9fb'); grad.addColorStop(1, '#eaf6ff'); }
+  else if (phase === 'sunset') { grad.addColorStop(0, '#e98a5a'); grad.addColorStop(0.55, '#f8b47e'); grad.addColorStop(1, '#ffe1b7'); }
+  else { grad.addColorStop(0, '#1e2a4d'); grad.addColorStop(0.7, '#33406b'); grad.addColorStop(1, '#4d5b86'); }
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = grad; g.fillRect(x, y, w, h);
+
+  if (phase === 'night') {
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 9; i++) {
+      const sx = x + ((i * 37) % Math.max(1, w - 6)) + 3, sy = y + ((i * 11) % Math.max(1, h - 10)) + 3;
+      g.fillRect(sx, sy, 1, 1);
+    }
+    g.fillStyle = '#fdf6dc';
+    g.beginPath(); g.arc(x + w * 0.78, y + h * 0.32, 4.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(253,246,220,.25)';
+    g.beginPath(); g.arc(x + w * 0.78, y + h * 0.32, 7.4, 0, Math.PI * 2); g.fill();
+  } else {
+    const sunX = phase === 'dawn' ? x + w * 0.22 : phase === 'sunset' ? x + w * 0.8 : x + w * 0.62;
+    const sunY = phase === 'dawn' ? y + h * 0.62 : phase === 'sunset' ? y + h * 0.58 : y + h * 0.3;
+    g.fillStyle = phase === 'day' ? 'rgba(255,247,204,.95)' : 'rgba(255,226,160,.95)';
+    g.beginPath(); g.arc(sunX, sunY, phase === 'day' ? 4 : 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.78)';
+    [[0.18, 0.34, 9, 3], [0.44, 0.22, 12, 3.4], [0.66, 0.5, 8, 2.6]].forEach(([cx, cy, cw, ch]) => {
+      fillRR(g, x + w * cx, y + h * cy, cw, ch, ch / 2, 'rgba(255,255,255,.8)');
+    });
+  }
+
+  // 건물 실루엣
+  const baseY = y + h;
+  const blds = [[0.03, 0.42, 0.14], [0.2, 0.28, 0.12], [0.34, 0.5, 0.1], [0.47, 0.34, 0.16], [0.65, 0.46, 0.12], [0.8, 0.3, 0.13]];
+  for (const [bx, bh, bw] of blds) {
+    const bwPx = w * bw, bhPx = h * bh, bxp = x + w * bx, byp = baseY - bhPx;
+    g.fillStyle = phase === 'night' ? 'rgba(18,24,44,.92)' : phase === 'sunset' ? 'rgba(120,80,70,.5)' : 'rgba(120,130,150,.42)';
+    g.fillRect(bxp, byp, bwPx, bhPx);
+    if (phase === 'night') {
+      g.fillStyle = 'rgba(255,214,120,.9)';
+      for (let wy = byp + 2; wy < baseY - 2; wy += 4) {
+        for (let wx = bxp + 2; wx < bxp + bwPx - 2; wx += 4) {
+          if (((wx * 7 + wy * 3) | 0) % 5 === 0) g.fillRect(wx, wy, 1.4, 1.4);
+        }
+      }
+    }
+  }
+  g.restore();
+}
+
+function drawWindows(g, phase) {
+  const y = 8, h = 24;
+  const pane = [[58, 168], [186, 296], [314, 424], [442, 500]];
+  // 창틀 기둥
+  g.fillStyle = C.wall;
+  g.fillRect(40, 8, 18, h);
+  g.fillRect(168, 8, 18, h);
+  g.fillRect(296, 8, 18, h);
+  g.fillRect(424, 8, 18, h);
+  g.fillRect(500, 8, 14, h);
+  for (const [x1, x2] of pane) {
+    drawSky(g, x1, y, x2 - x1, h, phase);
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.6;
+    g.strokeRect(x1 + 0.4, y + 0.4, x2 - x1 - 0.8, h - 0.8);
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1;
+    const mid = (x1 + x2) / 2;
+    g.beginPath(); g.moveTo(mid, y); g.lineTo(mid, y + h); g.stroke();
+    g.beginPath(); g.moveTo(x1, y + h / 2); g.lineTo(x2, y + h / 2); g.stroke();
+  }
+  // 창턱
+  g.fillStyle = '#d9b98f'; g.fillRect(40, 30, 474, 3.4);
+  g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(40, 33.4, 474, 1.6);
+}
+
+function wallH(g, x1, x2, y, thick, gaps) {
+  const segs = [];
+  let cur = x1;
+  for (const [gx1, gx2] of (gaps || []).slice().sort((a, b) => a[0] - b[0])) {
+    if (gx1 > cur) segs.push([cur, gx1]);
+    cur = Math.max(cur, gx2);
+  }
+  if (cur < x2) segs.push([cur, x2]);
+  for (const [a, b] of segs) {
+    g.fillStyle = C.wall; g.fillRect(a, y, b - a, thick);
+    g.fillStyle = C.wallHi; g.fillRect(a, y, b - a, 1);
+    g.fillStyle = 'rgba(60,40,25,.18)'; g.fillRect(a, y + thick - 1, b - a, 1);
+  }
+}
+function wallV(g, y1, y2, x, thick, gaps) {
+  const segs = [];
+  let cur = y1;
+  for (const [gy1, gy2] of (gaps || []).slice().sort((a, b) => a[0] - b[0])) {
+    if (gy1 > cur) segs.push([cur, gy1]);
+    cur = Math.max(cur, gy2);
+  }
+  if (cur < y2) segs.push([cur, y2]);
+  for (const [a, b] of segs) {
+    g.fillStyle = C.wall; g.fillRect(x, a, thick, b - a);
+    g.fillStyle = C.wallHi; g.fillRect(x, a, 1, b - a);
+    g.fillStyle = 'rgba(60,40,25,.18)'; g.fillRect(x + thick - 1, a, 1, b - a);
+  }
+}
+
+/* 가구 */
+function desk(g, x, y, w, h, boss) {
+  g.fillStyle = 'rgba(90,63,38,.14)'; fillRR(g, x + 1, y + h - 1, w, 3, 2, 'rgba(90,63,38,.14)');
+  fillRR(g, x, y, w, h, 2.5, boss ? '#b98a58' : '#c99a68');
+  fillRR(g, x, y, w, h - 3, 2.5, boss ? '#d9ab77' : '#e2b687');
+  g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x + 2, y + 1, w - 4, 1);
+  // 모니터
+  const mw = Math.min(16, w * 0.34), mx = x + w / 2 - mw / 2, my = y + 4;
+  fillRR(g, mx - 1, my - 1, mw + 2, mw * 0.62 + 2, 1.5, '#3a4250');
+  g.fillStyle = '#7fa9d6'; g.fillRect(mx, my, mw, mw * 0.58);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(mx, my, mw, 1.2);
+  // 키보드 · 서류
+  g.fillStyle = '#f5efe4'; g.fillRect(x + w / 2 - 7, y + h - 8, 14, 4);
+  g.fillStyle = '#fffdf6'; g.fillRect(x + 3, y + h - 9, 6, 6);
+  g.strokeStyle = 'rgba(120,90,60,.25)'; g.lineWidth = 0.5; g.strokeRect(x + 3, y + h - 9, 6, 6);
+  if (boss) {
+    g.fillStyle = '#f6e3b6'; g.fillRect(x + w - 16, y + h - 8, 11, 3.4);
+    g.fillStyle = '#8a5c10'; g.fillRect(x + w - 14.5, y + h - 7, 8, 1);
+  }
+}
+function chair(g, x, y, back) {
+  g.fillStyle = 'rgba(90,63,38,.12)';
+  g.beginPath(); g.ellipse(x, y + 3, 6, 2.4, 0, 0, Math.PI * 2); g.fill();
+  fillRR(g, x - 4.6, y - 3.4, 9.2, 8, 2.6, '#b9c6d6');
+  fillRR(g, x - 3.4, y - 2.4, 6.8, 4, 1.6, '#cfdae6');
+  if (back !== false) { fillRR(g, x - 4.6, y + (back === 'up' ? -6.6 : 4.6), 9.2, 2.6, 1.2, '#a8b7c8'); }
+}
+function shelf(g, x, y, w, h) {
+  fillRR(g, x, y, w, h, 1.5, '#a97f56');
+  g.fillStyle = '#c9a377'; g.fillRect(x + 1.2, y + 1.2, w - 2.4, h - 2.4);
+  const books = ['#c86a5a', '#5f8fbf', '#d8b25c', '#7aa878', '#9b7ac9', '#d08f5c'];
+  const rows = Math.max(1, Math.floor(h / 9));
+  for (let r = 0; r < rows; r++) {
+    const by = y + 3 + r * 9;
+    g.fillStyle = '#8a6544'; g.fillRect(x + 1.4, by + 6.4, w - 2.8, 1);
+    let bx = x + 2.2;
+    let i = 0;
+    while (bx < x + w - 3) {
+      const bw = 1.6 + ((i * 7 + r * 3) % 3) * 0.7;
+      const bh = 4.6 + ((i * 5 + r) % 3) * 0.5;
+      g.fillStyle = books[(i + r) % books.length];
+      g.fillRect(bx, by + 6.4 - bh, bw, bh);
+      bx += bw + 0.8; i++;
+    }
+  }
+}
+function plant(g, x, y) {
+  g.fillStyle = 'rgba(90,63,38,.14)';
+  g.beginPath(); g.ellipse(x, y + 3, 5, 2, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#b97a4e'; rr(g, x - 3, y - 1, 6, 5, 1.4); g.fill();
+  g.fillStyle = '#7aa86a';
+  [[-2.6, -4, 3], [2.4, -4.6, 2.6], [0, -7, 3.2], [-3.4, -1.4, 2.2], [3.2, -1.6, 2.2]].forEach(([dx, dy, r]) => {
+    g.beginPath(); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); g.fill();
+  });
+  g.fillStyle = '#95c47c';
+  g.beginPath(); g.arc(x - 1, y - 7.4, 1.8, 0, Math.PI * 2); g.fill();
+}
+function rug(g, x, y, w, h, color, border) {
+  fillRR(g, x, y, w, h, 4, color);
+  g.strokeStyle = border || 'rgba(255,255,255,.55)'; g.lineWidth = 1;
+  rr(g, x + 2.4, y + 2.4, w - 4.8, h - 4.8, 3); g.stroke();
+}
+function roundTable(g, cx, cy, r) {
+  g.fillStyle = 'rgba(90,63,38,.14)';
+  g.beginPath(); g.ellipse(cx, cy + r * 0.5, r * 0.95, r * 0.35, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = '#d7b189'; g.fill();
+  g.beginPath(); g.arc(cx, cy, r - 1.8, 0, Math.PI * 2); g.fillStyle = '#e7c7a4'; g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 0.8;
+  g.beginPath(); g.arc(cx, cy, r - 3.4, 0, Math.PI * 2); g.stroke();
+}
+function mug(g, x, y, color) {
+  g.fillStyle = color || '#fffdf6';
+  rr(g, x - 1.8, y - 2, 3.6, 3.2, 0.8); g.fill();
+  g.fillStyle = '#8a5a33'; g.fillRect(x - 1.4, y - 1.6, 2.8, 1);
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.5;
+  g.beginPath(); g.arc(x + 2.2, y - 0.6, 1.1, -1.2, 1.2); g.stroke();
+}
+function sofa(g, x, y, w, h) {
+  fillRR(g, x, y, w, h, 3.4, '#a9c79f');
+  fillRR(g, x + 1.4, y + 1.4, w - 2.8, h - 2.8, 2.8, '#c3dcb6');
+  if (w > h) {
+    const n = Math.max(2, Math.round(w / 22));
+    for (let i = 1; i < n; i++) {
+      g.strokeStyle = 'rgba(120,150,110,.5)'; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x + (w / n) * i, y + 2); g.lineTo(x + (w / n) * i, y + h - 1); g.stroke();
+    }
+  } else {
+    const n = Math.max(2, Math.round(h / 22));
+    for (let i = 1; i < n; i++) {
+      g.strokeStyle = 'rgba(120,150,110,.5)'; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x + 2, y + (h / n) * i); g.lineTo(x + w - 1, y + (h / n) * i); g.stroke();
+    }
+  }
+}
+function coffeeMachine(g, x, y) {
+  fillRR(g, x, y, 14, 13, 1.6, '#4b5157');
+  g.fillStyle = '#2f3438'; g.fillRect(x + 1.6, y + 1.6, 10.8, 4.4);
+  g.fillStyle = '#c8d4dd'; g.fillRect(x + 3, y + 7, 2.4, 2.4);
+  g.fillStyle = '#9aa7b1'; g.fillRect(x + 8, y + 7, 2.4, 2.4);
+  g.fillStyle = '#e6e0d5'; g.fillRect(x + 5.2, y + 9.6, 3.6, 2.2); // 컵
+  g.fillStyle = '#6b4a2a'; g.fillRect(x + 5.6, y + 9.9, 2.8, 0.9);
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 1.4, y + 1, 11, 0.8);
+}
+function menuBoard(g, x, y, w, h) {
+  fillRR(g, x, y, w, h, 1.4, '#5d4a35');
+  fillRR(g, x + 1, y + 1, w - 2, h - 2, 1, '#3f5546');
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  g.fillRect(x + 3, y + 3, w * 0.42, 1.4);
+  g.fillStyle = 'rgba(255,255,255,.6)';
+  for (let i = 0; i < 3; i++) {
+    g.fillRect(x + 3, y + 6 + i * 3.2, w * (0.6 - i * 0.1), 1);
+    g.fillRect(x + w - 8, y + 6 + i * 3.2, 5, 1);
+  }
+}
+function barCounter(g, x, y, w, h) {
+  fillRR(g, x, y, w, h, 2, '#a97f56');
+  fillRR(g, x, y, w, h - 4, 2, '#c9a377');
+  g.fillStyle = '#8a6544'; g.fillRect(x + 1, y + h - 5, w - 2, 1.6);
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x + 2, y + 1, w - 4, 1);
+}
+function tv(g, x, y, w, h) {
+  fillRR(g, x - 1.4, y - 1.4, w + 2.8, h + 2.8, 2, '#3a3f4a');
+  g.fillStyle = '#1d2b3f'; g.fillRect(x, y, w, h);
+  const gr = g.createLinearGradient(x, y, x + w, y + h);
+  gr.addColorStop(0, '#2f5f8f'); gr.addColorStop(1, '#3f8f7a');
+  g.fillStyle = gr; g.fillRect(x + 1.4, y + 1.4, w - 2.8, h - 2.8);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 1.4, y + 1.4, w - 2.8, 1);
+}
+function beanbag(g, x, y) {
+  g.fillStyle = 'rgba(90,63,38,.13)';
+  g.beginPath(); g.ellipse(x, y + 2, 8, 2.6, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(x, y - 2, 8.4, 6, 0, 0, Math.PI * 2); g.fillStyle = '#cbb6e8'; g.fill();
+  g.beginPath(); g.ellipse(x - 1, y - 3.4, 5.2, 3.4, 0, 0, Math.PI * 2); g.fillStyle = '#ddcdf2'; g.fill();
+}
+function monitorWall(g, x, y, w, h) {
+  fillRR(g, x - 1.6, y - 1.6, w + 3.2, h + 3.2, 2, '#2c3340');
+  g.fillStyle = '#17263a'; g.fillRect(x, y, w, h);
+  const gr = g.createLinearGradient(x, y, x + w, y + h);
+  gr.addColorStop(0, '#2b5580'); gr.addColorStop(1, '#215063');
+  g.fillStyle = gr; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 2, y + 2, w - 4, 1);
+}
+function whiteboard(g, x, y, w, h) {
+  fillRR(g, x, y, w, h, 1.4, '#cdbda6');
+  g.fillStyle = '#fbfdfd'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = '#8fb6d8';
+  g.fillRect(x + 3, y + 3.4, w * 0.5, 1.2);
+  g.fillStyle = '#c98f8f'; g.fillRect(x + 3, y + 6.2, w * 0.34, 1.2);
+  g.fillStyle = '#9dbf9a'; g.fillRect(x + 3, y + 9, w * 0.42, 1.2);
+}
+function boardTable(g, cx, cy) {
+  g.fillStyle = 'rgba(90,63,38,.13)';
+  g.beginPath(); g.ellipse(cx, cy + 5, 15, 4, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(cx, cy, 14, 0, Math.PI * 2); g.fillStyle = '#d7b189'; g.fill();
+  g.beginPath(); g.arc(cx, cy, 12.4, 0, Math.PI * 2); g.fillStyle = '#e8cbaa'; g.fill();
+  const cols = ['#c96a5a', '#5f8fbf', '#d8b25c', '#7aa878'];
+  cols.forEach((c, i) => {
+    const a = i * Math.PI / 2 + 0.6;
+    g.fillStyle = c;
+    g.beginPath(); g.arc(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7, 2.2, 0, Math.PI * 2); g.fill();
+  });
+}
+
+function drawScene(g, phase) {
+  // 바탕 · 야외
+  g.fillStyle = '#f2e8d9'; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = '#e6dbc9'; g.fillRect(OUTDOOR[0], OUTDOOR[1], OUTDOOR[2], OUTDOOR[3]);
+  g.fillStyle = '#d9cbb6';
+  for (let y = OUTDOOR[1] + 6; y < OUTDOOR[1] + OUTDOOR[3]; y += 16) g.fillRect(OUTDOOR[0], y, OUTDOOR[2], 0.8);
+  // 차도
+  g.fillStyle = '#cbbeaa'; g.fillRect(6, 8, 5, 324);
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  for (let y = 14; y < 326; y += 18) g.fillRect(8, y, 1.6, 9);
+  // 가로수 · 가로등
+  g.fillStyle = '#8a6f52'; g.fillRect(20, 20, 2, 14);
+  g.fillStyle = '#7aa86a';
+  [[0, -2, 5], [-4, 1, 4], [4, 1, 4.4], [0, -6, 3.6]].forEach(([dx, dy, r]) => {
+    g.beginPath(); g.arc(21 + dx, 20 + dy, r, 0, Math.PI * 2); g.fill();
+  });
+  // 주차된 차 (현장)
+  fillRR(g, 11, 96, 22, 15, 3.4, '#c8756a');
+  fillRR(g, 14, 89, 16, 9, 3, '#d98b7f');
+  g.fillStyle = '#cfe3ee'; g.fillRect(16, 91, 12, 5);
+  g.fillStyle = '#3b3b3b';
+  g.beginPath(); g.arc(16, 112, 2.4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(29, 112, 2.4, 0, Math.PI * 2); g.fill();
+  // 현관 매트
+  fillRR(g, 30, 40, 12, 26, 2, '#b98f63');
+
+  // 건물 바닥
+  g.fillStyle = '#e7dbc9';
+  g.fillRect(40, 8, 474, 324);
+
+  // 복도
+  woodFloor(g, CORRIDOR.top[0], CORRIDOR.top[1], CORRIDOR.top[2], CORRIDOR.top[3], '#e8dbc7');
+  woodFloor(g, CORRIDOR.right[0], CORRIDOR.right[1], CORRIDOR.right[2], CORRIDOR.right[3], '#e8dbc7');
+  woodFloor(g, CORRIDOR.mid[0], CORRIDOR.mid[1], CORRIDOR.mid[2], CORRIDOR.mid[3], '#e8dbc7');
+
+  // 복도 러너 · 벤치
+  fillRR(g, 100, 44, 300, 12, 3, 'rgba(198,166,132,.42)');
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.8;
+  rr(g, 102, 46, 296, 8, 2.5); g.stroke();
+  fillRR(g, 430, 44, 34, 10, 2.4, '#b98a58');
+  fillRR(g, 431.4, 45.2, 31.2, 7.6, 2, '#d9ab77');
+  plant(g, 468, 60); plant(g, 62, 60);
+
+  // 방 바닥
+  for (const k of ROOM_KEYS) {
+    const [x, y, w, h] = ROOMS[k].rect;
+    woodFloor(g, x, y, w, h, ROOMS[k].floor);
+    g.fillStyle = 'rgba(90,63,38,.06)'; g.fillRect(x, y, w, 1.4);
+  }
+
+  /* ── 사무실 ── */
+  rug(g, 190, 96, 78, 66, 'rgba(203,224,240,.5)', 'rgba(255,255,255,.6)');
+  shelf(g, 46, 76, 8, 44);
+  desk(g, 60, 84, 46, 22, false);
+  chair(g, DESK.irang[0], DESK.irang[1], 'down');
+  desk(g, 60, 122, 46, 22, false);
+  chair(g, DESK.editor[0], DESK.editor[1], 'down');
+  desk(g, 140, 84, 46, 22, false);
+  chair(g, DESK.researcher[0], DESK.researcher[1], 'down');
+  desk(g, 196, 78, 70, 30, true);
+  chair(g, DESK.user[0], DESK.user[1], 'down');
+  plant(g, 258, 158); plant(g, 48, 158);
+  // 대표석 표시
+  g.fillStyle = 'rgba(224,166,60,.22)';
+  g.beginPath(); g.ellipse(DESK.user[0], DESK.user[1] + 3, 13, 6, 0, 0, Math.PI * 2); g.fill();
+  // 화이트보드
+  whiteboard(g, 92, 160.5, 44, 10);
+
+  /* ── 회의실 ── */
+  monitorWall(g, 326, 76, 130, 26);
+  rug(g, 300, 108, 168, 56, 'rgba(248,214,224,.45)', 'rgba(255,255,255,.6)');
+  fillRR(g, 330, 108, 100, 40, 8, '#d7b189');
+  fillRR(g, 333, 111, 94, 34, 7, '#e9caa7');
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 0.8;
+  rr(g, 337, 115, 86, 26, 6); g.stroke();
+  [[350, 104, 'down'], [380, 104, 'down'], [410, 104, 'down'], [350, 152, 'up'], [410, 152, 'up'], [380, 152, 'up']]
+    .forEach(([x, y, b]) => chair(g, x, y, b));
+  chair(g, 322, 128, 'left'); chair(g, 438, 128, 'right');
+  plant(g, 470, 160);
+
+  /* ── 카페 ── */
+  barCounter(g, 47, 208, 74, 17);
+  coffeeMachine(g, 50, 206);
+  menuBoard(g, 126, 207, 44, 20);
+  roundTable(g, 74, 254, 15);
+  chair(g, 58, 268, 'up'); chair(g, 90, 268, 'up');
+  roundTable(g, 128, 296, 12);
+  chair(g, 116, 310, 'up'); chair(g, 140, 310, 'up');
+  mug(g, 74, 250, '#fffdf6'); mug(g, 128, 292, '#f2e4cf');
+  // 바 스툴
+  chair(g, 60, 232, false); chair(g, 96, 232, false);
+  plant(g, 47, 316);
+
+  /* ── 사랑방 ── */
+  rug(g, 196, 240, 92, 54, 'rgba(213,229,200,.75)', 'rgba(255,255,255,.65)');
+  sofa(g, 190, 208, 78, 20);
+  sofa(g, 188, 228, 18, 54);
+  fillRR(g, 232, 268, 40, 18, 4, '#c9a377');
+  fillRR(g, 234, 270, 36, 14, 3, '#e0bd97');
+  mug(g, 248, 276, '#f2e4cf');
+  shelf(g, 306, 210, 20, 62);
+  plant(g, 314, 320);
+  // 액자
+  fillRR(g, 246, 205, 20, 10, 1.4, '#a97f56');
+  g.fillStyle = '#dfeaf3'; g.fillRect(247.4, 206.2, 17.2, 7.6);
+
+  /* ── 놀이공간 ── */
+  tv(g, 352, 206, 64, 18);
+  rug(g, 352, 240, 118, 76, 'rgba(233,222,247,.7)', 'rgba(255,255,255,.6)');
+  boardTable(g, 400, 240);
+  beanbag(g, 364, 270); beanbag(g, 400, 296); beanbag(g, 436, 272);
+  shelf(g, 466, 206, 10, 40);
+  plant(g, 350, 320);
+
+  /* ── 벽 ── */
+  wallV(g, 8, 332, 40, 5, [[40, 64]]);          // 왼쪽 외벽(현관)
+  wallV(g, 8, 332, 509, 5);                       // 오른쪽 외벽
+  wallH(g, 40, 514, 327, 5);                      // 아래 외벽
+  wallH(g, 45, 279, 68, 5, [[118, 144]]);         // 사무실 위
+  wallH(g, 284, 481, 68, 5);                      // 회의실 위
+  wallV(g, 68, 176, 274, 10);                     // 사무실·회의실 칸막이
+  wallV(g, 68, 176, 481, 5);                      // 회의실 오른쪽
+  wallH(g, 45, 486, 171, 5, [[58, 84], [350, 376]]); // 1층 아래(복도 위)
+  wallH(g, 45, 486, 197, 5, [[62, 88], [244, 270], [400, 426]]); // 2층 위
+  wallV(g, 202, 327, 176, 10);                    // 카페·사랑방
+  wallV(g, 202, 327, 332, 10);                    // 사랑방·놀이공간
+  wallV(g, 197, 327, 481, 5);                     // 놀이공간 오른쪽
+  wallH(g, 8, 40, 8, 4); wallH(g, 8, 40, 328, 4); // 야외 테두리
+
+  // 문 (열린 문짝 · 문턱)
+  const doors = [
+    [118, 68, 26, 'h', 1], [58, 171, 26, 'h', -1], [350, 171, 26, 'h', -1], [62, 197, 26, 'h', 1],
+    [244, 197, 26, 'h', 1], [400, 197, 26, 'h', 1]
+  ];
+  for (const [x, y, w, , dir] of doors) {
+    g.fillStyle = 'rgba(160,120,80,.35)'; g.fillRect(x, y - 1, w, 7);
+    g.fillStyle = '#b98f63'; g.fillRect(x, y + (dir > 0 ? -1.6 : 4.6), w, 1.6);
+    // 열린 문짝
+    g.fillStyle = '#c79a68'; g.fillRect(x + (dir > 0 ? 0 : w - 2), y - 6, 2, 12);
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x + (dir > 0 ? 0.4 : w - 1.6), y - 6, 1, 12);
+  }
+  // 현관 문
+  g.fillStyle = 'rgba(160,120,80,.35)'; g.fillRect(38, 40, 8, 24);
+  g.fillStyle = '#c79a68'; g.fillRect(34, 40, 2, 24);
+  g.fillStyle = '#8a6544'; g.fillRect(36, 51, 3, 1.4);
+
+  drawWindows(g, phase);
+
+  // 바닥 그림자 (벽 안쪽)
+  g.fillStyle = 'rgba(90,63,38,.10)';
+  g.fillRect(45, 34, 464, 2); g.fillRect(45, 178, 441, 1.6);
+}
+
+/* ── 캐릭터 그리기 ───────────────────────────────────────── */
+function drawChar(g, c, t) {
+  const s = c.size;
+  const walking = c.walking;
+  const bob = walking ? Math.abs(Math.sin(c.walkT * 8.5)) * 2.0 : Math.sin(t * 1.6 + c.seed) * 0.55;
+  const x = c.x, y = c.y - bob;
+  const cy = y - 7.5 * s;
+
+  // 그림자
+  g.fillStyle = 'rgba(70,48,28,.18)';
+  g.beginPath(); g.ellipse(c.x, c.y + 1.4, 7.4 * s, 2.6 * s, 0, 0, Math.PI * 2); g.fill();
+
+  // 후광(대표)
+  if (c.boss) {
+    g.save();
+    g.fillStyle = 'rgba(245,196,90,.16)';
+    g.beginPath(); g.arc(x, cy, 13.5 * s, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
+  // 몸통(ㅇ 링)
+  const r = 8.2 * s, lw = 4.6 * s;
+  const gr = g.createLinearGradient(x - r, cy - r, x + r, cy + r);
+  gr.addColorStop(0, c.color2); gr.addColorStop(0.55, c.color); gr.addColorStop(1, c.color2);
+  g.strokeStyle = gr; g.lineWidth = lw; g.lineCap = 'round';
+  g.beginPath(); g.arc(x, cy, r, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.1;
+  g.beginPath(); g.arc(x, cy, r + lw * 0.34, Math.PI * 1.05, Math.PI * 1.72); g.stroke();
+
+  // 얼굴
+  const blink = (Math.floor(t * 1.4 + c.seed * 5) % 17 === 0);
+  const ex = 2.5 * s, ey = cy - 0.6 * s;
+  g.fillStyle = '#3a2a1c';
+  if (blink) {
+    g.fillRect(x - ex - 0.9 * s, ey, 1.9 * s, 0.7);
+    g.fillRect(x + ex - 0.9 * s, ey, 1.9 * s, 0.7);
+  } else {
+    g.beginPath(); g.ellipse(x - ex, ey, 0.95 * s, 1.35 * s, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x + ex, ey, 0.95 * s, 1.35 * s, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    g.fillRect(x - ex - 0.5 * s, ey - 0.7 * s, 0.6 * s, 0.6 * s);
+    g.fillRect(x + ex - 0.5 * s, ey - 0.7 * s, 0.6 * s, 0.6 * s);
+  }
+  // 입
+  g.strokeStyle = '#4a3423'; g.lineWidth = 0.8 * s; g.lineCap = 'round';
+  g.beginPath();
+  if (c.activity === 'meeting' || c.activity === 'move') { g.arc(x, ey + 2.2 * s, 1.5 * s, 0.15 * Math.PI, 0.85 * Math.PI); }
+  else { g.arc(x, ey + 2 * s, 1.7 * s, 0.2 * Math.PI, 0.8 * Math.PI); }
+  g.stroke();
+
+  // 볼
+  g.fillStyle = 'rgba(240,150,140,.28)';
+  g.beginPath(); g.ellipse(x - 4.4 * s, ey + 1.6 * s, 1.2 * s, 0.8 * s, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(x + 4.4 * s, ey + 1.6 * s, 1.2 * s, 0.8 * s, 0, 0, Math.PI * 2); g.fill();
+
+  // 대표 왕관
+  if (c.boss) {
+    g.fillStyle = '#f0b429';
+    g.beginPath();
+    g.moveTo(x - 3.6 * s, cy - r - lw * 0.55);
+    g.lineTo(x - 2.2 * s, cy - r - lw * 0.55 - 2.6 * s);
+    g.lineTo(x - 0.6 * s, cy - r - lw * 0.55 - 0.8 * s);
+    g.lineTo(x + 0.6 * s, cy - r - lw * 0.55 - 2.9 * s);
+    g.lineTo(x + 2.2 * s, cy - r - lw * 0.55 - 0.8 * s);
+    g.lineTo(x + 3.6 * s, cy - r - lw * 0.55 - 2.4 * s);
+    g.lineTo(x + 3.6 * s, cy - r - lw * 0.4);
+    g.closePath(); g.fill();
+    g.fillStyle = '#fff4cf'; g.fillRect(x - 1, cy - r - lw * 0.5 - 1.6 * s, 1.6, 1.6);
+  }
+
+  // 활동 소품
+  if (c.activity === 'coffee') { mug(g, x + 7 * s, y + 1, '#fffdf6'); }
+  if (c.activity === 'work' && walking === false) {
+    // 타이핑 손
+    const tap = Math.sin(t * 9 + c.seed) * 0.6;
+    g.fillStyle = c.color;
+    g.beginPath(); g.arc(x - 3.6 * s, y + 3 + tap, 1.3 * s, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(x + 3.6 * s, y + 3 - tap, 1.3 * s, 0, Math.PI * 2); g.fill();
+  }
+  if (c.activity === 'away') {
+    g.fillStyle = '#6b4a2a'; g.fillRect(x + 5 * s, y - 1, 4.6 * s, 3.4 * s);
+    g.fillStyle = '#c79a68'; g.fillRect(x + 5.4 * s, y - 0.6, 3.8 * s, 0.8);
+  }
+}
+
+/* ── 미니맵 ──────────────────────────────────────────────── */
+function buildMinimap() {
+  const w = VW, h = VH;
+  const rooms = ROOM_KEYS.map((k) => {
+    const [x, y, rw, rh] = ROOMS[k].rect;
+    return `<g class="mini-room" data-room="${k}" role="button" tabindex="0" aria-label="${ROOMS[k].name}으로 이동">
+      <rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="6" fill="${ROOMS[k].tone}" stroke="#fff" stroke-width="3"/>
+      <text x="${x + rw / 2}" y="${y + rh / 2 + 5}" text-anchor="middle" font-size="17" font-weight="800" fill="#6c5340" style="pointer-events:none">${ROOMS[k].short}</text>
+    </g>`;
+  }).join('');
+  $('#miniWrap').innerHTML = `
+    <svg id="miniSvg" viewBox="0 0 520 340" role="img" aria-label="비서실 미니맵 — 방을 누르면 대표가 이동합니다">
+      <rect x="0" y="0" width="520" height="340" rx="10" fill="#f3e9da"/>
+      <g class="mini-room" data-room="outside" role="button" tabindex="0" aria-label="현장(외근)으로 이동">
+        <rect x="6" y="8" width="34" height="324" rx="6" fill="#e5d7c2" stroke="#fff" stroke-width="2"/>
+        <text x="23" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#8a6a4a" transform="rotate(-90 23 150)" style="pointer-events:none">현장</text>
+      </g>
+      <rect x="40" y="8" width="474" height="324" rx="8" fill="#efe2ce" stroke="#d9c5a8" stroke-width="2"/>
+      <rect x="45" y="32" width="464" height="36" fill="#e8dbc7"/>
+      <rect x="486" y="32" width="23" height="295" fill="#e8dbc7"/>
+      <rect x="45" y="176" width="441" height="21" fill="#e8dbc7"/>
+      ${rooms}
+      <g id="miniDots"></g>
+    </svg>`;
+
+  const dots = CHARS.map((c) => c.id === 'user'
+    ? `<g class="mini-dot" data-id="user"><circle r="13" fill="rgba(245,158,11,.22)"/><circle r="8.5" fill="#f59e0b" stroke="#fffdf6" stroke-width="3"/><circle r="3" fill="#7c4a03"/></g>`
+    : `<g class="mini-dot" data-id="${c.id}"><circle r="7" fill="${c.color}" stroke="#fffdf6" stroke-width="2.4"/></g>`
+  ).join('');
+  $('#miniDots').innerHTML = dots;
+
+  $('#miniWrap').addEventListener('click', (ev) => {
+    const t = ev.target.closest('.mini-room');
+    if (!t) return;
+    moveUserTo(t.dataset.room);
+  });
+  $('#miniWrap').addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const t = ev.target.closest('.mini-room');
+    if (!t) return;
+    ev.preventDefault(); moveUserTo(t.dataset.room);
+  });
+}
+function updateMinimap() {
+  for (const c of CHARS) {
+    const el = document.querySelector(`.mini-dot[data-id="${c.id}"]`);
+    if (el) el.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`);
+  }
+  const cur = byId.user.room;
+  document.querySelectorAll('.mini-room').forEach((el) => {
+    el.classList.toggle('active', el.dataset.room === cur);
+  });
+}
+
+/* ── 캔버스 크기 · 정적 레이어 ───────────────────────────── */
+const cvs = $('#floor');
+const ctx = cvs.getContext('2d');
+
+function resize() {
+  const rect = cvs.getBoundingClientRect();
+  const cssW = Math.max(240, rect.width || 680);
+  cwCss = cssW;
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  S = (cssW / VW) * dpr;
+  cvs.width = Math.round(VW * S);
+  cvs.height = Math.round(VH * S);
+  bg.width = cvs.width; bg.height = cvs.height;
+  const g = bg.getContext('2d');
+  g.setTransform(S, 0, 0, S, 0, 0);
+  drawScene(g, state.phase || 'day');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+}
+
+/* ── HUD ─────────────────────────────────────────────────── */
+function buildHud() {
+  const hud = $('#hud');
+  hud.innerHTML = '';
+  const badgePos = {
+    office: [150, 166, 'left'], meeting: [478, 166, 'right'], cafe: [52, 208, 'left'],
+    lounge: [193, 208, 'left'], play: [349, 208, 'left']
+  };
+  for (const k of ROOM_KEYS) {
+    const [bx, by, anchor] = badgePos[k];
+    const el = document.createElement('div');
+    el.className = 'room-badge';
+    if (anchor === 'right') el.style.transform = 'translate(-100%,-50%)';
+    el.style.left = (bx / VW * 100) + '%';
+    el.style.top = (by / VH * 100) + '%';
+    el.innerHTML = `<span class="em" aria-hidden="true">${ROOMS[k].emoji}</span>${ROOMS[k].name}`;
+    hud.appendChild(el);
+  }
+  // 회의실 모니터
+  const mon = document.createElement('div');
+  mon.className = 'monitor';
+  mon.id = 'monitor';
+  mon.style.left = (327 / VW * 100) + '%';
+  mon.style.top = (77 / VH * 100) + '%';
+  mon.style.width = (128 / VW * 100) + '%';
+  mon.style.height = (24 / VH * 100) + '%';
+  mon.innerHTML = '<div class="mh">오늘의 안건</div><div class="mt" id="monTitle">–</div><div class="mn" id="monWhen">–</div>';
+  hud.appendChild(mon);
+
+  // 현장 칩
+  const chip = document.createElement('div');
+  chip.className = 'away-chip';
+  chip.id = 'awayChip';
+  chip.textContent = '🚗 외근';
+  chip.style.left = (23 / VW * 100) + '%';
+  chip.style.top = (172 / VH * 100) + '%';
+  hud.appendChild(chip);
+
+  // 대표 이름표
+  const tag = document.createElement('div');
+  tag.className = 'user-tag';
+  tag.id = 'userTag';
+  tag.textContent = '나';
+  hud.appendChild(tag);
+
+  // 말풍선
+  for (const c of CHARS) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.id = 'bubble-' + c.id;
+    b.dataset.char = c.id;
+    hud.appendChild(b);
+  }
+}
+
+/* ── 루프 ────────────────────────────────────────────────── */
+let last = 0, uiTick = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  last = now;
+  state.t += dt;
+
+  // 하늘 단계
+  const ph = phaseOf(new Date().getHours() + new Date().getMinutes() / 60);
+  if (ph !== state.phase) { state.phase = ph; resize(); }
+
+  autoTick(dt);
+  for (const c of CHARS) stepChar(c, dt);
+
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.clearRect(0, 0, VW, VH);
+  ctx.drawImage(bg, 0, 0, VW, VH);
+
+  // 캐릭터를 위→아래 순으로 (겹칠 때 자연스럽게)
+  const order = CHARS.slice().sort((a, b) => a.y - b.y);
+  for (const c of order) drawChar(ctx, c, state.t);
+
+  // 대표 이름표
+  const u = byId.user;
+  const tag = $('#userTag');
+  if (tag) {
+    const halfPct = Math.min(46, 64 / cwCss * 100);
+    tag.style.left = Math.min(100 - halfPct, Math.max(halfPct, u.x / VW * 100)) + '%';
+    tag.style.top = Math.max(6, (u.y - 20) / VH * 100) + '%';
+  }
+  updateBubbles();
+
+  uiTick += dt;
+  if (uiTick > 0.25) {
+    uiTick = 0;
+    updateMinimap();
+    renderStatus();
+    const d = new Date();
+    $('#clockLab').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    $('#skyLab').textContent = PHASE_LABEL[state.phase] || '';
+    $('#skyChip').firstChild.textContent = (PHASE_EMOJI[state.phase] || '🌤️') + ' ';
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ── 책꽂이 ──────────────────────────────────────────────── */
+let shelfOpen = -1;
+function renderShelfDetail(i) {
+  const d = DATA && (DATA.bookshelf || [])[i];
+  const box = $('#shelfDetail');
+  if (!d) { box.hidden = true; return; }
+  const ext = /^https?:\/\//i.test(d.href || '');
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="sd-h"><span aria-hidden="true">${esc(d.emoji)}</span><b>${esc(d.title)}</b>
+      ${d.tag ? `<span class="tag">${esc(d.tag)}</span>` : ''}
+      <span class="hint" style="margin-left:auto;font-size:10px;color:#a08d79">${esc(d.note || '')}</span></div>
+    <p>${esc(d.desc || '')}</p>
+    <div class="sd-f">
+      <a class="btn primary" href="${esc(d.href || '#')}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>열기 →</a>
+      <button class="btn ghost" type="button" id="shelfClose">닫기</button>
+    </div>`;
+  $('#shelfClose').addEventListener('click', () => {
+    box.hidden = true; shelfOpen = -1;
+    document.querySelectorAll('.book').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  });
+}
+
+/* ── 부트 ────────────────────────────────────────────────── */
+function wireUi() {
+  $('#btnMeeting').addEventListener('click', () => setMode('meeting'));
+  $('#btnTea').addEventListener('click', () => setMode('tea'));
+  $('#btnWork').addEventListener('click', () => setMode('work'));
+  $('#btnAway').addEventListener('click', () => toggleAway());
+
+  $('#books').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.book');
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    shelfOpen = (shelfOpen === i) ? -1 : i;
+    document.querySelectorAll('.book').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.i) === shelfOpen)));
+    if (shelfOpen < 0) { $('#shelfDetail').hidden = true; return; }
+    renderShelfDetail(i);
+  });
+
+  $('#memoSave').addEventListener('click', () => {
+    const ta = $('#memoText');
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); return; }
+    state.memos.unshift({ t: hhmm(), text });
+    saveMemos(); renderMemos();
+    ta.value = '';
+    addLog('📝', '메모 저장 — ' + text.slice(0, 24) + (text.length > 24 ? '…' : ''));
+    say(byId.irang, '메모 받았어요! 실제 실행은 앱 채팅에서 지시해 주세요 📝', 5);
+  });
+  $('#memoCopy').addEventListener('click', async () => {
+    const text = $('#memoText').value.trim() || (state.memos[0] && state.memos[0].text) || '';
+    if (!text) { $('#memoText').focus(); return; }
+    const ok = await copyText(text);
+    $('#memoCopy').textContent = ok ? '복사됨 ✓' : '복사 실패';
+    setTimeout(() => { $('#memoCopy').textContent = '복사'; }, 1600);
+  });
+  $('#memoClear').addEventListener('click', () => { $('#memoText').value = ''; $('#memoText').focus(); });
+
+  $('#memoList').addEventListener('click', async (ev) => {
+    const cp = ev.target.closest('[data-copy]');
+    const del = ev.target.closest('[data-del]');
+    if (cp) {
+      const m = state.memos[Number(cp.dataset.copy)];
+      if (m) { const ok = await copyText(m.text); cp.textContent = ok ? '복사됨' : '실패'; setTimeout(() => { cp.textContent = '복사'; }, 1400); }
+    } else if (del) {
+      state.memos.splice(Number(del.dataset.del), 1);
+      saveMemos(); renderMemos();
+    }
+  });
+
+  document.getElementById('appNav').addEventListener('click', (e) => {
+    if (e.target.closest('.xnav-item[aria-current="page"]')) e.preventDefault();
+  });
+
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+}
+
+function bootScene(d) {
+  DATA = d;
+  loadMemos();
+  buildHud();
+  buildMinimap();
+  renderPanel(d);
+  updateUserTag();
+  state.log = [];
+  (d.logSeeds || []).slice().reverse().forEach((s) => addLog(s.icon, s.text, s.t));
+  state.phase = phaseOf(new Date().getHours() + new Date().getMinutes() / 60);
+  resize();
+  // 첫 화면: 인사
+  say(byId.irang, (d.chatter && d.chatter.office && d.chatter.office[0]) || '준비됐어요!', 5);
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame((t) => { last = t; frame(t); });
+
+  window.__office = {
+    ready: true,
+    data: d,
+    rooms: ROOM_KEYS.slice(),
+    chars: () => CHARS.map((c) => ({
+      id: c.id, name: c.id === 'user' ? (d.userName || '나') : c.name,
+      place: c.room, placeLabel: PLACE_LABEL[c.room] || '',
+      activity: c.activity, activityLabel: ACT_LABEL[c.activity] || '',
+      x: Math.round(c.x), y: Math.round(c.y), away: c.activity === 'away',
+      moving: c.path.length > 0
+    })),
+    mode: () => state.mode,
+    meeting: () => setMode('meeting'),
+    tea: () => setMode('tea'),
+    work: () => setMode('work'),
+    toggleAway: (v) => toggleAway(v),
+    moveUserTo: (k) => moveUserTo(k),
+    auto: (v) => { state.auto = !!v; },
+    setHour: (h) => { state.phase = phaseOf(h); resize(); },
+    bubbles: () => CHARS.filter((c) => c.bubble).map((c) => c.bubble.text),
+    logs: () => state.log.map((l) => l.icon + ' ' + l.text),
+    memos: () => state.memos.slice(),
+    size: () => ({ vw: VW, vh: VH, canvasW: cvs.width, canvasH: cvs.height })
+  };
+}
+
+/* ── 잠금 해제 (Web Crypto) ──────────────────────────────── */
+function b64ToBytes(b64) {
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(bytes) {
+  const a = new Uint8Array(bytes); let s = '';
+  for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+  return btoa(s);
+}
+const lockAad = () => (LOCK && LOCK.aad) ? new TextEncoder().encode(LOCK.aad) : undefined;
+async function deriveKey(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBytes(LOCK.kdf.salt), iterations: LOCK.kdf.iterations, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']
+  );
+}
+async function decryptWith(key) {
+  const pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBytes(LOCK.iv), additionalData: lockAad() },
+    key, b64ToBytes(LOCK.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function decryptWithPassword(pw) {
+  const key = await deriveKey(pw);
+  return { data: await decryptWith(key), key };
+}
+async function decryptWithRawKey(b64) {
+  const key = await crypto.subtle.importKey('raw', b64ToBytes(b64), { name: 'AES-GCM' }, true, ['decrypt']);
+  return decryptWith(key);
+}
+function savedUnlockKey() {
+  for (const raw of [ssGet(SS_UNLOCK), lsGet(LS_REMEMBER)]) {
+    if (!raw) continue;
+    try {
+      const o = JSON.parse(raw);
+      if (o && o.k && o.fp === LOCK.fp) return o.k;
+    } catch (e) {}
+  }
+  return null;
+}
+function showLockError(msg) {
+  const err = $('#lockErr');
+  if (err) err.textContent = msg || '';
+  const card = $('.lock-card');
+  if (card && msg) { card.classList.remove('lock-shake'); void card.offsetWidth; card.classList.add('lock-shake'); }
+}
+function unlockUI() {
+  document.body.classList.remove('locked');
+  $('#lock').setAttribute('aria-hidden', 'true');
+  $('#app').setAttribute('aria-hidden', 'false');
+}
+
+async function lockGate() {
+  document.body.classList.add('locked');
+  $('#lockIters').textContent = Number(LOCK.kdf.iterations).toLocaleString('en-US');
+  const pw = $('#lockPw'), go = $('#lockGo'), form = $('#lockForm'), remember = $('#lockRemember');
+  $('#lockShow').addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    $('#lockShow').textContent = show ? '숨기기' : '보기';
+    $('#lockShow').setAttribute('aria-pressed', String(show));
+    pw.focus();
+  });
+  try { pw.focus(); } catch (e) {}
+
+  const saved = savedUnlockKey();
+  if (saved) {
+    try {
+      const data = await decryptWithRawKey(saved);
+      bootScene(data); unlockUI(); return true;
+    } catch (e) { ssDel(SS_UNLOCK); lsDel(LS_REMEMBER); }
+  }
+
+  return new Promise((resolve) => {
+    let fails = 0;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const value = pw.value;
+      if (!value) { showLockError('비밀번호를 입력해 주세요.'); pw.focus(); return; }
+      go.disabled = true; go.textContent = '여는 중…'; showLockError('');
+      try {
+        const { data, key } = await decryptWithPassword(value);
+        const raw = bytesToB64(await crypto.subtle.exportKey('raw', key));
+        const rec = JSON.stringify({ v: 1, fp: LOCK.fp, k: raw });
+        ssSet(SS_UNLOCK, rec);
+        if (remember.checked) lsSet(LS_REMEMBER, rec); else lsDel(LS_REMEMBER);
+        bootScene(data); unlockUI(); resolve(true);
+      } catch (e) {
+        fails++;
+        showLockError('비밀번호가 맞지 않습니다. 다시 확인해 주세요.');
+        pw.select();
+        go.disabled = false; go.textContent = '열기';
+        await new Promise((r) => setTimeout(r, Math.min(1200, 250 * fails)));
+      }
+    });
+  });
+}
+
+(async function boot() {
+  wireUi();
+  if (LOCK) { await lockGate(); return; }
+  try {
+    const raw = $('#office-data').textContent || '{}';
+    bootScene(JSON.parse(raw));
+  } catch (e) {
+    console.error('내장 데이터를 읽지 못했습니다', e);
+  }
+})();
+</script>
+</body>
+</html>
