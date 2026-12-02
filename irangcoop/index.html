@@ -1452,9 +1452,31 @@ function showWebAppUrl_() {
     });
   }
 
+  function norm(s){ return String(s||'').replace(/\s+/g,'').toLowerCase(); }
+
+  function mergeWishes(remote){
+    var now = Date.now();
+    var byText = {};
+    state.wishes.forEach(function(w){ byText[norm(w.text)] = w; });
+    var merged = remote.map(function(r){
+      var w = normalizeWish(r);
+      var local = byText[norm(w.text)];
+      if(local && (Number(local.votes)||0) > w.votes) w.votes = Number(local.votes); /* 방금 보탠 +1이 시트에 닿기 전 */
+      return w;
+    });
+    var remoteTexts = {};
+    merged.forEach(function(w){ remoteTexts[norm(w.text)] = 1; });
+    var keep = state.wishes.filter(function(w){          /* 시트에 아직 안 닿은 내 입력(5분) */
+      if(!w.localOnly || remoteTexts[norm(w.text)]) return false;
+      var t = parseDate(w.at);
+      return t && (now - t.getTime()) < 300000;
+    });
+    state.wishes = keep.concat(merged);
+  }
+
   function applyRemote(d){
     if(!d || !d.ok) return false;
-    if(Array.isArray(d.wishes)) state.wishes = d.wishes.map(normalizeWish);
+    if(Array.isArray(d.wishes)) mergeWishes(d.wishes);
     if(Array.isArray(d.courses) && d.courses.length) state.courses = d.courses;
     if(Array.isArray(d.applications)) state.applications = d.applications;
     if(Array.isArray(d.news) && d.news.length) state.news = d.news;
@@ -1517,7 +1539,7 @@ function showWebAppUrl_() {
     if(!state.sheetUrl) return;
     postSheet(payload).then(function(ok){
       if(!ok){ enqueue(payload); toast('기기에 저장했어요. 시트 연결되면 자동으로 보냅니다.'); return; }
-      setTimeout(function(){ syncSheet(true); }, 1500);
+      setTimeout(function(){ syncSheet(true); }, 2500);
     });
   }
 
@@ -1543,7 +1565,7 @@ function showWebAppUrl_() {
       toast('비슷한 바람이 이미 있었어요. 같은 바람에 마음을 보탰어요 · ' + num(existing.votes) + '명');
     } else {
       var id = 'W' + pad(state.wishes.length + 1);
-      state.wishes.unshift({ id:id, at:now, name:name, contact:contact, field:field, text:text, votes:1, status:'신규' });
+      state.wishes.unshift({ id:id, at:now, name:name, contact:contact, field:field, text:text, votes:1, status:'신규', localOnly:true });
       toast(state.sheetUrl ? '남겨주셨어요. 시트에 차곡차곡 쌓입니다.' : '남겨주셨어요! 시트를 연결하면 조합원 모두와 함께 보여요.');
     }
     save();
