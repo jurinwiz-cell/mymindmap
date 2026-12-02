@@ -1655,7 +1655,7 @@ function showWebAppUrl_() {
     else if(act === 'news-wish'){
       var idx = Number(t.getAttribute('data-idx'));
       var n = state.news[idx];
-      if(n) openWish({ field: FIELDS.indexOf(n.field)>=0 ? n.field : '기타', text: n.title + ' 같은 강좌' });
+      if(n) openWish({ field: FIELDS.indexOf(n.field)>=0 ? n.field : '기타', text: '「' + n.title + '」 같은 강좌' });
     }
   });
 
