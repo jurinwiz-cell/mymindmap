@@ -8,6 +8,7 @@ var w = parseInt(p.get('w') || '1440', 10);
 var h = p.get('h') || '900';
 var extra = p.get('extra') || 'fresh=1';
 var f = document.createElement('iframe');
+f.title = '이랑쿱 화면 미리보기';
 f.style.width = w + 'px';
 f.style.height = (h === 'full' ? '900' : h) + 'px';
 f.src = './index.html?' + extra + '&t=' + Date.now();
