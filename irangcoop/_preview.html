@@ -6,18 +6,17 @@
 var p = new URLSearchParams(location.search);
 var w = parseInt(p.get('w') || '1440', 10);
 var h = p.get('h') || '900';
+var extra = p.get('extra') || 'fresh=1';
 var f = document.createElement('iframe');
 f.style.width = w + 'px';
 f.style.height = (h === 'full' ? '900' : h) + 'px';
-f.src = './index.html?preview=' + Date.now();
+f.src = './index.html?' + extra + '&t=' + Date.now();
 f.addEventListener('load', function(){
   if (h !== 'full') return;
   try {
     var d = f.contentDocument;
-    var hh = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight);
-    f.style.height = hh + 'px';
+    f.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 'px';
   } catch(e) {}
-  try { f.contentWindow.scrollTo(0,0); } catch(e) {}
 });
 document.body.appendChild(f);
 </script>

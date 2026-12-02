@@ -1069,24 +1069,26 @@ function showWebAppUrl_() {
     try { return JSON.parse(raw); } catch(e){ return fallback; }
   }
 
+  var FRESH = /[?&]fresh=1/.test(location.search);   /* 미리보기용: 저장된 값 무시하고 시드만 */
   var state = null;
-  var voted = readJSON(LS_VOTED, {});
+  var voted = FRESH ? {} : readJSON(LS_VOTED, {});
   var queue = readJSON(LS_QUEUE, []);
   var newsFilter = '전체';
   var editingCourse = null;
 
   function load(){
-    var saved = readJSON(LS_DATA, null);
+    var saved = FRESH ? null : readJSON(LS_DATA, null);
     state = saved && saved.wishes && saved.courses ? saved : seed();
     if(!state.meta) state.meta = { members:152, lastWeekRate:82 };
     if(!state.meta.members) state.meta.members = 152;
     if(!state.meta.lastWeekRate) state.meta.lastWeekRate = 82;
-    state.sheetUrl = lsGet(LS_URL) || '';
+    state.sheetUrl = FRESH ? '' : (lsGet(LS_URL) || '');
     state.connected = !!state.sheetUrl;
     state.lastSync = state.lastSync || 0;
     state.source = state.sheetUrl ? 'sheet' : 'demo';
   }
   function save(){
+    if(FRESH) return;
     lsSet(LS_DATA, JSON.stringify(state));
   }
 
@@ -1617,7 +1619,7 @@ function showWebAppUrl_() {
     if(!w || voted[id]) return;
     w.votes = (Number(w.votes)||0) + 1;
     voted[id] = 1;
-    lsSet(LS_VOTED, JSON.stringify(voted));
+    if(!FRESH) lsSet(LS_VOTED, JSON.stringify(voted));
     save(); renderWishes(); renderStats(); renderMembers();
     toast('+1 보탰어요 · ' + w.text + ' ' + num(w.votes) + '명');
     sendToSheet({ type:'vote', id:id });
