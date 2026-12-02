@@ -117,7 +117,7 @@ section[id]{scroll-margin-top:92px}
 .stat-ico{width:40px;height:40px;border-radius:12px;background:var(--green-tint);color:var(--green);display:grid;place-items:center;margin-bottom:14px}
 .stat-ico .icon{width:20px;height:20px}
 .stat-lbl{font-size:13px;color:var(--muted);font-weight:600}
-.stat-val{font-size:clamp(26px,2.4vw,32px);font-weight:800;letter-spacing:-0.04em;line-height:1.15;margin-top:2px}
+.stat-val{font-size:clamp(26px,2.4vw,32px);font-weight:700;letter-spacing:-0.04em;line-height:1.15;margin-top:2px}
 .stat-sub{font-size:11.5px;color:#8a9088;margin-top:4px;line-height:1.5}
 @media (max-width:880px){.stats{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.stat{padding:16px}.stat-ico{margin-bottom:10px}}
@@ -166,7 +166,7 @@ section[id]{scroll-margin-top:92px}
 .rank-side{display:flex;align-items:center;gap:9px;flex:none}
 .rank-votes{font-size:12.5px;font-weight:700;color:#39443a;white-space:nowrap}
 .rank-votes em{font-style:normal;font-weight:600;color:var(--muted);font-size:11px;display:block;text-align:right}
-.vote{flex:none;font-size:12px;font-weight:700;color:var(--orange-dark);background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:999px;padding:6px 11px;transition:background .16s}
+.vote{flex:none;font-size:12px;font-weight:700;color:var(--orange-dark);background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:999px;padding:6px 11px;transition:background .16s;white-space:nowrap}
 .vote:hover{background:#fbe4d4}
 .vote[disabled]{color:#9aa198;background:#f3f1ec;border-color:#e8e4dc;cursor:default}
 .add-dashed{margin-top:14px;width:100%;border:1.5px dashed var(--orange-line);border-radius:14px;padding:13px;color:var(--orange-dark);font-weight:700;font-size:14px;background:transparent;transition:background .16s}
@@ -365,7 +365,7 @@ details.code .btn{margin-top:8px}
     <div class="wrap">
       <div class="hero">
         <div class="hero-copy">
-          <span class="badge"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px" aria-hidden="true"><path d="M12 3v4M5 8c0 5 3 8 7 8s7-3 7-8"/><path d="M12 16v5"/></svg><span id="weekBadge">12월 1주차 · 교육 협동조합</span></span>
+          <span class="badge"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px" aria-hidden="true"><path d="M5 20c0-8 5.5-13 15-14 0 9.5-5.5 14-13 14"/><path d="M4 21c1.5-4.5 4.5-7.5 9-9"/></svg><span id="weekBadge">12월 1주차 · 교육 협동조합</span></span>
           <h1>각자 원하는 것이<br>모여 강좌가 됩니다</h1>
           <p class="hero-sub">AI교육 · 꽃공예 · 신중년 시니어 강좌.<br>원하는 걸 남기면, 함께 강좌를 만듭니다.</p>
           <div class="hero-actions">
@@ -443,14 +443,11 @@ details.code .btn{margin-top:8px}
           <h2>조합원 원하는 것 TOP 5</h2>
           <p class="sec-sub">한 사람의 바람이 모이면 다음 강좌가 됩니다. 같은 바람에는 ‘나도 원해요’로 힘을 보태주세요.</p>
         </div>
+        <span class="muted-chip" id="wishTotal">총 0명 참여</span>
       </div>
       <div class="wish-grid" style="margin-top:20px">
         <div class="card card-pad">
-          <div class="card-head">
-            <h3 class="sr-only" style="position:absolute;left:-9999px">원하는 것 순위</h3>
-            <span class="muted-chip" id="wishTotal">총 0명 참여</span>
-          </div>
-          <ol class="rank-list" id="rankList"></ol>
+          <ol class="rank-list" id="rankList" style="margin-top:0"></ol>
           <button class="add-dashed" data-act="open-wish">+ 나도 원하는 것 남기기</button>
         </div>
         <div class="card card-pad latest">
@@ -570,7 +567,7 @@ details.code .btn{margin-top:8px}
     <div class="modal-head">
       <div>
         <h2 id="modalTitle">원하는 것 남기기</h2>
-        <p id="modalSub">하고 싶은 강좌, 배우고 싶은 것을 한 줄이면 충분해요.</p>
+        <p id="modalSub" aria-live="polite">하고 싶은 강좌, 배우고 싶은 것을 한 줄이면 충분해요.</p>
       </div>
       <button class="x" data-close aria-label="닫기">✕</button>
     </div>
@@ -622,7 +619,7 @@ details.code .btn{margin-top:8px}
           <label for="aMemo">메모</label>
           <input id="aMemo" name="memo" type="text" placeholder="참석 가능한 요일, 궁금한 점 (선택)" maxlength="60">
         </div>
-        <p class="form-note">신청 내용은 구글시트 <b>강좌신청</b> 탭에 차곡차곡 쌓입니다.</p>
+        <p class="form-note">시트를 연결하면 신청 내용이 구글시트 <b>강좌신청</b> 탭에 자동으로 기록됩니다.</p>
         <div class="form-actions">
           <button type="button" class="btn btn-line" data-close>취소</button>
           <button type="submit" class="btn btn-green" id="applySubmit">신청하기</button>
@@ -998,7 +995,6 @@ function showWebAppUrl_() {
   var LS_URL  = 'irangcoop.sheetUrl.v1';
   var LS_VOTED= 'irangcoop.voted.v1';
   var LS_QUEUE= 'irangcoop.queue.v1';
-  var SHEET_URL_VIEW = 'https://docs.google.com/spreadsheets/d/1Ge3o8zhBJJ7C9BE6OKkFBnGZKPt1MSjzDPFgzxlgLtg/edit';
 
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
@@ -1027,7 +1023,7 @@ function showWebAppUrl_() {
       courses:[
         {id:'C001', title:'AI교육 기초반', field:'AI교육', status:'모집중', cap:24, enrolled:18, teacher:'이랑쿱 AI 강사팀', schedule:'화·목 오전 10시 · 4주', desc:'스마트폰부터 AI 글쓰기까지, 생활에서 바로 쓰는 첫걸음.', featured:true},
         {id:'C002', title:'꽃공예 취미반', field:'꽃공예', status:'진행중', cap:14, enrolled:14, teacher:'꽃공예 강사', schedule:'수요일 오후 2시 · 6주', desc:'계절 꽃으로 만드는 작은 꽃다발. 손끝에서 시작하는 쉼.', featured:true},
-        {id:'C003', title:'신중년 시니어 강좌', field:'신중년·시니어', status:'모집예정', cap:30, enrolled:31, teacher:'시니어 강사 과정 멘토', schedule:'2027년 1월 개강 예정', desc:'경험을 강좌로 바꾸는 법. 기획부터 실습까지.', featured:true},
+        {id:'C003', title:'신중년 시니어 강좌', field:'신중년·시니어', status:'모집예정', cap:30, enrolled:26, teacher:'시니어 강사 과정 멘토', schedule:'2027년 1월 개강 예정', desc:'경험을 강좌로 바꾸는 법. 기획부터 실습까지.', featured:true},
         {id:'C004', title:'스마트폰 사진 정리반', field:'AI교육', status:'진행중', cap:16, enrolled:14, teacher:'이랑쿱 AI 강사팀', schedule:'금요일 오후 2시 · 4주', desc:'찍어 둔 사진을 찾고, 정리하고, 앨범으로.', featured:false},
         {id:'C005', title:'AI 홍보글 쓰기', field:'AI교육', status:'모집중', cap:16, enrolled:9, teacher:'이랑쿱 AI 강사팀', schedule:'화요일 저녁 7시 · 3주', desc:'우리 가게와 모임의 홍보글을 AI와 함께 씁니다.', featured:false},
         {id:'C006', title:'협동조합 실무교육', field:'협동조합', status:'진행중', cap:20, enrolled:11, teacher:'협동조합 지원센터', schedule:'목요일 오후 7시 · 4주', desc:'설립부터 회계·총회까지 실무 중심으로.', featured:false},
@@ -1083,6 +1079,8 @@ function showWebAppUrl_() {
     var saved = readJSON(LS_DATA, null);
     state = saved && saved.wishes && saved.courses ? saved : seed();
     if(!state.meta) state.meta = { members:152, lastWeekRate:82 };
+    if(!state.meta.members) state.meta.members = 152;
+    if(!state.meta.lastWeekRate) state.meta.lastWeekRate = 82;
     state.sheetUrl = lsGet(LS_URL) || '';
     state.connected = !!state.sheetUrl;
     state.lastSync = state.lastSync || 0;
@@ -1221,8 +1219,8 @@ function showWebAppUrl_() {
         '<span class="rank-n">'+(i+1)+'</span>' +
         '<span class="rank-txt"><strong>'+esc(w.text)+'</strong><span>'+esc(w.field)+' · '+esc(w.status||'검토 대기')+'</span></span>' +
         '<span class="rank-side">' +
-          '<span class="rank-votes">'+num(w.votes)+'명<em>'+(done?'함께했어요':'원해요')+'</em></span>' +
-          '<button class="vote" data-act="vote" data-id="'+esc(w.id)+'" '+(done?'disabled':'')+'>'+(done?'+1 완료':'+1 나도')+'</button>' +
+          '<span class="rank-votes">'+num(w.votes)+'명</span>' +
+          '<button class="vote" data-act="vote" data-id="'+esc(w.id)+'" '+(done?'disabled':'')+'>'+(done?'함께했어요':'+1 나도 원해요')+'</button>' +
         '</span>' +
       '</li>';
     }).join('') || '<li class="empty-note">아직 원하는 것이 없어요. 첫 번째로 남겨 주세요.</li>';
@@ -1362,7 +1360,7 @@ function showWebAppUrl_() {
 
     var titles = {
       wish:['원하는 것 남기기','하고 싶은 강좌, 배우고 싶은 것을 한 줄이면 충분해요.'],
-      apply:['강좌 신청하기','신청 내용은 구글시트에 바로 쌓입니다.'],
+      apply:['강좌 신청하기','신청 내용은 강좌신청 명단에 차곡차곡 쌓입니다.'],
       review:['후기 남기기','짧은 한 줄이 다음 조합원에게 큰 힘이 됩니다.'],
       settings:['구글시트 연동 설정','포털에 남긴 내용이 시트에 쌓이도록 연결합니다.']
     };
@@ -1640,6 +1638,16 @@ function showWebAppUrl_() {
   $('#wText').addEventListener('input', function(){ $('#wCount').textContent = this.value.length; });
   $('#rText').addEventListener('input', function(){ $('#rCount').textContent = this.value.length; });
 
+  /* 입력을 고치면 오류 표시를 지웁니다. */
+  $$('#formWish input, #formWish textarea, #formWish select, #formApply input, #formReview input, #formReview textarea, #formReview select, #sheetUrl')
+    .forEach(function(el){
+      var ev = (el.tagName === 'SELECT') ? 'change' : 'input';
+      el.addEventListener(ev, function(){
+        var f = el.closest('.field');
+        if(f) f.classList.remove('invalid');
+      });
+    });
+
   $('#btnDisconnect').addEventListener('click', function(){
     state.sheetUrl = '';
     state.connected = false;
@@ -1698,9 +1706,11 @@ function showWebAppUrl_() {
   function markNav(){
     var y = window.scrollY + 140;
     var current = 'home';
-    sections.forEach(function(id){
+    sections.map(function(id){
       var el = document.getElementById(id);
-      if(el && el.offsetTop <= y) current = id;
+      return { id:id, top: el ? el.getBoundingClientRect().top + window.scrollY : Infinity };
+    }).sort(function(a,b){ return a.top - b.top; }).forEach(function(s){
+      if(s.top <= y) current = s.id;
     });
     $$('#nav a').forEach(function(a){
       a.setAttribute('aria-current', a.getAttribute('data-nav') === current ? 'true' : 'false');

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>이랑쿱 미리보기</title>
+<style>html,body{margin:0;background:#fff}iframe{display:block;border:0}</style></head>
+<body>
+<script>
+var p = new URLSearchParams(location.search);
+var w = parseInt(p.get('w') || '1440', 10);
+var h = p.get('h') || '900';
+var f = document.createElement('iframe');
+f.style.width = w + 'px';
+f.style.height = (h === 'full' ? '900' : h) + 'px';
+f.src = './index.html?preview=' + Date.now();
+f.addEventListener('load', function(){
+  if (h !== 'full') return;
+  try {
+    var d = f.contentDocument;
+    var hh = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight);
+    f.style.height = hh + 'px';
+  } catch(e) {}
+  try { f.contentWindow.scrollTo(0,0); } catch(e) {}
+});
+document.body.appendChild(f);
+</script>
+</body></html>
