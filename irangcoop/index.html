@@ -150,7 +150,8 @@ section[id]{scroll-margin-top:92px}
 @media (max-width:620px){.news-grid{grid-template-columns:1fr}.news-card{min-height:0}}
 
 /* ---------- wishes ---------- */
-.wish-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.wish-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start;min-width:0}
+.wish-grid > .card{min-width:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
 .card-pad{padding:clamp(20px,2.4vw,28px)}
 .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -253,6 +254,7 @@ section[id]{scroll-margin-top:92px}
 
 /* ---------- footer ---------- */
 footer{margin-top:clamp(48px,6vw,80px);background:#f4f1ea;border-top:1px solid var(--line)}
+body.member-mode footer .foot-top .btn{display:none}
 .foot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:36px 0 26px;flex-wrap:wrap}
 .foot-brand{display:flex;gap:12px;align-items:flex-start}
 .foot-brand .logo{width:40px;height:40px}
@@ -316,12 +318,239 @@ details.code .btn{margin-top:8px}
   html{scroll-behavior:auto}
 }
 
+/* ==========================================================
+   조합원 전용 · 설립준비 (public 포털과 분리된 구역)
+   ========================================================== */
+[hidden]{display:none !important}
+.mode-switch{display:inline-flex;align-items:center;background:#efeae1;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;flex:none}
+.mode-switch button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:700;color:#5c665c;white-space:nowrap}
+.mode-switch button:hover{color:var(--green)}
+.mode-switch button[aria-selected="true"]{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(20,40,25,.12)}
+.mode-switch button[data-mode="member"][aria-selected="true"]{background:var(--green);color:#fff}
+.mode-switch .icon{width:14px;height:14px}
+body.member-mode{background:#f3f1ea}
+body.member-mode .topbar{background:rgba(247,245,238,.95);border-bottom-color:#d9e0d6}
+
+.mem-band{background:var(--green-deep);color:#cfe0d3;font-size:12px}
+.mem-band .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;flex-wrap:wrap}
+.mem-band b{color:#fff}
+.lock{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:#fff}
+
+.mem-hero{background:linear-gradient(150deg,#0e3d21 0%,#14532d 55%,#1d3a29 100%);color:#fff;padding:clamp(24px,3.4vw,44px) 0 clamp(20px,2.6vw,32px);position:relative;overflow:hidden}
+.mem-hero::after{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;background:radial-gradient(circle,rgba(234,88,12,.22),transparent 65%);pointer-events:none}
+.mem-hero .wrap{position:relative;z-index:1}
+.mem-hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mem-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.mem-since{font-size:12px;color:#bfd4c4}
+.mem-hero h1{margin:14px 0 0;font-size:clamp(24px,3vw,36px);font-weight:800;letter-spacing:-0.045em;line-height:1.25}
+.mem-lead{margin-top:10px;max-width:760px;color:#d3e3d6;font-size:13.5px;line-height:1.7}
+.mem-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
+.mem-kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:12px 13px}
+.mem-kpi span{font-size:11px;color:#c2d6c7;font-weight:600;display:block}
+.mem-kpi b{display:block;margin-top:3px;font-size:20px;font-weight:800;letter-spacing:-0.03em;color:#fff}
+.mem-kpi em{font-style:normal;display:block;font-size:11px;color:#a9c2b0;margin-top:2px}
+.mem-kpi.alert b{color:#ffc9a3}
+.mem-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.nick-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#fff}
+.mem-tools .btn-line{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.mem-tools .btn-line:hover{background:rgba(255,255,255,.2)}
+.admin-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#e6f1e8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;cursor:pointer}
+.admin-toggle input{accent-color:var(--orange);width:15px;height:15px;margin:0}
+.admin-toggle.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.mem-hint{font-size:11.5px;color:#b3c9b9}
+
+.mem-tabbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:72px;z-index:30}
+.mem-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.mem-tabs::-webkit-scrollbar{display:none}
+.mem-tabs button{flex:none;padding:9px 14px;border-radius:11px;font-size:13.5px;font-weight:700;color:#4b554d;white-space:nowrap;border:1px solid transparent}
+.mem-tabs button:hover{background:#f6f3ec}
+.mem-tabs button[aria-selected="true"]{background:var(--green-soft);border-color:#cfe0d3;color:var(--green)}
+.mem-body{padding:22px 0 0}
+.mem-panel{display:flex;flex-direction:column;gap:16px;padding-bottom:10px}
+.mem-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mem-sec-head h2{font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-0.04em}
+.mem-sec-head p{font-size:12.8px;color:var(--muted);margin-top:5px;line-height:1.6}
+.mem-sec-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mem-h3{font-size:15.5px;font-weight:800;letter-spacing:-0.03em}
+.mem-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+.mem-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mem-empty{background:var(--cream);border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;font-size:12.8px;color:var(--muted);line-height:1.6}
+
+/* 필터 · 토글 */
+.mem-filters{display:flex;gap:6px;flex-wrap:wrap}
+.mem-filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:#4b554d}
+.mem-filters button em{font-style:normal;opacity:.6;font-size:11px;margin-left:4px}
+.mem-filters button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.edit-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#3d493f;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.edit-toggle input{accent-color:var(--green);width:15px;height:15px;margin:0}
+
+/* 마일스톤 */
+.ms-list{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px clamp(14px,2vw,22px)}
+.ms-item{display:grid;grid-template-columns:26px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-soft);align-items:center}
+.ms-item:last-child{border-bottom:0}
+.ms-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--green-soft);color:var(--green-mid)}
+.ms-item.done .ms-dot{background:var(--green);color:#fff}
+.ms-item.doing .ms-dot{background:var(--orange);color:#fff}
+.ms-item.todo .ms-dot{background:#eeeae2;color:#8a9088}
+.ms-name{font-size:14.5px;font-weight:700;letter-spacing:-0.02em}
+.ms-note{font-size:11.8px;color:var(--muted);margin-top:3px;line-height:1.5}
+.ms-side{text-align:right;flex:none;min-width:130px}
+.ms-due{font-size:11.5px;color:#7b837a;font-weight:600;display:block}
+.ms-pct{font-size:15px;font-weight:800;letter-spacing:-0.03em;margin-top:2px;display:block}
+.ms-bar{height:6px;border-radius:999px;background:#eeeee8;overflow:hidden;margin-top:6px;min-width:90px}
+.ms-bar i{display:block;height:100%;border-radius:999px;background:var(--green-mid)}
+.ms-item.doing .ms-bar i{background:linear-gradient(90deg,#f97316,#ea580c)}
+.ms-item.todo .ms-bar i{background:#d8d4ca}
+.ms-late{display:inline-block;font-size:10.5px;font-weight:800;color:#b23c32;background:#fdeceb;border-radius:999px;padding:2px 7px;margin-left:5px}
+
+/* 현안 */
+.issue-list{display:flex;flex-direction:column;gap:14px}
+.issue-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2vw,22px)}
+.issue-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.issue-top h3{font-size:16.5px;font-weight:800;letter-spacing:-0.03em;line-height:1.4;flex:1;min-width:200px}
+.status-chip{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;flex:none}
+.st-논의중{background:#f0efe8;color:#5a655b}
+.st-의견수렴{background:var(--orange-soft);color:var(--orange-dark);border:1px solid var(--orange-line)}
+.st-결정완료{background:var(--green-soft);color:var(--green-mid)}
+.issue-body{font-size:13px;color:#4b554d;line-height:1.65;margin-top:8px}
+.issue-meta{font-size:11.5px;color:#8a9088;margin-top:6px}
+.vote-rows{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+.vote-btn{display:grid;grid-template-columns:1fr 52px;gap:8px 10px;align-items:center;border:1.5px solid var(--line);background:#fdfdfb;border-radius:12px;padding:9px 13px;text-align:left;transition:border-color .16s,background .16s}
+.vote-btn:hover{border-color:#cfe0d3;background:#f7fbf7}
+.vote-btn.on{border-color:var(--green);background:var(--green-tint)}
+.vb-label{font-size:13.5px;font-weight:700;color:#33403a}
+.vb-num{font-size:12.5px;font-weight:800;color:#3d493f;text-align:right}
+.vb-bar{grid-column:1 / -1;height:5px;border-radius:999px;background:#eeeee8;overflow:hidden}
+.vb-bar i{display:block;height:100%;border-radius:999px;background:#b9c9bc}
+.vote-btn.on .vb-bar i{background:var(--green-mid)}
+.vote-note{font-size:11.5px;color:#8a9088;margin-top:8px}
+.cmt-list{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.cmt{background:var(--cream);border-radius:11px;padding:10px 12px}
+.cmt-head{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#8a9088}
+.cmt-head b{font-size:12.5px;color:#33403a}
+.cmt p{font-size:12.8px;color:#3d493f;line-height:1.6;margin-top:4px}
+.cmt-form{display:flex;gap:7px;margin-top:10px}
+.cmt-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;background:#fff}
+.cmt-form input:focus{outline:none;border-color:var(--green)}
+.cmt-form button{flex:none;background:var(--green);color:#fff;border-radius:10px;padding:0 14px;font-size:12.5px;font-weight:700}
+.decision-box{margin-top:12px;background:var(--green-tint);border:1px solid #d5e6da;border-left:4px solid var(--green);border-radius:11px;padding:12px 14px}
+.decision-box b{font-size:12px;color:var(--green-mid);display:block}
+.decision-box p{font-size:13px;color:#2f3d33;line-height:1.6;margin-top:4px;font-weight:600}
+.decision-box span{display:block;font-size:11px;color:#7b8a7f;margin-top:5px}
+.issue-admin{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.issue-admin select{border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;background:#fff}
+.btn-xs{padding:6px 11px;font-size:12px;border-radius:9px;font-weight:700;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:5px}
+.btn-xs:hover{background:#f7f4ee}
+.btn-xs.dark{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-xs.dark:hover{background:var(--green-deep)}
+.btn-xs.orange{background:var(--orange-soft);color:var(--orange-dark);border-color:var(--orange-line)}
+
+/* 정관 */
+.bylaw-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 13px}
+.bylaw-list{display:flex;flex-direction:column;gap:10px}
+.chapter-h{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--green-mid);text-transform:none;margin:10px 0 -2px;padding-left:2px}
+.bylaw{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 17px}
+.bylaw.contested{border-color:var(--orange-line);background:#fffdfa}
+.bylaw-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bylaw-no{font-size:11.5px;font-weight:800;color:var(--green-mid);background:var(--green-soft);border-radius:6px;padding:2px 7px;flex:none}
+.bylaw-head h4{font-size:15px;font-weight:800;letter-spacing:-0.02em}
+.bylaw-body{font-size:13.2px;color:#43503f;line-height:1.72;margin-top:8px;white-space:pre-line}
+.bylaw-meta{font-size:11.2px;color:#8a9088;margin-top:8px}
+.badges{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.badge{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:#f0efe8;color:#6b746b}
+.badge.ct{background:#fdeceb;color:#b23c32}
+.badge.cf{background:var(--green-soft);color:var(--green-mid)}
+.badge.pp{background:var(--orange-soft);color:var(--orange-dark)}
+.bylaw-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bylaw-edit{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bylaw-edit input,.bylaw-edit textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;background:#fff}
+.bylaw-edit input:focus,.bylaw-edit textarea:focus{outline:none;border-color:var(--green)}
+.bylaw-edit textarea{min-height:96px;line-height:1.6;resize:vertical}
+.bylaw-edit label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#4b554d}
+.prop-list{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.prop{background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:12px;padding:11px 13px}
+.prop.done{background:var(--green-tint);border-color:#d5e6da}
+.prop.hold{background:#f5f3ee;border-color:var(--line)}
+.prop-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;color:#7b6a5d}
+.prop-head b{font-size:12.5px;color:#4a3a2c}
+.prop-text{font-size:12.8px;color:#3f352c;line-height:1.62;margin-top:6px;background:#fff;border-radius:8px;padding:8px 10px}
+.prop-reason{font-size:11.8px;color:#7b6a5d;line-height:1.55;margin-top:6px}
+.prop-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+
+/* 조합원 · 역할 */
+.pay-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pay-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.pay-stat span{font-size:11.5px;color:var(--muted);font-weight:600;display:block}
+.pay-stat b{font-size:18px;font-weight:800;letter-spacing:-0.03em;display:block;margin-top:2px}
+.pay-stat em{font-style:normal;font-size:11px;color:#8a9088;display:block;margin-top:2px}
+.pay-bar{height:9px;border-radius:999px;background:#eeeee8;overflow:hidden;margin-top:12px}
+.pay-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#16a34a,#14532d)}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.table-wrap{overflow-x:auto;margin:0 -2px}
+.mem-table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:620px}
+.mem-table th{text-align:left;font-size:11.5px;color:#7b837a;font-weight:700;padding:9px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap;background:#fbfaf6}
+.mem-table td{padding:10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.mem-table tr:last-child td{border-bottom:0}
+.mem-table b{font-weight:700;color:#2f3d33}
+.mem-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay-chip{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pay-chip.paid{background:var(--green-soft);color:var(--green-mid)}
+.pay-chip.part{background:#fdf3d7;color:#8a6a2a}
+.pay-chip.none{background:#fdeceb;color:#b23c32}
+.ok-chip{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-mid)}
+.ok-chip.no{background:#f0efe8;color:#8a9088}
+.role-area{border-top:1px solid var(--line-soft);padding-top:12px;margin-top:12px}
+.role-area:first-child{border-top:0;padding-top:0;margin-top:0}
+.role-area h4{font-size:13px;font-weight:800;color:var(--green-mid);display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.role-area h4 em{font-style:normal;font-size:11px;font-weight:700;color:#8a9088}
+.role-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cream);border-radius:11px;padding:10px 12px;margin-bottom:7px}
+.role-row .rt{flex:1;min-width:170px}
+.role-row .rt b{font-size:13.2px;font-weight:700;display:block}
+.role-row .rt span{font-size:11.3px;color:var(--muted)}
+.role-chips{display:flex;gap:4px;flex-wrap:wrap}
+.role-chip{font-size:11px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:#42503f}
+.role-chip.me{background:var(--green);border-color:var(--green);color:#fff}
+.role-empty{font-size:11.3px;color:#a2a89f}
+
+@media (max-width:1000px){
+  .mem-kpis{grid-template-columns:repeat(3,1fr)}
+  .mem-cols{grid-template-columns:1fr}
+  .pay-summary{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .mem-tabbar{top:0;position:sticky}
+  .mem-kpis{grid-template-columns:1fr 1fr}
+  .mem-kpi b{font-size:17px}
+  #ctaIssue{display:none !important}
+  body.member-mode .foot-top .btn{display:none}
+  .mem-table{min-width:0}
+  .mem-table thead{display:none}
+  .mem-table tr{display:block;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:6px 10px;background:#fff}
+  .mem-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0;font-size:12.5px;text-align:left}
+  .mem-table td::before{content:attr(data-l);color:#8a9088;font-size:11.5px;font-weight:700;flex:none}
+  .mem-table td.num{text-align:right}
+  .ms-item{grid-template-columns:22px 1fr;gap:8px 10px}
+  .ms-dot{width:22px;height:22px;font-size:11px}
+  .ms-side{grid-column:2;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+  .ms-due{grid-column:1 / -1}
+  .ms-bar{grid-column:1;min-width:70px;margin-top:0}
+  .ms-pct{grid-column:2;text-align:right;font-size:13px;margin:0}
+  .ms-side .btn-xs{grid-column:1 / -1;justify-self:start;margin-top:4px}
+  .bylaw-bar{flex-direction:column;align-items:flex-start}
+  .vote-btn{grid-template-columns:1fr 44px}
+  .mode-switch button{padding:7px 10px;font-size:12px}
+  .mem-lead{font-size:12.8px}
+}
+
 /* ---------- mobile ---------- */
 @media (max-width:760px){
   .wrap{padding:0 16px}
   section[id]{scroll-margin-top:118px}
-  .topbar-in{min-height:60px;gap:10px;flex-wrap:wrap;padding:8px 0 0}
+  .topbar-in{min-height:60px;gap:8px;flex-wrap:wrap;padding:8px 0 0}
   .brand{margin-right:auto}
+  .mode-switch{order:2}
+  .top-cta{order:4}
+  #memNav{order:3}
   .brand-txt b{font-size:17px}
   .logo{width:34px;height:34px;border-radius:10px;font-size:15px}
   .nav{order:3;flex-basis:100%;margin:0;padding-bottom:8px;gap:2px}
@@ -350,6 +579,13 @@ details.code .btn{margin-top:8px}
       <span class="logo" aria-hidden="true">이</span>
       <span class="brand-txt"><b>이랑쿱</b><span>교육 협동조합</span></span>
     </a>
+    <div class="mode-switch" role="tablist" aria-label="화면 전환">
+      <button type="button" data-mode="public" role="tab" aria-selected="true">일반 포털</button>
+      <button type="button" data-mode="member" role="tab" aria-selected="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        조합원 전용
+      </button>
+    </div>
     <nav class="nav" aria-label="주요 메뉴" id="nav">
       <a href="#home" data-nav="home">홈</a>
       <a href="#wishes" data-nav="wishes">원하는 것</a>
@@ -358,16 +594,28 @@ details.code .btn{margin-top:8px}
       <a href="#members" data-nav="members">조합원</a>
       <a href="#news" data-nav="news">주간뉴스</a>
     </nav>
+    <nav class="nav" aria-label="조합원 전용 메뉴" id="memNav" hidden>
+      <a href="#member/status" data-mtab="status">설립 현황</a>
+      <a href="#member/issues" data-mtab="issues">현안·결정</a>
+      <a href="#member/bylaws" data-mtab="bylaws">정관</a>
+      <a href="#member/members" data-mtab="members">조합원·역할</a>
+      <a href="#member/contrib" data-mtab="contrib">기여활동</a>
+    </nav>
     <div class="top-cta">
-      <button class="btn btn-orange btn-sm" data-act="open-wish">
+      <button class="btn btn-orange btn-sm" data-act="open-wish" id="ctaWish">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         원하는 것 남기기
+      </button>
+      <button class="btn btn-green btn-sm" data-act="new-issue" id="ctaIssue" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        현안 등록
       </button>
     </div>
   </div>
 </header>
 
 <main id="main">
+<div id="publicView">
   <!-- 히어로 -->
   <section class="hero-sec" id="home">
     <div class="wrap">
@@ -544,6 +792,168 @@ details.code .btn{margin-top:8px}
       </div>
     </div>
   </section>
+</div><!-- /publicView -->
+
+<!-- ======================== 조합원 전용 · 설립준비 ======================== -->
+<div id="memberView" hidden>
+  <div class="mem-band">
+    <div class="wrap">
+      <span><b>조합원 전용</b> 구역입니다. 일반 포털(원하는 것·강좌·후기)과 화면·데이터를 나눠 두었습니다.</span>
+      <span class="lock">🔒 설립준비 · 조합원만</span>
+    </div>
+  </div>
+
+  <section class="mem-hero" aria-label="설립준비 요약">
+    <div class="wrap">
+      <div class="mem-hero-top">
+        <span class="mem-badge">🔒 조합원 전용 · 설립준비</span>
+        <span class="mem-since">창립총회 2026-12-09(수) 19:00 · 마주센터 3층 A룸</span>
+      </div>
+      <h1>이랑협동조합 설립준비 워크스페이스</h1>
+      <p class="mem-lead">현황을 함께 보고 → 현안을 논의해 의견을 모으고 → 결정사항으로 확정합니다. 정관은 조항 단위로 같이 고치고, 조합원의 납입·맡은 일·기여활동을 한곳에서 관리합니다.</p>
+      <div class="mem-kpis" id="memKpis" aria-live="polite"></div>
+      <div class="mem-tools">
+        <span class="nick-chip" id="nickChip">👤 게스트</span>
+        <button class="btn btn-line btn-sm" data-act="open-nick">이름 설정</button>
+        <label class="admin-toggle" id="adminToggleWrap"><input type="checkbox" id="adminToggle"> 관리자 모드</label>
+        <span class="mem-hint">이름을 정하면 의견·제안·기여에 그 이름이 남아요. 관리자 모드에서는 결정 확정·정관 편집·조합원 관리를 할 수 있습니다.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="mem-tabbar">
+    <div class="wrap">
+      <nav class="mem-tabs" role="tablist" aria-label="설립준비 메뉴">
+        <button type="button" role="tab" data-mtab="status" aria-selected="true">① 설립 현황</button>
+        <button type="button" role="tab" data-mtab="issues" aria-selected="false">② 현안 · 의견 · 결정</button>
+        <button type="button" role="tab" data-mtab="bylaws" aria-selected="false">③ 정관 같이 만들기</button>
+        <button type="button" role="tab" data-mtab="members" aria-selected="false">④ 조합원 · 역할</button>
+        <button type="button" role="tab" data-mtab="contrib" aria-selected="false">⑤ 기여활동</button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap mem-body">
+    <!-- ① 현황 -->
+    <section class="mem-panel" data-mpanel="status" id="m-status" aria-label="설립 현황">
+      <div class="mem-sec-head">
+        <div>
+          <h2>설립 진행 현황</h2>
+          <p>단계별 마일스톤과 지금 결정해야 할 일을 한눈에 봅니다. 관리자 모드에서 진행률을 바로 고칠 수 있어요.</p>
+        </div>
+        <div class="mem-sec-actions">
+          <button class="btn btn-line btn-sm" data-mjump="issues">현안 보러가기</button>
+          <button class="btn btn-green btn-sm" data-act="new-issue">+ 현안 등록</button>
+        </div>
+      </div>
+      <div class="ms-list" id="msList"></div>
+      <div class="mem-cols">
+        <div class="card card-pad">
+          <h3 class="mem-h3">결정을 기다리는 현안</h3>
+          <p class="mem-sub">의견과 투표가 모이면 관리자 모드에서 결정을 확정합니다.</p>
+          <div id="statusIssues" style="margin-top:12px"></div>
+          <button class="btn btn-line btn-sm btn-block" data-mjump="issues" style="margin-top:10px">현안 전체 보기</button>
+        </div>
+        <div class="card card-pad">
+          <h3 class="mem-h3">최근 확정된 결정</h3>
+          <p class="mem-sub">정해진 내용은 현안 카드에 그대로 남습니다.</p>
+          <div id="statusDecisions" style="margin-top:12px"></div>
+          <button class="btn btn-line btn-sm btn-block" data-mjump="bylaws" style="margin-top:10px">정관 쟁점 보기</button>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <h3 class="mem-h3">아직 정해지지 않은 정관 조항</h3>
+        <p class="mem-sub">쟁점 표시가 있거나 수정제안이 달린 조항입니다. 조항을 누르면 정관 탭으로 이동합니다.</p>
+        <div id="statusArticles" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ② 현안 -->
+    <section class="mem-panel" data-mpanel="issues" id="m-issues" aria-label="현안과 결정" hidden>
+      <div class="mem-sec-head">
+        <div>
+          <h2>현안 · 의견 · 결정</h2>
+          <p>논의중 → 의견수렴 → 결정완료. 누구나 현안을 올리고 의견을 남기며, 찬성·반대 또는 선택지에 투표합니다.</p>
+        </div>
+        <div class="mem-sec-actions">
+          <div class="mem-filters" id="issueFilters"></div>
+          <button class="btn btn-green btn-sm" data-act="new-issue">+ 현안 등록</button>
+        </div>
+      </div>
+      <div class="issue-list" id="issueList"></div>
+    </section>
+
+    <!-- ③ 정관 -->
+    <section class="mem-panel" data-mpanel="bylaws" id="m-bylaws" aria-label="정관 같이 만들기" hidden>
+      <div class="mem-sec-head">
+        <div>
+          <h2>정관 같이 만들기</h2>
+          <p>표준 정관 골격에 이랑협동조합의 맥락을 담았습니다. 쟁점이 있는 조항만 골라 보고, 수정 문구를 제안하고, 채택하면 원문에 반영됩니다.</p>
+        </div>
+      </div>
+      <div class="bylaw-bar">
+        <div class="mem-filters" id="bylawFilters"></div>
+        <label class="edit-toggle"><input type="checkbox" id="editModeToggle"> 편집 모드 <span style="font-weight:600;color:#8a9088;font-size:11.5px">(관리자)</span></label>
+      </div>
+      <div class="bylaw-list" id="bylawList"></div>
+    </section>
+
+    <!-- ④ 조합원 -->
+    <section class="mem-panel" data-mpanel="members" id="m-members" aria-label="조합원과 역할" hidden>
+      <div class="mem-sec-head">
+        <div>
+          <h2>조합원 · 역할 · 납입현황</h2>
+          <p>설립동의 여부와 약정 출자좌수·납입 상태를 확인하고, 맡고 싶은 일을 직접 신청합니다.</p>
+        </div>
+        <div class="mem-sec-actions">
+          <button class="btn btn-green btn-sm" data-act="new-member">+ 조합원 등록</button>
+        </div>
+      </div>
+      <div class="pay-summary" id="paySummary"></div>
+      <div class="card card-pad">
+        <div class="sec-row">
+          <div><h3 class="mem-h3">참여조합원별 납입현황</h3><p class="mem-sub">약정 좌수·금액, 납입 상태(완납/일부납입/미납), 납입일을 관리합니다. 1좌 1만 원 기준(정관 확정 전).</p></div>
+          <button class="btn btn-line btn-sm" data-act="new-member">조합원 추가</button>
+        </div>
+        <div class="table-wrap">
+          <table class="mem-table">
+            <thead><tr><th>이름</th><th>설립동의</th><th class="num">약정</th><th>납입 상태</th><th>납입일</th><th>비고</th><th></th></tr></thead>
+            <tbody id="memberRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="sec-row">
+          <div><h3 class="mem-h3">맡아하고 싶은 일 (가능한 일)</h3><p class="mem-sub">분야별로 맡을 수 있는 일을 확인하고 ‘맡기’를 누르면 내 이름이 담당자로 올라갑니다.</p></div>
+        </div>
+        <div id="roleList"></div>
+      </div>
+    </section>
+
+    <!-- ⑤ 기여활동 -->
+    <section class="mem-panel" data-mpanel="contrib" id="m-contrib" aria-label="기여활동" hidden>
+      <div class="mem-sec-head">
+        <div>
+          <h2>기여활동목록</h2>
+          <p>설립을 위해 한 일을 기록하고 인정 상태를 관리합니다. 누구나 자기 활동을 올리고, 관리자는 수정·삭제·인정 처리합니다.</p>
+        </div>
+        <div class="mem-sec-actions">
+          <div class="mem-filters" id="contribFilters"></div>
+          <button class="btn btn-green btn-sm" data-act="new-contrib">+ 활동 기록</button>
+        </div>
+      </div>
+      <div class="pay-summary" id="contribSummary"></div>
+      <div class="card card-pad">
+        <div class="table-wrap">
+          <table class="mem-table">
+            <thead><tr><th>날짜</th><th>기여자</th><th>분류</th><th>활동 내용</th><th>인정 상태</th><th></th></tr></thead>
+            <tbody id="contribRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div><!-- /memberView -->
 </main>
 
 <footer>
@@ -663,6 +1073,7 @@ details.code .btn{margin-top:8px}
         <ol class="steps">
           <li>아래 <b>구글시트</b>를 열고, 상단 메뉴 <code>확장 프로그램 → Apps Script</code>를 누릅니다.</li>
           <li>편집기의 기본 코드를 모두 지우고, 아래 <b>Apps Script 코드</b>를 붙여넣고 저장합니다.</li>
+          <li>같은 편집기에서 함수 목록의 <code>setupSheets</code> 를 골라 ▶ 실행합니다. 공개 포털 5개 + 설립준비 9개 탭과 샘플 데이터가 한 번에 만들어집니다. (권한 승인 창이 뜨면 허용)</li>
           <li><code>배포 → 새 배포 → 유형: 웹앱</code>, 실행: <b>나</b>, 액세스: <b>모든 사용자</b>로 배포합니다.</li>
           <li>나온 <code>.../exec</code> 주소를 아래에 넣고 <b>연결 확인 후 저장</b>을 누릅니다.</li>
         </ol>
@@ -684,25 +1095,37 @@ details.code .btn{margin-top:8px}
         <details class="code">
           <summary>Apps Script 코드 보기 (복사해서 붙여넣기)</summary>
           <pre id="gsCode">/**
- * 이랑쿱 포털 · 구글시트 연동 스크립트
+ * 이랑쿱 포털 · 구글시트 연동 스크립트 (설립준비 관리 포함)
  * ---------------------------------------------------------------
  * 1) 이랑쿱_포털_DB 스프레드시트를 엽니다.
  * 2) 확장 프로그램 → Apps Script → 이 코드를 통째로 붙여넣고 저장합니다.
- * 3) 배포 → 새 배포 → 유형: 웹앱
+ * 3) 편집기에서 setupSheets() 를 한 번 실행하면 필요한 탭이 모두 자동으로 만들어집니다.
+ *    (시트 화면의 [이랑쿱] 메뉴 → 설립준비 탭 만들기 로도 실행할 수 있습니다.)
+ * 4) 배포 → 새 배포 → 유형: 웹앱
  *    - 설명: 이랑쿱 포털 API
  *    - 다음 사용자로 실행: 나
  *    - 액세스할 수 있는 사용자: 모든 사용자
- *    → 배포 → 웹앱 URL(.../exec) 복사 → 포털 하단 ⚙️ 설정에 붙여넣기
- * 4) 코드를 고친 뒤에는 배포 → 배포 관리 → 수정 → 버전: 새 버전 → 배포.
+ *    → 배포 → 웹앱 URL(.../exec) 복사 → 포털 ⚙️ 설정에 붙여넣기
+ * 5) 코드를 고친 뒤에는 배포 → 배포 관리 → 수정 → 버전: 새 버전 → 배포.
  *
  * 포털이 쓰는 동작
  *   GET  ?action=ping                 연결 확인
- *   GET  ?action=all                  전체 데이터(원하는 것/강좌/신청/뉴스/후기)
+ *   GET  ?action=all                  전체 데이터(공개 포털 + 설립준비)
  *   GET  ?action=all&amp;callback=fn      위와 같지만 JSONP(스크립트 태그) 형태
+ *
  *   POST {"type":"wish", ...}         원하는 것 남기기(같은 의견은 공감 +1)
  *   POST {"type":"vote", id}          원하는 것 공감 +1
  *   POST {"type":"apply", ...}        강좌 신청(정원이 차면 자동으로 대기)
  *   POST {"type":"review", ...}       수강 후기 남기기
+ *
+ *   POST {"type":"coop.save", table, row}      설립현황/현안/정관조항/조합원/역할/기여활동 저장(없으면 추가)
+ *   POST {"type":"coop.delete", table, id}     기여활동 등 행 삭제
+ *   POST {"type":"coop.issueComment", ...}     현안 의견
+ *   POST {"type":"coop.issueVote", ...}        현안 투표(같은 사람은 선택 변경)
+ *   POST {"type":"coop.issueDecision", ...}    현안 결정 확정
+ *   POST {"type":"coop.proposal", ...}         정관 수정제안
+ *   POST {"type":"coop.proposalStatus", ...}   수정제안 채택/보류/반려(채택 시 원문 반영)
+ *   POST {"type":"coop.roleAssign", ...}       맡을 일 담당자 지정
  */
 
 var CONFIG = {
@@ -715,15 +1138,1052 @@ var CONFIG = {
     apply: '강좌신청',
     news: '주간뉴스',
     review: '수강후기'
+  },
+  // 공개 포털에서 자주 쓰는 5개 탭의 머리글
+  heads: {
+    '원하는것': ['id', '접수시각', '이름', '연락처', '분야', '한줄의견', '공감수', '상태'],
+    '강좌목록': ['id', '강좌명', '분야', '상태', '정원', '신청인원', '강사', '일정', '소개', '대표노출'],
+    '강좌신청': ['접수시각', '강좌ID', '강좌명', '신청구분', '이름', '연락처', '메모'],
+    '주간뉴스': ['주차', '분야', '태그', '제목', '힌트', '링크'],
+    '수강후기': ['접수시각', '강좌명', '후기', '이름']
   }
 };
+
+/* 설립준비 관리 탭 정의: 탭 이름 + 열(머리글) + 포털 JSON 키 */
+var SCHEMA = {
+  milestone: {
+    tab: '설립현황',
+    cols: ['id', '단계', '기한', '상태', '진행률', '메모', '갱신일']
+  },
+  issue: {
+    tab: '설립현안',
+    cols: ['id', '제목', '내용', '상태', '제안자', '등록일', '선택지', '결정내용', '결정일', '결정자']
+  },
+  issueComment: {
+    tab: '현안의견',
+    cols: ['id', '현안ID', '작성자', '작성일', '의견']
+  },
+  issueVote: {
+    tab: '현안투표',
+    cols: ['id', '현안ID', '조합원', '선택지', '시각']
+  },
+  article: {
+    tab: '정관조항',
+    cols: ['id', '장', '조번호', '제목', '본문', '쟁점', '확정', '갱신일']
+  },
+  proposal: {
+    tab: '정관수정제안',
+    cols: ['id', '조항ID', '제안자', '제안일', '수정문구', '제안사유', '상태']
+  },
+  memberRow: {
+    tab: '조합원현황',
+    cols: ['id', '이름', '설립동의', '약정좌수', '약정금액', '납입상태', '납입금액', '납입일', '비고']
+  },
+  role: {
+    tab: '역할맡기',
+    cols: ['id', '분야', '할일', '필요인원', '담당자', '갱신일']
+  },
+  contribution: {
+    tab: '기여활동',
+    cols: ['id', '기여자', '날짜', '분류', '활동내용', '인정상태']
+  }
+};
+
+/* 설립준비 초기 샘플 데이터 (coop_seed.json 에서 생성: python3 build_seed.py) */
+/*&lt;&lt;COOP_SEED&gt;&gt;*/
+var COOP_SEED = {
+"설립현황": [
+[
+"M01",
+"설립동의자 모집 (목표 30명)",
+"2026-12-05",
+"doing",
+37,
+"현재 11명 동의 · 법정 최소 5명 충족",
+"2026-12-03T09:10:00"
+],
+[
+"M02",
+"정관 확정",
+"2026-12-08",
+"doing",
+55,
+"22개 조항 중 12개 확정 · 쟁점 4건",
+"2026-12-03T09:10:00"
+],
+[
+"M03",
+"창립총회",
+"2026-12-09",
+"doing",
+35,
+"12/9(수) 19:00 마주센터 3층 A룸 · 의사록 준비",
+"2026-12-01T21:25:00"
+],
+[
+"M04",
+"출자금 납입",
+"2026-12-15",
+"doing",
+73,
+"약정 118만 원 중 86만 원 납입",
+"2026-12-03T09:10:00"
+],
+[
+"M05",
+"설립신고 (광명시)",
+"2026-12-19",
+"todo",
+10,
+"정관·창립총회 의사록·출자금 증빙 준비",
+"2026-12-02T10:00:00"
+],
+[
+"M06",
+"사업자등록·법인계좌 개설",
+"2026-12-24",
+"todo",
+0,
+"설립신고 수리 후 진행",
+"2026-11-30T10:00:00"
+],
+[
+"M07",
+"2027년 1월 강좌 개설",
+"2027-01-05",
+"todo",
+0,
+"AI교육·꽃공예·시니어 3개 강좌 우선",
+"2026-11-30T10:00:00"
+]
+],
+"설립현안": [
+[
+"I01",
+"정관 제7조, 준조합원 조항을 둘까요?",
+"조합원이 아닌 수강생·자원활동가를 준조합원으로 둘지 정하는 조항입니다. 두면 참여 폭이 넓어지지만 의사결정 구조가 흐려질 수 있습니다.",
+"의견수렴",
+"한지영",
+"2026-12-01T20:10:00",
+"찬성 · 두자|반대 · 두지 말자",
+"",
+"",
+""
+],
+[
+"I02",
+"출자금 1좌, 1만 원으로 할까요 5만 원으로 할까요?",
+"설립 초기 운영자금과 조합원 부담 사이에서 정해야 합니다. 1좌 금액은 정관 제9조에 들어갑니다.",
+"의견수렴",
+"채준배",
+"2026-11-29T18:30:00",
+"1좌 1만 원|1좌 5만 원",
+"",
+"",
+""
+],
+[
+"I03",
+"창립총회 일시·장소 확정",
+"12월 9일 창립총회를 어디서, 몇 시에 열지 정합니다. 정관 의결과 임원 선출이 안건입니다.",
+"결정완료",
+"채준배",
+"2026-11-27T10:00:00",
+"12/9(수) 19:00 마주센터|12/10(목) 19:00 온라인",
+"12월 9일(수) 19:00, 마주센터 3층 A룸. 총회 후 30분간 조합원 소개 시간을 둔다.",
+"2026-12-01T21:20:00",
+"채준배"
+],
+[
+"I04",
+"설립신고 주사무소를 광명시로 둘까요?",
+"주사무소 소재지는 설립신고 관할과 사업구역에 영향을 줍니다. 광명시와 서울 임차안을 비교합니다.",
+"논의중",
+"김미경",
+"2026-12-02T14:20:00",
+"광명시|서울(임차)",
+"",
+"",
+""
+],
+[
+"I05",
+"조합원 가입비 3만 원 책정",
+"가입비를 출자금과 별도로 받을지 정합니다. 설립 비용(등록면허세·인쇄·총회)에 씁니다.",
+"결정완료",
+"홍기석",
+"2026-11-25T09:10:00",
+"3만 원|받지 않음",
+"가입비 3만 원, 출자금과 별도로 받는다. 설립 비용으로 사용하고 남은 금액은 사업 준비비로 넘긴다.",
+"2026-11-28T20:40:00",
+"채준배"
+],
+[
+"I06",
+"2027년 1월 첫 강좌, 몇 개로 시작할까요?",
+"설립 직후 첫 강좌를 3개(AI교육·꽃공예·시니어)로 열지, AI교육 1개만 시범 운영할지 정합니다.",
+"의견수렴",
+"정말순",
+"2026-12-02T19:10:00",
+"3개 동시 개설|AI교육 1개만",
+"",
+"",
+""
+]
+],
+"현안의견": [
+[
+"IC01",
+"I01",
+"박영자",
+"2026-12-02T09:12:00",
+"수강생 중에 자원봉사까지 해 주시는 분이 있어요. 준조합원으로 두면 좋겠습니다."
+],
+[
+"IC02",
+"I01",
+"윤태식",
+"2026-12-02T11:40:00",
+"준조합원이 늘면 총회 의결이 복잡해질 수 있어 상한을 정했으면 합니다."
+],
+[
+"IC03",
+"I02",
+"최성호",
+"2026-11-30T08:55:00",
+"5만 원이면 초기 운영자금이 두 배가 됩니다. 대신 가입 문턱이 높아질 수 있어요."
+],
+[
+"IC04",
+"I02",
+"김미경",
+"2026-11-30T12:20:00",
+"1만 원으로 시작하고, 나중에 총회에서 올리는 편이 부담이 적습니다."
+],
+[
+"IC05",
+"I02",
+"홍기석",
+"2026-12-01T09:05:00",
+"좌수는 여러 개 낼 수 있으니 1좌는 낮게 두고, 많이 내고 싶은 분은 여러 좌로 하면 됩니다."
+],
+[
+"IC06",
+"I03",
+"박영자",
+"2026-11-27T15:30:00",
+"평일 저녁이면 직장 다니는 조합원도 올 수 있습니다."
+],
+[
+"IC07",
+"I03",
+"서지현",
+"2026-11-28T09:10:00",
+"마주센터는 주차가 어려우니 대중교통 안내를 함께 공지하면 좋겠습니다."
+],
+[
+"IC08",
+"I04",
+"이정숙",
+"2026-12-02T16:40:00",
+"조합원 대부분이 광명에 있어 광명시가 맞는 것 같습니다. 사무실은 공유공간을 단기 임차하면 됩니다."
+],
+[
+"IC09",
+"I05",
+"오순남",
+"2026-11-26T10:05:00",
+"3만 원이면 부담이 크지 않고, 설립 비용을 조합원이 함께 나누는 의미도 있습니다."
+],
+[
+"IC10",
+"I06",
+"최성호",
+"2026-12-03T08:30:00",
+"3개를 열어야 조합원이 각자 맡은 일을 바로 해볼 수 있습니다."
+]
+],
+"현안투표": [
+[
+"VI01_김미경",
+"I01",
+"김미경",
+"찬성 · 두자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_최성호",
+"I01",
+"최성호",
+"찬성 · 두자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_이정숙",
+"I01",
+"이정숙",
+"찬성 · 두자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_오순남",
+"I01",
+"오순남",
+"찬성 · 두자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_서지현",
+"I01",
+"서지현",
+"찬성 · 두자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_윤태식",
+"I01",
+"윤태식",
+"반대 · 두지 말자",
+"2026-12-01T20:10:00"
+],
+[
+"VI01_홍기석",
+"I01",
+"홍기석",
+"반대 · 두지 말자",
+"2026-12-01T20:10:00"
+],
+[
+"VI02_김미경",
+"I02",
+"김미경",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_이정숙",
+"I02",
+"이정숙",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_박영자",
+"I02",
+"박영자",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_정말순",
+"I02",
+"정말순",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_오순남",
+"I02",
+"오순남",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_배수연",
+"I02",
+"배수연",
+"1좌 1만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_최성호",
+"I02",
+"최성호",
+"1좌 5만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_홍기석",
+"I02",
+"홍기석",
+"1좌 5만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_윤태식",
+"I02",
+"윤태식",
+"1좌 5만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI02_채준배",
+"I02",
+"채준배",
+"1좌 5만 원",
+"2026-11-29T18:30:00"
+],
+[
+"VI03_김미경",
+"I03",
+"김미경",
+"12/9(수) 19:00 마주센터",
+"2026-11-27T10:00:00"
+],
+[
+"VI03_이정숙",
+"I03",
+"이정숙",
+"12/9(수) 19:00 마주센터",
+"2026-11-27T10:00:00"
+],
+[
+"VI04_김미경",
+"I04",
+"김미경",
+"광명시",
+"2026-12-02T14:20:00"
+],
+[
+"VI04_이정숙",
+"I04",
+"이정숙",
+"광명시",
+"2026-12-02T14:20:00"
+],
+[
+"VI04_서지현",
+"I04",
+"서지현",
+"광명시",
+"2026-12-02T14:20:00"
+],
+[
+"VI05_김미경",
+"I05",
+"김미경",
+"3만 원",
+"2026-11-25T09:10:00"
+],
+[
+"VI05_홍기석",
+"I05",
+"홍기석",
+"3만 원",
+"2026-11-25T09:10:00"
+],
+[
+"VI05_오순남",
+"I05",
+"오순남",
+"3만 원",
+"2026-11-25T09:10:00"
+],
+[
+"VI06_최성호",
+"I06",
+"최성호",
+"3개 동시 개설",
+"2026-12-02T19:10:00"
+],
+[
+"VI06_오순남",
+"I06",
+"오순남",
+"3개 동시 개설",
+"2026-12-02T19:10:00"
+],
+[
+"VI06_정말순",
+"I06",
+"정말순",
+"3개 동시 개설",
+"2026-12-02T19:10:00"
+],
+[
+"VI06_배수연",
+"I06",
+"배수연",
+"3개 동시 개설",
+"2026-12-02T19:10:00"
+],
+[
+"VI06_이정숙",
+"I06",
+"이정숙",
+"AI교육 1개만",
+"2026-12-02T19:10:00"
+],
+[
+"VI06_윤태식",
+"I06",
+"윤태식",
+"AI교육 1개만",
+"2026-12-02T19:10:00"
+]
+],
+"정관조항": [
+[
+"A01",
+"제1장 총칙",
+"제1조",
+"목적",
+"이 조합은 AI교육, 꽃공예, 신중년·시니어 교육 등 생활 밀착형 교육 사업을 조합원과 지역 주민이 함께 만들어, 조합원의 자립과 지역 공동체의 지속가능한 삶에 이바지함을 목적으로 한다.",
+"N",
+"Y",
+"2026-11-28T21:05:00"
+],
+[
+"A02",
+"제1장 총칙",
+"제2조",
+"명칭과 사무소",
+"이 조합은 이랑협동조합이라 하고, 주사무소를 경기도 광명시에 둔다. 필요하면 지부나 출장소를 둘 수 있다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A03",
+"제1장 총칙",
+"제3조",
+"사업구역",
+"사업구역은 광명시와 인접 시·군으로 한다. 온라인 강좌와 콘텐츠 사업은 지역 제한을 두지 않는다.",
+"N",
+"N",
+"2026-11-30T10:00:00"
+],
+[
+"A04",
+"제2장 조합원",
+"제4조",
+"조합원의 자격",
+"이 조합의 목적에 찬성하고 출자 1좌 이상을 가진 사람은 조합원이 된다. 법인은 조합원이 될 수 없다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A05",
+"제2장 조합원",
+"제5조",
+"가입",
+"조합원이 되려는 사람은 가입신청서를 내고 이사회의 승인을 받는다. 가입비는 3만 원으로 하며 출자금과 별도로 낸다.",
+"N",
+"Y",
+"2026-11-28T20:40:00"
+],
+[
+"A06",
+"제2장 조합원",
+"제6조",
+"권리와 의무",
+"조합원은 총회에서 1인 1표의 의결권을 가지며, 출자금 납입·사업 참여·정관 준수의 의무를 진다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A07",
+"제2장 조합원",
+"제7조",
+"준조합원",
+"이 조합은 조합원이 아닌 사람 중 조합 사업에 참여하는 사람을 준조합원으로 둘 수 있다. 준조합원의 범위와 권리는 이사회가 정한다.",
+"Y",
+"N",
+"2026-12-01T20:10:00"
+],
+[
+"A08",
+"제2장 조합원",
+"제8조",
+"탈퇴와 제명",
+"조합원은 30일 전에 알리고 탈퇴할 수 있다. 정관 위반 등으로 총회 의결을 거쳐 제명할 수 있다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A09",
+"제3장 출자·경비",
+"제9조",
+"출자 1좌의 금액",
+"1좌의 금액은 1만 원으로 한다.",
+"Y",
+"N",
+"2026-11-29T18:30:00"
+],
+[
+"A10",
+"제3장 출자·경비",
+"제10조",
+"출자금 납입과 지분",
+"조합원은 가입할 때 약정한 출자금을 2026년 12월 15일까지 납입한다. 지분은 납입한 출자금에 비례한다.",
+"N",
+"N",
+"2026-12-01T09:00:00"
+],
+[
+"A11",
+"제3장 출자·경비",
+"제11조",
+"경비의 부담",
+"조합의 경비는 사업 수입과 총회 결의로 정한 부담금으로 충당한다.",
+"N",
+"N",
+"2026-11-30T10:00:00"
+],
+[
+"A12",
+"제4장 기관",
+"제12조",
+"총회",
+"정기총회는 매년 1회 이사회가 소집한다. 총회는 이 조합의 최고 의결기관으로, 조합원 과반수 출석으로 열고 출석 조합원 과반수 찬성으로 의결한다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A13",
+"제4장 기관",
+"제13조",
+"임시총회",
+"조합원 3분의 1 이상 또는 감사가 요구하면 이사회는 20일 안에 임시총회를 소집한다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A14",
+"제4장 기관",
+"제14조",
+"이사회",
+"이사회는 이사장 1명과 이사 5명 이상으로 구성하고, 조합 사업의 집행과 예산안을 다룬다. 이사의 임기는 3년으로 하며 연임할 수 있다.",
+"Y",
+"N",
+"2026-12-02T18:40:00"
+],
+[
+"A15",
+"제4장 기관",
+"제15조",
+"감사",
+"감사 1명을 두고 총회에서 선출한다. 감사는 회계와 업무 집행을 감사해 총회에 보고한다.",
+"N",
+"N",
+"2026-11-30T10:00:00"
+],
+[
+"A16",
+"제5장 사업",
+"제16조",
+"사업의 종류",
+"이 조합은 다음 사업을 한다. ① 교육·강좌 사업 ② 강사 양성과 커리큘럼 개발 ③ 지역 공동체 교육 협력 ④ 교육 콘텐츠·교재 개발 ⑤ 조합원 복리와 지역 일자리 사업",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A17",
+"제5장 사업",
+"제17조",
+"교육사업의 운영",
+"강좌는 조합원의 수요 조사를 바탕으로 개설하고, 수강료는 이사회가 정한다. 이익의 일부는 강사 양성 기금으로 적립한다.",
+"N",
+"N",
+"2026-11-30T10:00:00"
+],
+[
+"A18",
+"제5장 사업",
+"제18조",
+"잉여금의 배분",
+"잉여금의 10퍼센트 이상은 법정 적립금으로 두고, 나머지는 사업 재투자와 조합원 배당으로 배분한다. 배당은 납입 출자금의 10퍼센트를 넘지 않는다.",
+"Y",
+"N",
+"2026-12-02T10:20:00"
+],
+[
+"A19",
+"제6장 회계",
+"제19조",
+"회계연도",
+"회계연도는 매년 1월 1일부터 12월 31일까지로 한다. 다만 설립 첫해는 설립일부터 12월 31일까지로 한다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A20",
+"제6장 회계",
+"제20조",
+"결산과 감사",
+"조합은 회계연도가 끝난 뒤 3개월 안에 결산서를 만들어 감사의 감사를 받고 정기총회에 보고한다.",
+"N",
+"N",
+"2026-11-30T10:00:00"
+],
+[
+"A21",
+"제7장 정관 변경·해산",
+"제21조",
+"정관의 변경",
+"정관 변경은 총회에서 조합원 과반수 출석과 출석 조합원 3분의 2 이상 찬성으로 의결한다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+],
+[
+"A22",
+"제7장 정관 변경·해산",
+"제22조",
+"해산",
+"해산은 총회에서 조합원 3분의 2 이상 찬성으로 의결한다. 남은 재산은 정관이 정한 목적에 맞게 처분한다.",
+"N",
+"Y",
+"2026-11-26T10:00:00"
+]
+],
+"정관수정제안": [
+[
+"P04",
+"A01",
+"김미경",
+"2026-11-28T21:05:00",
+"이 조합은 AI교육, 꽃공예, 신중년·시니어 교육 등 생활 밀착형 교육 사업을 조합원과 지역 주민이 함께 만들어, 조합원의 자립과 지역 공동체의 지속가능한 삶에 이바지함을 목적으로 한다.",
+"‘꽃공예’를 사업 목적에 분명히 넣어 강좌 범위를 흔들리지 않게 하자는 의견입니다.",
+"채택"
+],
+[
+"P01",
+"A07",
+"한지영",
+"2026-12-01T20:12:00",
+"이 조합은 조합원이 아닌 사람 중 조합 사업에 참여하는 사람을 준조합원으로 둘 수 있다. 준조합원은 조합원 총수의 2분의 1을 넘지 못하며 총회 의결권은 갖지 않는다. 범위와 회비는 이사회가 정한다.",
+"준조합원이 늘면 의사결정이 흐려질 수 있어 상한과 의결권을 명확히 하자는 의견입니다.",
+"제안"
+],
+[
+"P02",
+"A09",
+"최성호",
+"2026-12-02T09:30:00",
+"1좌의 금액은 5만 원으로 하고, 조합원은 1좌 이상 출자한다.",
+"출자금 총액이 커져 설립 초기 운영자금이 안정됩니다.",
+"제안"
+],
+[
+"P03",
+"A14",
+"채준배",
+"2026-12-02T18:40:00",
+"이사회는 이사장 1명과 이사 3명으로 시작하고, 사업이 늘어나면 총회 결의로 이사를 늘린다. 이사의 임기는 3년으로 하며 연임할 수 있다.",
+"설립 첫해에는 소수로 빠르게 움직이는 편이 좋습니다.",
+"제안"
+]
+],
+"조합원현황": [
+[
+"MB01",
+"김미경",
+"Y",
+10,
+100000,
+"완납",
+100000,
+"2026-11-20",
+""
+],
+[
+"MB02",
+"이정숙",
+"Y",
+10,
+100000,
+"완납",
+100000,
+"2026-11-21",
+""
+],
+[
+"MB03",
+"박영자",
+"Y",
+5,
+50000,
+"일부납입",
+30000,
+"2026-11-25",
+"12월 10일까지 잔액 납입 예정"
+],
+[
+"MB04",
+"최성호",
+"Y",
+20,
+200000,
+"완납",
+200000,
+"2026-11-22",
+""
+],
+[
+"MB05",
+"정말순",
+"Y",
+10,
+100000,
+"미납",
+0,
+"",
+"창립총회 때 납입 예정"
+],
+[
+"MB06",
+"한지영",
+"Y",
+5,
+50000,
+"일부납입",
+20000,
+"2026-11-28",
+""
+],
+[
+"MB07",
+"오순남",
+"Y",
+5,
+50000,
+"완납",
+50000,
+"2026-11-27",
+""
+],
+[
+"MB08",
+"윤태식",
+"Y",
+10,
+100000,
+"미납",
+0,
+"",
+"출자 좌수 재검토 중"
+],
+[
+"MB09",
+"배수연",
+"N",
+3,
+30000,
+"일부납입",
+10000,
+"2026-11-30",
+"설립동의서 12월 5일 제출 예정"
+],
+[
+"MB10",
+"홍기석",
+"Y",
+10,
+100000,
+"완납",
+100000,
+"2026-11-26",
+""
+],
+[
+"MB11",
+"채준배",
+"Y",
+20,
+200000,
+"완납",
+200000,
+"2026-11-15",
+"발기인"
+],
+[
+"MB12",
+"서지현",
+"Y",
+5,
+50000,
+"완납",
+50000,
+"2026-12-01",
+""
+],
+[
+"MB13",
+"문경수",
+"N",
+5,
+50000,
+"미납",
+0,
+"",
+"설립동의서 미제출"
+]
+],
+"역할맡기": [
+[
+"R01",
+"행정·설립신고",
+"설립신고 서류 준비",
+2,
+"김미경",
+"2026-11-28T10:00:00"
+],
+[
+"R02",
+"행정·설립신고",
+"관할 시청 신고 접수·대응",
+1,
+"채준배",
+"2026-11-28T10:00:00"
+],
+[
+"R03",
+"회계·재무",
+"출자금 수납·장부 관리",
+2,
+"홍기석",
+"2026-12-01T10:00:00"
+],
+[
+"R04",
+"회계·재무",
+"결산·감사 자료 준비",
+1,
+"",
+"2026-11-30T10:00:00"
+],
+[
+"R05",
+"교육·콘텐츠",
+"AI교육 커리큘럼 설계",
+2,
+"최성호,윤태식",
+"2026-12-02T10:00:00"
+],
+[
+"R06",
+"교육·콘텐츠",
+"꽃공예 강좌 기획",
+2,
+"오순남",
+"2026-12-02T10:00:00"
+],
+[
+"R07",
+"교육·콘텐츠",
+"신중년·시니어 강좌 기획",
+2,
+"정말순",
+"2026-12-02T10:00:00"
+],
+[
+"R08",
+"홍보·조합원모집",
+"포스터·SNS 홍보",
+1,
+"이정숙",
+"2026-11-30T10:00:00"
+],
+[
+"R09",
+"홍보·조합원모집",
+"설명회·모집 상담",
+3,
+"김미경,서지현",
+"2026-12-01T10:00:00"
+],
+[
+"R10",
+"총회·행사 지원",
+"창립총회 진행·접수",
+3,
+"박영자,배수연",
+"2026-12-02T10:00:00"
+],
+[
+"R11",
+"총회·행사 지원",
+"다과·현장 정리",
+2,
+"배수연",
+"2026-12-02T10:00:00"
+]
+],
+"기여활동": [
+[
+"CT01",
+"채준배",
+"2026-12-02",
+"정관",
+"정관 초안 22개 조항 검토·정리",
+"인정"
+],
+[
+"CT02",
+"김미경",
+"2026-12-01",
+"조합원 모집",
+"지인 3명 가입 상담, 동의서 1건 접수",
+"인정"
+],
+[
+"CT03",
+"이정숙",
+"2026-11-30",
+"홍보",
+"창립총회 포스터 시안 작성",
+"인정"
+],
+[
+"CT04",
+"최성호",
+"2026-11-29",
+"행정",
+"설립신고 서류 목록 정리",
+"확인중"
+],
+[
+"CT05",
+"정말순",
+"2026-11-28",
+"행사",
+"창립총회 장소 답사·예약",
+"인정"
+],
+[
+"CT06",
+"박영자",
+"2026-11-27",
+"교육",
+"AI 강좌 커리큘럼 회의 참여",
+"확인중"
+],
+[
+"CT07",
+"서지현",
+"2026-11-26",
+"회계",
+"출자금 입금 내역 대조",
+"인정"
+]
+]
+};
+/*&lt;&lt;/COOP_SEED&gt;&gt;*/
 
 /* ----------------------------- 웹앱 진입점 ----------------------------- */
 
 function doGet(e) {
   var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || 'all';
   if (action === 'ping') {
-    return out_({ ok: true, service: 'irangcoop', time: nowStr_() }, e);
+    return out_({ ok: true, service: 'irangcoop', version: 2, time: nowStr_() }, e);
   }
   return out_(readAll_(), e);
 }
@@ -738,6 +2198,14 @@ function doPost(e) {
     else if (body.type === 'vote') res = addVote_(body);
     else if (body.type === 'apply') res = addApply_(body);
     else if (body.type === 'review') res = addReview_(body);
+    else if (body.type === 'coop.save') res = coopSave_(body);
+    else if (body.type === 'coop.delete') res = coopDelete_(body);
+    else if (body.type === 'coop.issueComment') res = coopIssueComment_(body);
+    else if (body.type === 'coop.issueVote') res = coopIssueVote_(body);
+    else if (body.type === 'coop.issueDecision') res = coopIssueDecision_(body);
+    else if (body.type === 'coop.proposal') res = coopProposal_(body);
+    else if (body.type === 'coop.proposalStatus') res = coopProposalStatus_(body);
+    else if (body.type === 'coop.roleAssign') res = coopRoleAssign_(body);
     else res = { ok: false, error: 'unknown_type' };
     return out_(res, e);
   } catch (err) {
@@ -818,11 +2286,123 @@ function readAll_() {
     applications: applications,
     news: news,
     reviews: reviews,
+    coop: readCoop_(),
     serverTime: nowStr_()
   };
 }
 
-/* ------------------------------ 쓰기 동작 ------------------------------ */
+function readCoop_() {
+  var issuesRaw = readRows_(SCHEMA.issue.tab);
+  var comments = readRows_(SCHEMA.issueComment.tab);
+  var votes = readRows_(SCHEMA.issueVote.tab);
+  var proposalsRaw = readRows_(SCHEMA.proposal.tab);
+
+  var milestones = readRows_(SCHEMA.milestone.tab).map(function (r) {
+    return {
+      id: s_(r['id']),
+      name: s_(r['단계']),
+      due: s_(r['기한']),
+      status: s_(r['상태']) || 'todo',
+      pct: Number(r['진행률'] || 0),
+      note: s_(r['메모']),
+      updatedAt: fmt_(r['갱신일'])
+    };
+  });
+
+  var issues = issuesRaw.map(function (r) {
+    var id = s_(r['id']);
+    return {
+      id: id,
+      title: s_(r['제목']),
+      body: s_(r['내용']),
+      status: s_(r['상태']) || '논의중',
+      by: s_(r['제안자']),
+      at: fmt_(r['등록일']),
+      options: s_(r['선택지']).split('|').filter(function (x) { return x.trim() !== ''; }),
+      decision: s_(r['결정내용']),
+      decidedAt: fmt_(r['결정일']),
+      decidedBy: s_(r['결정자']),
+      comments: comments.filter(function (c) { return s_(c['현안ID']) === id; }).map(function (c) {
+        return { id: s_(c['id']), by: s_(c['작성자']), at: fmt_(c['작성일']), text: s_(c['의견']) };
+      }),
+      votes: votes.filter(function (v) { return s_(v['현안ID']) === id; }).map(function (v) {
+        return { by: s_(v['조합원']), option: s_(v['선택지']) };
+      })
+    };
+  });
+
+  var articles = readRows_(SCHEMA.article.tab).map(function (r) {
+    var id = s_(r['id']);
+    return {
+      id: id,
+      chapter: s_(r['장']),
+      no: s_(r['조번호']),
+      title: s_(r['제목']),
+      body: s_(r['본문']),
+      contested: s_(r['쟁점']).toUpperCase() === 'Y',
+      confirmed: s_(r['확정']).toUpperCase() === 'Y',
+      updatedAt: fmt_(r['갱신일']),
+      proposals: proposalsRaw.filter(function (p) { return s_(p['조항ID']) === id; }).map(function (p) {
+        return {
+          id: s_(p['id']),
+          by: s_(p['제안자']),
+          at: fmt_(p['제안일']),
+          text: s_(p['수정문구']),
+          reason: s_(p['제안사유']),
+          status: s_(p['상태']) || '제안'
+        };
+      })
+    };
+  });
+
+  var members = readRows_(SCHEMA.memberRow.tab).map(function (r) {
+    return {
+      id: s_(r['id']),
+      name: s_(r['이름']),
+      agree: s_(r['설립동의']).toUpperCase() === 'Y',
+      shares: Number(r['약정좌수'] || 0),
+      amount: Number(r['약정금액'] || 0),
+      paid: s_(r['납입상태']) || '미납',
+      paidAmount: Number(r['납입금액'] || 0),
+      paidAt: fmt_(r['납입일']),
+      note: s_(r['비고'])
+    };
+  });
+
+  var roles = readRows_(SCHEMA.role.tab).map(function (r) {
+    var names = s_(r['담당자']).split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x !== ''; });
+    return {
+      id: s_(r['id']),
+      area: s_(r['분야']),
+      task: s_(r['할일']),
+      need: Number(r['필요인원'] || 1),
+      assignees: names,
+      updatedAt: fmt_(r['갱신일'])
+    };
+  });
+
+  var contributions = readRows_(SCHEMA.contribution.tab).map(function (r) {
+    return {
+      id: s_(r['id']),
+      by: s_(r['기여자']),
+      date: s_(r['날짜']),
+      category: s_(r['분류']),
+      content: s_(r['활동내용']),
+      status: s_(r['인정상태']) || '확인중'
+    };
+  });
+
+  return {
+    milestones: milestones,
+    issues: issues,
+    articles: articles,
+    members: members,
+    roles: roles,
+    contributions: contributions
+  };
+}
+
+/* ------------------------------ 공개 포털 쓰기 ------------------------------ */
 
 function addWish_(body) {
   var text = String(body.text || '').trim();
@@ -901,23 +2481,159 @@ function addReview_(body) {
   return { ok: true };
 }
 
+/* ------------------------------ 설립준비 쓰기 ------------------------------ */
+
+function coopSave_(body) {
+  var sc = SCHEMA[body.table];
+  if (!sc) return { ok: false, error: 'unknown_table', table: body.table };
+  var row = body.row || {};
+  if (!row.id) return { ok: false, error: 'missing_id' };
+  var vals = sc.cols.map(function (c) {
+    var v = row[c];
+    if (c === '갱신일' || c === '결정일' || c === '등록일' || c === '작성일' || c === '제안일' || c === '시각') {
+      return v ? fmtIn_(v) : '';
+    }
+    return v === undefined || v === null ? '' : v;
+  });
+  upsertRow_(sc, row.id, vals);
+  return { ok: true, table: body.table, id: row.id };
+}
+
+function coopDelete_(body) {
+  var sc = SCHEMA[body.table];
+  if (!sc) return { ok: false, error: 'unknown_table', table: body.table };
+  var sh = ensureSheet_(sc);
+  var rows = readRows_(sc.tab);
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (s_(rows[i]['id']) === String(body.id)) {
+      sh.deleteRow(i + 2);
+      return { ok: true, table: body.table, id: body.id };
+    }
+  }
+  return { ok: false, error: 'not_found', id: body.id };
+}
+
+function coopIssueComment_(body) {
+  var id = String(body.id || '') || nextId_('IC', readRows_(SCHEMA.issueComment.tab).length);
+  var vals = [id, String(body.issueId || ''), String(body.by || '조합원'), nowStr_(), String(body.text || '').trim()];
+  if (!vals[4]) return { ok: false, error: 'empty_text' };
+  upsertRow_(SCHEMA.issueComment, id, vals);
+  return { ok: true, id: id, issueId: vals[1] };
+}
+
+function coopIssueVote_(body) {
+  var issueId = String(body.issueId || '');
+  var by = String(body.by || '').trim() || '조합원';
+  var option = String(body.option || '').trim();
+  if (!issueId || !option) return { ok: false, error: 'missing' };
+  var id = 'V' + issueId + '_' + by;
+  upsertRow_(SCHEMA.issueVote, id, [id, issueId, by, option, nowStr_()]);
+  return { ok: true, issueId: issueId, by: by, option: option };
+}
+
+function coopIssueDecision_(body) {
+  var issueId = String(body.issueId || '');
+  var text = String(body.text || '').trim();
+  if (!issueId || !text) return { ok: false, error: 'missing' };
+  var sh = ensureSheet_(SCHEMA.issue);
+  var rows = readRows_(SCHEMA.issue.tab);
+  var cols = SCHEMA.issue.cols;
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (s_(rows[i]['id']) === issueId) {
+      var r = i + 2;
+      sh.getRange(r, cols.indexOf('상태') + 1).setValue('결정완료');
+      sh.getRange(r, cols.indexOf('결정내용') + 1).setValue(text);
+      sh.getRange(r, cols.indexOf('결정일') + 1).setValue(body.at ? fmtIn_(body.at) : nowStr_());
+      sh.getRange(r, cols.indexOf('결정자') + 1).setValue(String(body.by || '관리자'));
+      return { ok: true, issueId: issueId };
+    }
+  }
+  return { ok: false, error: 'not_found', issueId: issueId };
+}
+
+function coopProposal_(body) {
+  var id = String(body.id || '') || nextId_('P', readRows_(SCHEMA.proposal.tab).length);
+  var text = String(body.text || '').trim();
+  if (!String(body.articleId || '') || !text) return { ok: false, error: 'missing' };
+  upsertRow_(SCHEMA.proposal, id, [
+    id,
+    String(body.articleId),
+    String(body.by || '조합원'),
+    nowStr_(),
+    text,
+    String(body.reason || ''),
+    '제안'
+  ]);
+  return { ok: true, id: id, articleId: body.articleId };
+}
+
+function coopProposalStatus_(body) {
+  var proposalId = String(body.proposalId || '');
+  var status = String(body.status || '');
+  var rows = readRows_(SCHEMA.proposal.tab);
+  var sh = ensureSheet_(SCHEMA.proposal);
+  var cols = SCHEMA.proposal.cols;
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (s_(rows[i]['id']) === proposalId) {
+      sh.getRange(i + 2, cols.indexOf('상태') + 1).setValue(status);
+      return { ok: true, id: proposalId, status: status };
+    }
+  }
+  return { ok: false, error: 'not_found', id: proposalId };
+}
+
+function coopRoleAssign_(body) {
+  var roleId = String(body.roleId || '');
+  var names = (body.assignees || []).join(',');
+  var rows = readRows_(SCHEMA.role.tab);
+  var sh = ensureSheet_(SCHEMA.role);
+  var cols = SCHEMA.role.cols;
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (s_(rows[i]['id']) === roleId) {
+      sh.getRange(i + 2, cols.indexOf('담당자') + 1).setValue(names);
+      sh.getRange(i + 2, cols.indexOf('갱신일') + 1).setValue(nowStr_());
+      return { ok: true, id: roleId, assignees: body.assignees || [] };
+    }
+  }
+  return { ok: false, error: 'not_found', id: roleId };
+}
+
 /* ------------------------------ 도우미 ------------------------------ */
+
+function s_(v) { return String(v === null || v === undefined ? '' : v).trim(); }
 
 function tab_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    var heads = {
-      '원하는것': ['id', '접수시각', '이름', '연락처', '분야', '한줄의견', '공감수', '상태'],
-      '강좌목록': ['id', '강좌명', '분야', '상태', '정원', '신청인원', '강사', '일정', '소개', '대표노출'],
-      '강좌신청': ['접수시각', '강좌ID', '강좌명', '신청구분', '이름', '연락처', '메모'],
-      '주간뉴스': ['주차', '분야', '태그', '제목', '힌트', '링크'],
-      '수강후기': ['접수시각', '강좌명', '후기', '이름']
-    }[name];
+    var heads = CONFIG.heads[name];
     if (heads) sh.appendRow(heads);
   }
   return sh;
+}
+
+function ensureSheet_(sc) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(sc.tab);
+  if (!sh) {
+    sh = ss.insertSheet(sc.tab);
+  }
+  if (sh.getLastRow() === 0) sh.appendRow(sc.cols);
+  return sh;
+}
+
+function upsertRow_(sc, id, vals) {
+  var sh = ensureSheet_(sc);
+  var rows = readRows_(sc.tab);
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (s_(rows[i]['id']) === String(id)) {
+      sh.getRange(i + 2, 1, 1, vals.length).setValues([vals]);
+      return true;
+    }
+  }
+  sh.appendRow(vals);
+  return true;
 }
 
 function readRows_(name) {
@@ -950,6 +2666,12 @@ function fmt_(v) {
   return String(v || '');
 }
 
+function fmtIn_(v) {
+  var d = v instanceof Date ? v : new Date(String(v));
+  if (isNaN(d.getTime())) return String(v || '');
+  return Utilities.formatDate(d, CONFIG.timezone, "yyyy-MM-dd'T'HH:mm:ss");
+}
+
 function nowStr_() {
   return Utilities.formatDate(new Date(), CONFIG.timezone, "yyyy-MM-dd'T'HH:mm:ss");
 }
@@ -964,27 +2686,74 @@ function out_(obj, e) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ------------------------------ 시트 준비 ------------------------------ */
+
+/**
+ * 필요한 탭을 한 번에 만듭니다. 편집기에서 이 함수를 선택해 실행하세요.
+ * (이미 있으면 머리글만 확인합니다.)
+ */
+function setupSheets() {
+  Object.keys(CONFIG.heads).forEach(function (name) {
+    tab_(name);
+  });
+  Object.keys(SCHEMA).forEach(function (k) {
+    ensureSheet_(SCHEMA[k]);
+  });
+  var added = seedCoopRows_();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tabs = Object.keys(CONFIG.heads).concat(Object.keys(SCHEMA).map(function (k) { return SCHEMA[k].tab; }));
+  Logger.log('탭 ' + tabs.length + '개 준비 완료: ' + tabs.join(', '));
+  Logger.log('샘플 데이터 ' + added + '행 입력');
+  Logger.log('스프레드시트: ' + ss.getUrl());
+  try {
+    SpreadsheetApp.getUi().alert('탭 ' + tabs.length + '개와 샘플 데이터 ' + added + '행을 준비했습니다.\n' + ss.getUrl());
+  } catch (ignore) {}
+}
+
+/**
+ * 비어 있는(머리글만 있는) 탭에만 샘플 데이터를 넣습니다.
+ * 이미 내용이 있는 탭은 건드리지 않으므로 여러 번 실행해도 안전합니다.
+ */
+function seedCoopRows_() {
+  var added = 0;
+  Object.keys(COOP_SEED || {}).forEach(function (tabName) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tabName);
+    if (!sh) return;
+    var rows = COOP_SEED[tabName] || [];
+    if (!rows.length) return;
+    if (sh.getLastRow() &gt; 1) return;  // 이미 데이터가 있으면 그대로 둔다
+    sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
+    added += rows.length;
+  });
+  return added;
+}
+
 /* 시트 편집 화면에 메뉴를 붙여 둡니다(처음 한 번 실행 권한 승인 필요). */
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('이랑쿱')
-    .addItem('탭·머리글 점검', 'setupTabs_')
+    .addItem('탭·머리글 점검(공개 포털)', 'setupTabs_')
+    .addItem('설립준비 탭 만들기', 'setupSheets')
     .addItem('웹앱 주소 확인', 'showWebAppUrl_')
     .addToUi();
 }
 
 function setupTabs_() {
-  Object.keys(CONFIG.tabs).forEach(function (k) { tab_(CONFIG.tabs[k]); });
-  SpreadsheetApp.getUi().alert('탭과 머리글을 확인했습니다.');
+  Object.keys(CONFIG.heads).forEach(function (name) { tab_(name); });
+  SpreadsheetApp.getUi().alert('공개 포털 탭과 머리글을 확인했습니다.');
 }
 
 function showWebAppUrl_() {
   SpreadsheetApp.getUi().alert('배포 → 배포 관리에서 웹앱 URL(.../exec)을 확인할 수 있습니다.');
-}</pre>
+}
+</pre>
           <button type="button" class="btn btn-line btn-sm" id="btnCopyCode">코드 복사</button>
         </details>
-        <p class="form-note" style="margin-top:14px">연결하지 않아도 포털은 그대로 동작합니다. 그때는 입력한 내용이 이 브라우저(localStorage)에만 저장되고, 나중에 연결하면 새로 남긴 것부터 시트로 보내집니다.</p>
+        <p class="form-note" style="margin-top:14px">연결하지 않아도 포털은 그대로 동작합니다. 그때는 입력한 내용이 이 브라우저(localStorage)에만 저장되고, 나중에 연결하면 새로 남긴 것부터 시트로 보내집니다. 연결하면 설립현안·정관조항·수정제안·조합원현황·기여활동도 같은 시트에 쌓이고, 새로고침하면 시트에서 다시 불러옵니다.</p>
       </div>
+
+      <!-- 조합원 전용: 폼 내용을 스크립트로 채우는 범용 패널 -->
+      <div class="pane" data-pane="dyn" id="paneDyn" hidden></div>
 
     </div>
   </div>
@@ -1094,6 +2863,11 @@ function showWebAppUrl_() {
     state.connected = !!state.sheetUrl;
     state.lastSync = state.lastSync || 0;
     state.source = state.sheetUrl ? 'sheet' : 'demo';
+    if(!state.coop || !Array.isArray(state.coop.issues) || !state.coop.issues.length){
+      state.coop = coopSeed();
+    } else {
+      state.coop = normalizeCoop(state.coop);
+    }
   }
   function save(){
     if(FRESH) return;
@@ -1334,7 +3108,7 @@ function showWebAppUrl_() {
   }
 
   function renderAll(){
-    renderHero(); renderStats(); renderNews(); renderWishes(); renderCourses(); renderReviews(); renderMembers(); renderStatus();
+    renderHero(); renderStats(); renderNews(); renderWishes(); renderCourses(); renderReviews(); renderMembers(); renderStatus(); renderCoop();
     var cur = $('#sheetUrl');
     if(cur && document.activeElement !== cur) cur.value = state.sheetUrl || '';
   }
@@ -1491,6 +3265,7 @@ function showWebAppUrl_() {
     if(Array.isArray(d.applications)) state.applications = d.applications;
     if(Array.isArray(d.news) && d.news.length) state.news = d.news;
     if(Array.isArray(d.reviews)) state.reviews = d.reviews;
+    if(d.coop && Array.isArray(d.coop.issues)) mergeCoop(d.coop);
     if(d.meta){ state.meta = { members: Number(d.meta.members)||state.meta.members, lastWeekRate: Number(d.meta.lastWeekRate)||state.meta.lastWeekRate }; }
     state.lastSync = Date.now();
     state.connected = true;
@@ -1503,6 +3278,24 @@ function showWebAppUrl_() {
       id: String(w.id||''), at: w.at||'', name: w.name||'', contact: w.contact||'',
       field: w.field||'기타', text: w.text||'', votes: Number(w.votes)||0, status: w.status||'검토 대기'
     };
+  }
+
+  /* 시트에서 받은 설립준비 데이터로 교체합니다. 아직 시트에 닿지 않은 내 입력(10분)은 살려둡니다. */
+  function mergeCoop(remote){
+    var r;
+    try { r = normalizeCoop(JSON.parse(JSON.stringify(remote))); } catch(e){ return; }
+    ['milestones','issues','articles','members','roles','contributions'].forEach(function(k){
+      if(!Array.isArray(r[k]) || !r[k].length) return;   /* 빈 탭은 화면의 샘플을 그대로 둔다 */
+      var ids = {};
+      r[k].forEach(function(x){ if(x && x.id) ids[x.id] = 1; });
+      var keep = (state.coop[k]||[]).filter(function(x){
+        if(!x.localOnly || ids[x.id]) return false;
+        var dt = parseDate(x.updatedAt || x.at || x.date);
+        var at = x._at || (dt ? dt.getTime() : 0);
+        return (Date.now() - at) < 600000;
+      });
+      state.coop[k] = r[k].concat(keep);
+    });
   }
 
   function syncSheet(quiet){
@@ -1736,6 +3529,7 @@ function showWebAppUrl_() {
   /* 스크롤에 따른 메뉴 표시 */
   var sections = ['home','wishes','courses','insights','members','news'];
   function markNav(){
+    if(MODE === 'member') return;
     var y = window.scrollY + 140;
     var current = 'home';
     sections.map(function(id){
@@ -1750,11 +3544,1740 @@ function showWebAppUrl_() {
   }
   window.addEventListener('scroll', markNav, {passive:true});
 
+  /* ===================== 조합원 전용 · 설립준비 ===================== */
+  var LS_NICK = 'irangcoop.nick.v1';
+  var LS_ADMIN = 'irangcoop.admin.v1';
+  var MODE = 'public', memTab = 'status';
+  var nick = FRESH ? '' : (lsGet(LS_NICK) || '');
+  var isAdmin = !FRESH && lsGet(LS_ADMIN) === '1';
+  var editMode = false, editingArticle = null;
+  var issueFilter = '전체', bylawFilter = '전체', contribFilter = '전체', contribCat = '전체';
+  var dynCtx = {}, afterNick = null;
+
+  /*<<COOP_SEED>>*/
+  function coopSeed(){
+    return {
+"milestones": [
+{
+"id": "M01",
+"name": "설립동의자 모집 (목표 30명)",
+"due": "2026-12-05",
+"status": "doing",
+"pct": 37,
+"note": "현재 11명 동의 · 법정 최소 5명 충족",
+"updatedAt": "2026-12-03T09:10:00"
+},
+{
+"id": "M02",
+"name": "정관 확정",
+"due": "2026-12-08",
+"status": "doing",
+"pct": 55,
+"note": "22개 조항 중 12개 확정 · 쟁점 4건",
+"updatedAt": "2026-12-03T09:10:00"
+},
+{
+"id": "M03",
+"name": "창립총회",
+"due": "2026-12-09",
+"status": "doing",
+"pct": 35,
+"note": "12/9(수) 19:00 마주센터 3층 A룸 · 의사록 준비",
+"updatedAt": "2026-12-01T21:25:00"
+},
+{
+"id": "M04",
+"name": "출자금 납입",
+"due": "2026-12-15",
+"status": "doing",
+"pct": 73,
+"note": "약정 118만 원 중 86만 원 납입",
+"updatedAt": "2026-12-03T09:10:00"
+},
+{
+"id": "M05",
+"name": "설립신고 (광명시)",
+"due": "2026-12-19",
+"status": "todo",
+"pct": 10,
+"note": "정관·창립총회 의사록·출자금 증빙 준비",
+"updatedAt": "2026-12-02T10:00:00"
+},
+{
+"id": "M06",
+"name": "사업자등록·법인계좌 개설",
+"due": "2026-12-24",
+"status": "todo",
+"pct": 0,
+"note": "설립신고 수리 후 진행",
+"updatedAt": "2026-11-30T10:00:00"
+},
+{
+"id": "M07",
+"name": "2027년 1월 강좌 개설",
+"due": "2027-01-05",
+"status": "todo",
+"pct": 0,
+"note": "AI교육·꽃공예·시니어 3개 강좌 우선",
+"updatedAt": "2026-11-30T10:00:00"
+}
+],
+"issues": [
+{
+"id": "I01",
+"title": "정관 제7조, 준조합원 조항을 둘까요?",
+"body": "조합원이 아닌 수강생·자원활동가를 준조합원으로 둘지 정하는 조항입니다. 두면 참여 폭이 넓어지지만 의사결정 구조가 흐려질 수 있습니다.",
+"status": "의견수렴",
+"by": "한지영",
+"at": "2026-12-01T20:10:00",
+"options": [
+"찬성 · 두자",
+"반대 · 두지 말자"
+],
+"decision": "",
+"decidedAt": "",
+"decidedBy": "",
+"comments": [
+{
+"id": "IC01",
+"by": "박영자",
+"at": "2026-12-02T09:12:00",
+"text": "수강생 중에 자원봉사까지 해 주시는 분이 있어요. 준조합원으로 두면 좋겠습니다."
+},
+{
+"id": "IC02",
+"by": "윤태식",
+"at": "2026-12-02T11:40:00",
+"text": "준조합원이 늘면 총회 의결이 복잡해질 수 있어 상한을 정했으면 합니다."
+}
+],
+"votes": [
+{
+"by": "김미경",
+"option": "찬성 · 두자"
+},
+{
+"by": "최성호",
+"option": "찬성 · 두자"
+},
+{
+"by": "이정숙",
+"option": "찬성 · 두자"
+},
+{
+"by": "오순남",
+"option": "찬성 · 두자"
+},
+{
+"by": "서지현",
+"option": "찬성 · 두자"
+},
+{
+"by": "윤태식",
+"option": "반대 · 두지 말자"
+},
+{
+"by": "홍기석",
+"option": "반대 · 두지 말자"
+}
+]
+},
+{
+"id": "I02",
+"title": "출자금 1좌, 1만 원으로 할까요 5만 원으로 할까요?",
+"body": "설립 초기 운영자금과 조합원 부담 사이에서 정해야 합니다. 1좌 금액은 정관 제9조에 들어갑니다.",
+"status": "의견수렴",
+"by": "채준배",
+"at": "2026-11-29T18:30:00",
+"options": [
+"1좌 1만 원",
+"1좌 5만 원"
+],
+"decision": "",
+"decidedAt": "",
+"decidedBy": "",
+"comments": [
+{
+"id": "IC03",
+"by": "최성호",
+"at": "2026-11-30T08:55:00",
+"text": "5만 원이면 초기 운영자금이 두 배가 됩니다. 대신 가입 문턱이 높아질 수 있어요."
+},
+{
+"id": "IC04",
+"by": "김미경",
+"at": "2026-11-30T12:20:00",
+"text": "1만 원으로 시작하고, 나중에 총회에서 올리는 편이 부담이 적습니다."
+},
+{
+"id": "IC05",
+"by": "홍기석",
+"at": "2026-12-01T09:05:00",
+"text": "좌수는 여러 개 낼 수 있으니 1좌는 낮게 두고, 많이 내고 싶은 분은 여러 좌로 하면 됩니다."
+}
+],
+"votes": [
+{
+"by": "김미경",
+"option": "1좌 1만 원"
+},
+{
+"by": "이정숙",
+"option": "1좌 1만 원"
+},
+{
+"by": "박영자",
+"option": "1좌 1만 원"
+},
+{
+"by": "정말순",
+"option": "1좌 1만 원"
+},
+{
+"by": "오순남",
+"option": "1좌 1만 원"
+},
+{
+"by": "배수연",
+"option": "1좌 1만 원"
+},
+{
+"by": "최성호",
+"option": "1좌 5만 원"
+},
+{
+"by": "홍기석",
+"option": "1좌 5만 원"
+},
+{
+"by": "윤태식",
+"option": "1좌 5만 원"
+},
+{
+"by": "채준배",
+"option": "1좌 5만 원"
+}
+]
+},
+{
+"id": "I03",
+"title": "창립총회 일시·장소 확정",
+"body": "12월 9일 창립총회를 어디서, 몇 시에 열지 정합니다. 정관 의결과 임원 선출이 안건입니다.",
+"status": "결정완료",
+"by": "채준배",
+"at": "2026-11-27T10:00:00",
+"options": [
+"12/9(수) 19:00 마주센터",
+"12/10(목) 19:00 온라인"
+],
+"decision": "12월 9일(수) 19:00, 마주센터 3층 A룸. 총회 후 30분간 조합원 소개 시간을 둔다.",
+"decidedAt": "2026-12-01T21:20:00",
+"decidedBy": "채준배",
+"comments": [
+{
+"id": "IC06",
+"by": "박영자",
+"at": "2026-11-27T15:30:00",
+"text": "평일 저녁이면 직장 다니는 조합원도 올 수 있습니다."
+},
+{
+"id": "IC07",
+"by": "서지현",
+"at": "2026-11-28T09:10:00",
+"text": "마주센터는 주차가 어려우니 대중교통 안내를 함께 공지하면 좋겠습니다."
+}
+],
+"votes": [
+{
+"by": "김미경",
+"option": "12/9(수) 19:00 마주센터"
+},
+{
+"by": "이정숙",
+"option": "12/9(수) 19:00 마주센터"
+}
+]
+},
+{
+"id": "I04",
+"title": "설립신고 주사무소를 광명시로 둘까요?",
+"body": "주사무소 소재지는 설립신고 관할과 사업구역에 영향을 줍니다. 광명시와 서울 임차안을 비교합니다.",
+"status": "논의중",
+"by": "김미경",
+"at": "2026-12-02T14:20:00",
+"options": [
+"광명시",
+"서울(임차)"
+],
+"decision": "",
+"decidedAt": "",
+"decidedBy": "",
+"comments": [
+{
+"id": "IC08",
+"by": "이정숙",
+"at": "2026-12-02T16:40:00",
+"text": "조합원 대부분이 광명에 있어 광명시가 맞는 것 같습니다. 사무실은 공유공간을 단기 임차하면 됩니다."
+}
+],
+"votes": [
+{
+"by": "김미경",
+"option": "광명시"
+},
+{
+"by": "이정숙",
+"option": "광명시"
+},
+{
+"by": "서지현",
+"option": "광명시"
+}
+]
+},
+{
+"id": "I05",
+"title": "조합원 가입비 3만 원 책정",
+"body": "가입비를 출자금과 별도로 받을지 정합니다. 설립 비용(등록면허세·인쇄·총회)에 씁니다.",
+"status": "결정완료",
+"by": "홍기석",
+"at": "2026-11-25T09:10:00",
+"options": [
+"3만 원",
+"받지 않음"
+],
+"decision": "가입비 3만 원, 출자금과 별도로 받는다. 설립 비용으로 사용하고 남은 금액은 사업 준비비로 넘긴다.",
+"decidedAt": "2026-11-28T20:40:00",
+"decidedBy": "채준배",
+"comments": [
+{
+"id": "IC09",
+"by": "오순남",
+"at": "2026-11-26T10:05:00",
+"text": "3만 원이면 부담이 크지 않고, 설립 비용을 조합원이 함께 나누는 의미도 있습니다."
+}
+],
+"votes": [
+{
+"by": "김미경",
+"option": "3만 원"
+},
+{
+"by": "홍기석",
+"option": "3만 원"
+},
+{
+"by": "오순남",
+"option": "3만 원"
+}
+]
+},
+{
+"id": "I06",
+"title": "2027년 1월 첫 강좌, 몇 개로 시작할까요?",
+"body": "설립 직후 첫 강좌를 3개(AI교육·꽃공예·시니어)로 열지, AI교육 1개만 시범 운영할지 정합니다.",
+"status": "의견수렴",
+"by": "정말순",
+"at": "2026-12-02T19:10:00",
+"options": [
+"3개 동시 개설",
+"AI교육 1개만"
+],
+"decision": "",
+"decidedAt": "",
+"decidedBy": "",
+"comments": [
+{
+"id": "IC10",
+"by": "최성호",
+"at": "2026-12-03T08:30:00",
+"text": "3개를 열어야 조합원이 각자 맡은 일을 바로 해볼 수 있습니다."
+}
+],
+"votes": [
+{
+"by": "최성호",
+"option": "3개 동시 개설"
+},
+{
+"by": "오순남",
+"option": "3개 동시 개설"
+},
+{
+"by": "정말순",
+"option": "3개 동시 개설"
+},
+{
+"by": "배수연",
+"option": "3개 동시 개설"
+},
+{
+"by": "이정숙",
+"option": "AI교육 1개만"
+},
+{
+"by": "윤태식",
+"option": "AI교육 1개만"
+}
+]
+}
+],
+"articles": [
+{
+"id": "A01",
+"chapter": "제1장 총칙",
+"no": "제1조",
+"title": "목적",
+"body": "이 조합은 AI교육, 꽃공예, 신중년·시니어 교육 등 생활 밀착형 교육 사업을 조합원과 지역 주민이 함께 만들어, 조합원의 자립과 지역 공동체의 지속가능한 삶에 이바지함을 목적으로 한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-28T21:05:00",
+"proposals": [
+{
+"id": "P04",
+"by": "김미경",
+"at": "2026-11-28T21:05:00",
+"text": "이 조합은 AI교육, 꽃공예, 신중년·시니어 교육 등 생활 밀착형 교육 사업을 조합원과 지역 주민이 함께 만들어, 조합원의 자립과 지역 공동체의 지속가능한 삶에 이바지함을 목적으로 한다.",
+"reason": "‘꽃공예’를 사업 목적에 분명히 넣어 강좌 범위를 흔들리지 않게 하자는 의견입니다.",
+"status": "채택"
+}
+]
+},
+{
+"id": "A02",
+"chapter": "제1장 총칙",
+"no": "제2조",
+"title": "명칭과 사무소",
+"body": "이 조합은 이랑협동조합이라 하고, 주사무소를 경기도 광명시에 둔다. 필요하면 지부나 출장소를 둘 수 있다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A03",
+"chapter": "제1장 총칙",
+"no": "제3조",
+"title": "사업구역",
+"body": "사업구역은 광명시와 인접 시·군으로 한다. 온라인 강좌와 콘텐츠 사업은 지역 제한을 두지 않는다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-11-30T10:00:00",
+"proposals": []
+},
+{
+"id": "A04",
+"chapter": "제2장 조합원",
+"no": "제4조",
+"title": "조합원의 자격",
+"body": "이 조합의 목적에 찬성하고 출자 1좌 이상을 가진 사람은 조합원이 된다. 법인은 조합원이 될 수 없다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A05",
+"chapter": "제2장 조합원",
+"no": "제5조",
+"title": "가입",
+"body": "조합원이 되려는 사람은 가입신청서를 내고 이사회의 승인을 받는다. 가입비는 3만 원으로 하며 출자금과 별도로 낸다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-28T20:40:00",
+"proposals": []
+},
+{
+"id": "A06",
+"chapter": "제2장 조합원",
+"no": "제6조",
+"title": "권리와 의무",
+"body": "조합원은 총회에서 1인 1표의 의결권을 가지며, 출자금 납입·사업 참여·정관 준수의 의무를 진다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A07",
+"chapter": "제2장 조합원",
+"no": "제7조",
+"title": "준조합원",
+"body": "이 조합은 조합원이 아닌 사람 중 조합 사업에 참여하는 사람을 준조합원으로 둘 수 있다. 준조합원의 범위와 권리는 이사회가 정한다.",
+"contested": true,
+"confirmed": false,
+"updatedAt": "2026-12-01T20:10:00",
+"proposals": [
+{
+"id": "P01",
+"by": "한지영",
+"at": "2026-12-01T20:12:00",
+"text": "이 조합은 조합원이 아닌 사람 중 조합 사업에 참여하는 사람을 준조합원으로 둘 수 있다. 준조합원은 조합원 총수의 2분의 1을 넘지 못하며 총회 의결권은 갖지 않는다. 범위와 회비는 이사회가 정한다.",
+"reason": "준조합원이 늘면 의사결정이 흐려질 수 있어 상한과 의결권을 명확히 하자는 의견입니다.",
+"status": "제안"
+}
+]
+},
+{
+"id": "A08",
+"chapter": "제2장 조합원",
+"no": "제8조",
+"title": "탈퇴와 제명",
+"body": "조합원은 30일 전에 알리고 탈퇴할 수 있다. 정관 위반 등으로 총회 의결을 거쳐 제명할 수 있다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A09",
+"chapter": "제3장 출자·경비",
+"no": "제9조",
+"title": "출자 1좌의 금액",
+"body": "1좌의 금액은 1만 원으로 한다.",
+"contested": true,
+"confirmed": false,
+"updatedAt": "2026-11-29T18:30:00",
+"proposals": [
+{
+"id": "P02",
+"by": "최성호",
+"at": "2026-12-02T09:30:00",
+"text": "1좌의 금액은 5만 원으로 하고, 조합원은 1좌 이상 출자한다.",
+"reason": "출자금 총액이 커져 설립 초기 운영자금이 안정됩니다.",
+"status": "제안"
+}
+]
+},
+{
+"id": "A10",
+"chapter": "제3장 출자·경비",
+"no": "제10조",
+"title": "출자금 납입과 지분",
+"body": "조합원은 가입할 때 약정한 출자금을 2026년 12월 15일까지 납입한다. 지분은 납입한 출자금에 비례한다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-12-01T09:00:00",
+"proposals": []
+},
+{
+"id": "A11",
+"chapter": "제3장 출자·경비",
+"no": "제11조",
+"title": "경비의 부담",
+"body": "조합의 경비는 사업 수입과 총회 결의로 정한 부담금으로 충당한다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-11-30T10:00:00",
+"proposals": []
+},
+{
+"id": "A12",
+"chapter": "제4장 기관",
+"no": "제12조",
+"title": "총회",
+"body": "정기총회는 매년 1회 이사회가 소집한다. 총회는 이 조합의 최고 의결기관으로, 조합원 과반수 출석으로 열고 출석 조합원 과반수 찬성으로 의결한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A13",
+"chapter": "제4장 기관",
+"no": "제13조",
+"title": "임시총회",
+"body": "조합원 3분의 1 이상 또는 감사가 요구하면 이사회는 20일 안에 임시총회를 소집한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A14",
+"chapter": "제4장 기관",
+"no": "제14조",
+"title": "이사회",
+"body": "이사회는 이사장 1명과 이사 5명 이상으로 구성하고, 조합 사업의 집행과 예산안을 다룬다. 이사의 임기는 3년으로 하며 연임할 수 있다.",
+"contested": true,
+"confirmed": false,
+"updatedAt": "2026-12-02T18:40:00",
+"proposals": [
+{
+"id": "P03",
+"by": "채준배",
+"at": "2026-12-02T18:40:00",
+"text": "이사회는 이사장 1명과 이사 3명으로 시작하고, 사업이 늘어나면 총회 결의로 이사를 늘린다. 이사의 임기는 3년으로 하며 연임할 수 있다.",
+"reason": "설립 첫해에는 소수로 빠르게 움직이는 편이 좋습니다.",
+"status": "제안"
+}
+]
+},
+{
+"id": "A15",
+"chapter": "제4장 기관",
+"no": "제15조",
+"title": "감사",
+"body": "감사 1명을 두고 총회에서 선출한다. 감사는 회계와 업무 집행을 감사해 총회에 보고한다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-11-30T10:00:00",
+"proposals": []
+},
+{
+"id": "A16",
+"chapter": "제5장 사업",
+"no": "제16조",
+"title": "사업의 종류",
+"body": "이 조합은 다음 사업을 한다. ① 교육·강좌 사업 ② 강사 양성과 커리큘럼 개발 ③ 지역 공동체 교육 협력 ④ 교육 콘텐츠·교재 개발 ⑤ 조합원 복리와 지역 일자리 사업",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A17",
+"chapter": "제5장 사업",
+"no": "제17조",
+"title": "교육사업의 운영",
+"body": "강좌는 조합원의 수요 조사를 바탕으로 개설하고, 수강료는 이사회가 정한다. 이익의 일부는 강사 양성 기금으로 적립한다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-11-30T10:00:00",
+"proposals": []
+},
+{
+"id": "A18",
+"chapter": "제5장 사업",
+"no": "제18조",
+"title": "잉여금의 배분",
+"body": "잉여금의 10퍼센트 이상은 법정 적립금으로 두고, 나머지는 사업 재투자와 조합원 배당으로 배분한다. 배당은 납입 출자금의 10퍼센트를 넘지 않는다.",
+"contested": true,
+"confirmed": false,
+"updatedAt": "2026-12-02T10:20:00",
+"proposals": []
+},
+{
+"id": "A19",
+"chapter": "제6장 회계",
+"no": "제19조",
+"title": "회계연도",
+"body": "회계연도는 매년 1월 1일부터 12월 31일까지로 한다. 다만 설립 첫해는 설립일부터 12월 31일까지로 한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A20",
+"chapter": "제6장 회계",
+"no": "제20조",
+"title": "결산과 감사",
+"body": "조합은 회계연도가 끝난 뒤 3개월 안에 결산서를 만들어 감사의 감사를 받고 정기총회에 보고한다.",
+"contested": false,
+"confirmed": false,
+"updatedAt": "2026-11-30T10:00:00",
+"proposals": []
+},
+{
+"id": "A21",
+"chapter": "제7장 정관 변경·해산",
+"no": "제21조",
+"title": "정관의 변경",
+"body": "정관 변경은 총회에서 조합원 과반수 출석과 출석 조합원 3분의 2 이상 찬성으로 의결한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+},
+{
+"id": "A22",
+"chapter": "제7장 정관 변경·해산",
+"no": "제22조",
+"title": "해산",
+"body": "해산은 총회에서 조합원 3분의 2 이상 찬성으로 의결한다. 남은 재산은 정관이 정한 목적에 맞게 처분한다.",
+"contested": false,
+"confirmed": true,
+"updatedAt": "2026-11-26T10:00:00",
+"proposals": []
+}
+],
+"members": [
+{
+"id": "MB01",
+"name": "김미경",
+"agree": true,
+"shares": 10,
+"amount": 100000,
+"paid": "완납",
+"paidAmount": 100000,
+"paidAt": "2026-11-20",
+"note": ""
+},
+{
+"id": "MB02",
+"name": "이정숙",
+"agree": true,
+"shares": 10,
+"amount": 100000,
+"paid": "완납",
+"paidAmount": 100000,
+"paidAt": "2026-11-21",
+"note": ""
+},
+{
+"id": "MB03",
+"name": "박영자",
+"agree": true,
+"shares": 5,
+"amount": 50000,
+"paid": "일부납입",
+"paidAmount": 30000,
+"paidAt": "2026-11-25",
+"note": "12월 10일까지 잔액 납입 예정"
+},
+{
+"id": "MB04",
+"name": "최성호",
+"agree": true,
+"shares": 20,
+"amount": 200000,
+"paid": "완납",
+"paidAmount": 200000,
+"paidAt": "2026-11-22",
+"note": ""
+},
+{
+"id": "MB05",
+"name": "정말순",
+"agree": true,
+"shares": 10,
+"amount": 100000,
+"paid": "미납",
+"paidAmount": 0,
+"paidAt": "",
+"note": "창립총회 때 납입 예정"
+},
+{
+"id": "MB06",
+"name": "한지영",
+"agree": true,
+"shares": 5,
+"amount": 50000,
+"paid": "일부납입",
+"paidAmount": 20000,
+"paidAt": "2026-11-28",
+"note": ""
+},
+{
+"id": "MB07",
+"name": "오순남",
+"agree": true,
+"shares": 5,
+"amount": 50000,
+"paid": "완납",
+"paidAmount": 50000,
+"paidAt": "2026-11-27",
+"note": ""
+},
+{
+"id": "MB08",
+"name": "윤태식",
+"agree": true,
+"shares": 10,
+"amount": 100000,
+"paid": "미납",
+"paidAmount": 0,
+"paidAt": "",
+"note": "출자 좌수 재검토 중"
+},
+{
+"id": "MB09",
+"name": "배수연",
+"agree": false,
+"shares": 3,
+"amount": 30000,
+"paid": "일부납입",
+"paidAmount": 10000,
+"paidAt": "2026-11-30",
+"note": "설립동의서 12월 5일 제출 예정"
+},
+{
+"id": "MB10",
+"name": "홍기석",
+"agree": true,
+"shares": 10,
+"amount": 100000,
+"paid": "완납",
+"paidAmount": 100000,
+"paidAt": "2026-11-26",
+"note": ""
+},
+{
+"id": "MB11",
+"name": "채준배",
+"agree": true,
+"shares": 20,
+"amount": 200000,
+"paid": "완납",
+"paidAmount": 200000,
+"paidAt": "2026-11-15",
+"note": "발기인"
+},
+{
+"id": "MB12",
+"name": "서지현",
+"agree": true,
+"shares": 5,
+"amount": 50000,
+"paid": "완납",
+"paidAmount": 50000,
+"paidAt": "2026-12-01",
+"note": ""
+},
+{
+"id": "MB13",
+"name": "문경수",
+"agree": false,
+"shares": 5,
+"amount": 50000,
+"paid": "미납",
+"paidAmount": 0,
+"paidAt": "",
+"note": "설립동의서 미제출"
+}
+],
+"roles": [
+{
+"id": "R01",
+"area": "행정·설립신고",
+"task": "설립신고 서류 준비",
+"need": 2,
+"assignees": [
+"김미경"
+],
+"updatedAt": "2026-11-28T10:00:00"
+},
+{
+"id": "R02",
+"area": "행정·설립신고",
+"task": "관할 시청 신고 접수·대응",
+"need": 1,
+"assignees": [
+"채준배"
+],
+"updatedAt": "2026-11-28T10:00:00"
+},
+{
+"id": "R03",
+"area": "회계·재무",
+"task": "출자금 수납·장부 관리",
+"need": 2,
+"assignees": [
+"홍기석"
+],
+"updatedAt": "2026-12-01T10:00:00"
+},
+{
+"id": "R04",
+"area": "회계·재무",
+"task": "결산·감사 자료 준비",
+"need": 1,
+"assignees": [],
+"updatedAt": "2026-11-30T10:00:00"
+},
+{
+"id": "R05",
+"area": "교육·콘텐츠",
+"task": "AI교육 커리큘럼 설계",
+"need": 2,
+"assignees": [
+"최성호",
+"윤태식"
+],
+"updatedAt": "2026-12-02T10:00:00"
+},
+{
+"id": "R06",
+"area": "교육·콘텐츠",
+"task": "꽃공예 강좌 기획",
+"need": 2,
+"assignees": [
+"오순남"
+],
+"updatedAt": "2026-12-02T10:00:00"
+},
+{
+"id": "R07",
+"area": "교육·콘텐츠",
+"task": "신중년·시니어 강좌 기획",
+"need": 2,
+"assignees": [
+"정말순"
+],
+"updatedAt": "2026-12-02T10:00:00"
+},
+{
+"id": "R08",
+"area": "홍보·조합원모집",
+"task": "포스터·SNS 홍보",
+"need": 1,
+"assignees": [
+"이정숙"
+],
+"updatedAt": "2026-11-30T10:00:00"
+},
+{
+"id": "R09",
+"area": "홍보·조합원모집",
+"task": "설명회·모집 상담",
+"need": 3,
+"assignees": [
+"김미경",
+"서지현"
+],
+"updatedAt": "2026-12-01T10:00:00"
+},
+{
+"id": "R10",
+"area": "총회·행사 지원",
+"task": "창립총회 진행·접수",
+"need": 3,
+"assignees": [
+"박영자",
+"배수연"
+],
+"updatedAt": "2026-12-02T10:00:00"
+},
+{
+"id": "R11",
+"area": "총회·행사 지원",
+"task": "다과·현장 정리",
+"need": 2,
+"assignees": [
+"배수연"
+],
+"updatedAt": "2026-12-02T10:00:00"
+}
+],
+"contributions": [
+{
+"id": "CT01",
+"by": "채준배",
+"date": "2026-12-02",
+"category": "정관",
+"content": "정관 초안 22개 조항 검토·정리",
+"status": "인정"
+},
+{
+"id": "CT02",
+"by": "김미경",
+"date": "2026-12-01",
+"category": "조합원 모집",
+"content": "지인 3명 가입 상담, 동의서 1건 접수",
+"status": "인정"
+},
+{
+"id": "CT03",
+"by": "이정숙",
+"date": "2026-11-30",
+"category": "홍보",
+"content": "창립총회 포스터 시안 작성",
+"status": "인정"
+},
+{
+"id": "CT04",
+"by": "최성호",
+"date": "2026-11-29",
+"category": "행정",
+"content": "설립신고 서류 목록 정리",
+"status": "확인중"
+},
+{
+"id": "CT05",
+"by": "정말순",
+"date": "2026-11-28",
+"category": "행사",
+"content": "창립총회 장소 답사·예약",
+"status": "인정"
+},
+{
+"id": "CT06",
+"by": "박영자",
+"date": "2026-11-27",
+"category": "교육",
+"content": "AI 강좌 커리큘럼 회의 참여",
+"status": "확인중"
+},
+{
+"id": "CT07",
+"by": "서지현",
+"date": "2026-11-26",
+"category": "회계",
+"content": "출자금 입금 내역 대조",
+"status": "인정"
+}
+]
+};
+  }
+/*<</COOP_SEED>>*/
+
+  function normalizeCoop(c){
+    c = c || {};
+    ['milestones','issues','articles','members','roles','contributions'].forEach(function(k){ if(!Array.isArray(c[k])) c[k] = []; });
+    c.issues.forEach(function(i){
+      if(!Array.isArray(i.comments)) i.comments = [];
+      if(!Array.isArray(i.votes)) i.votes = [];
+      if(!Array.isArray(i.options) || !i.options.length) i.options = ['찬성','반대'];
+      i.status = i.status || '논의중';
+    });
+    c.articles.forEach(function(a){ if(!Array.isArray(a.proposals)) a.proposals = []; });
+    c.roles.forEach(function(r){ if(!Array.isArray(r.assignees)) r.assignees = []; });
+    return c;
+  }
+  function coop(){ return state.coop; }
+  function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function who(){ return nick || '게스트'; }
+  function money(n){ return Number(n||0).toLocaleString('ko-KR')+'원'; }
+  function dShort(s){ var d = parseDate(s); return d ? (d.getMonth()+1)+'.'+pad(d.getDate()) : ''; }
+  function newId(prefix, arr){
+    var max = 0;
+    (arr||[]).forEach(function(x){ var m = String(x.id||'').match(/(\d+)\s*$/); if(m) max = Math.max(max, Number(m[1])); });
+    return prefix + ('00'+(max+1)).slice(-3);
+  }
+  function coopStats(){
+    var m = coop().members;
+    var amount = 0, paid = 0, shares = 0, agree = 0, done = 0, unpaid = 0;
+    m.forEach(function(x){
+      amount += Number(x.amount)||0; paid += Number(x.paidAmount)||0; shares += Number(x.shares)||0;
+      if(x.agree) agree++;
+      if(x.paid === '완납') done++; else unpaid++;
+    });
+    var arts = coop().articles;
+    return {
+      total: m.length, agree: agree, amount: amount, paid: paid, shares: shares, done: done, unpaid: unpaid,
+      rate: amount ? Math.round(paid/amount*100) : 0,
+      openIssues: coop().issues.filter(function(i){ return i.status !== '결정완료'; }).length,
+      confirmed: arts.filter(function(a){ return a.confirmed; }).length,
+      contested: arts.filter(function(a){ return a.contested; }).length,
+      articles: arts.length,
+      late: coop().milestones.filter(function(x){ return x.status !== 'done' && x.due && x.due < todayStr(); }).length
+    };
+  }
+
+  function ensureNick(fn){
+    if(nick){ fn(); return; }
+    afterNick = fn;
+    openNickSheet(true);
+  }
+
+  /* ------------------------------ 모드 전환 ------------------------------ */
+  function renderMode(){
+    var mem = MODE === 'member';
+    document.body.classList.toggle('member-mode', mem);
+    $('#publicView').hidden = mem;
+    $('#memberView').hidden = !mem;
+    $('#nav').hidden = mem;
+    $('#memNav').hidden = !mem;
+    $('#ctaWish').hidden = mem;
+    $('#ctaIssue').hidden = !mem;
+    $$('.mode-switch button').forEach(function(b){
+      b.setAttribute('aria-selected', String(b.getAttribute('data-mode') === MODE));
+    });
+  }
+  function setMode(m, tab){
+    MODE = (m === 'member') ? 'member' : 'public';
+    renderMode();
+    if(MODE === 'member'){
+      showMemTab(tab || memTab, true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      var t = $('#publicView');
+      window.scrollTo({ top: t ? t.offsetTop : 0, behavior: 'auto' });
+    }
+    try { history.replaceState(null, '', MODE === 'member' ? '#member/'+memTab : '#home'); } catch(e){}
+  }
+  function showMemTab(key, keepScroll){
+    memTab = key || 'status';
+    $$('.mem-panel').forEach(function(p){ p.hidden = p.getAttribute('data-mpanel') !== memTab; });
+    $$('#memNav a').forEach(function(a){ a.setAttribute('aria-current', a.getAttribute('data-mtab') === memTab ? 'true' : 'false'); });
+    $$('.mem-tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.getAttribute('data-mtab') === memTab)); });
+    if(!keepScroll && MODE === 'member'){
+      var v = $('#memberView');
+      window.scrollTo({ top: v ? v.offsetTop + 150 : 0, behavior: 'smooth' });
+    }
+    try { if(MODE === 'member') history.replaceState(null, '', '#member/'+memTab); } catch(e){}
+  }
+  function initMode(){
+    var m = String(location.hash||'').match(/^#member(?:\/([a-z]+))?/);
+    if(m){ setMode('member', m[1] || 'status'); }
+    else { MODE = 'public'; renderMode(); }
+  }
+
+  /* ------------------------------ 현황 ------------------------------ */
+  function msLabel(s){ return s === 'done' ? '완료' : (s === 'doing' ? '진행 중' : '예정'); }
+  function renderMemKpis(){
+    var st = coopStats();
+    var items = [
+      ['설립동의자', st.agree + '명', '목표 30명 · 법정 5명 충족', false],
+      ['약정 출자금', money(st.amount), st.total + '명 · ' + st.shares + '좌', false],
+      ['출자금 납입률', st.rate + '%', money(st.paid) + ' 납입', false],
+      ['결정 대기 현안', st.openIssues + '건', st.late ? '기한 지난 단계 ' + st.late + '개' : '의견·투표 받는 중', st.openIssues > 0],
+      ['정관 확정', st.confirmed + '/' + st.articles, '쟁점 ' + st.contested + '건', false]
+    ];
+    $('#memKpis').innerHTML = items.map(function(it){
+      return '<div class="mem-kpi' + (it[3] ? ' alert' : '') + '"><span>' + it[0] + '</span><b>' + it[1] + '</b><em>' + it[2] + '</em></div>';
+    }).join('');
+  }
+
+  function renderStatusPanel(){
+    var ms = coop().milestones.slice().sort(function(a,b){ return String(a.id) < String(b.id) ? -1 : 1; });
+    $('#msList').innerHTML = ms.map(function(m, idx){
+      var late = m.status !== 'done' && m.due && m.due < todayStr();
+      var pct = Math.max(0, Math.min(100, Number(m.pct)||0));
+      return '<div class="ms-item ' + (m.status||'todo') + '">' +
+        '<span class="ms-dot">' + (m.status === 'done' ? '✓' : (idx+1)) + '</span>' +
+        '<div><p class="ms-name">' + esc(m.name) + (late ? '<span class="ms-late">기한 지남</span>' : '') + '</p>' +
+        '<p class="ms-note">' + esc(m.note||'') + '</p></div>' +
+        '<div class="ms-side"><span class="ms-due">' + esc(m.due||'') + ' · ' + msLabel(m.status) + '</span>' +
+        '<b class="ms-pct">' + pct + '%</b><div class="ms-bar"><i style="width:' + pct + '%"></i></div>' +
+        (isAdmin ? '<button class="btn-xs" data-act="edit-ms" data-id="' + esc(m.id) + '" style="margin-top:6px">수정</button>' : '') +
+        '</div></div>';
+    }).join('') || '<div class="mem-empty">마일스톤이 없습니다.</div>';
+
+    var pending = coop().issues.filter(function(i){ return i.status !== '결정완료'; }).slice(0, 3);
+    $('#statusIssues').innerHTML = pending.map(function(i){
+      return '<div class="cmt" style="margin-bottom:8px"><div class="cmt-head"><b style="flex:1">' + esc(i.title) + '</b>' +
+        '<span class="status-chip st-' + esc(i.status) + '">' + esc(i.status) + '</span></div>' +
+        '<p>의견 ' + (i.comments||[]).length + ' · 투표 ' + (i.votes||[]).length + ' · ' + esc(i.by||'') + ' ' + dShort(i.at) + '</p></div>';
+    }).join('') || '<div class="mem-empty">결정을 기다리는 현안이 없습니다.</div>';
+
+    var decided = coop().issues.filter(function(i){ return i.status === '결정완료'; })
+      .sort(function(a,b){ return (parseDate(b.decidedAt)||0) - (parseDate(a.decidedAt)||0); }).slice(0, 3);
+    $('#statusDecisions').innerHTML = decided.map(function(i){
+      return '<div class="cmt" style="margin-bottom:8px"><div class="cmt-head"><b style="flex:1">' + esc(i.title) + '</b><span class="badge cf">확정</span></div>' +
+        '<p>' + esc((i.decision||'').slice(0,90)) + (String(i.decision||'').length > 90 ? '…' : '') + '</p>' +
+        '<p style="color:#8a9088;font-size:11px">' + esc(i.decidedAt? i.decidedAt.slice(0,10):'') + ' · ' + esc(i.decidedBy||'') + '</p></div>';
+    }).join('') || '<div class="mem-empty">아직 확정된 결정이 없습니다.</div>';
+
+    var open = coop().articles.filter(function(a){
+      return a.contested || (a.proposals||[]).some(function(p){ return p.status === '제안'; });
+    }).slice(0, 5);
+    $('#statusArticles').innerHTML = open.map(function(a){
+      return '<button class="vote-btn" data-act="goto-article" data-id="' + esc(a.id) + '" style="margin-bottom:7px">' +
+        '<span class="vb-label">' + esc(a.no) + ' ' + esc(a.title) + '</span>' +
+        '<span class="vb-num">' + (a.confirmed ? '확정' : '미확정') + '</span>' +
+        '<span class="vb-bar" style="display:none"></span></button>';
+    }).join('') || '<div class="mem-empty">쟁점이나 수정제안이 있는 조항이 없습니다.</div>';
+  }
+
+  /* ------------------------------ 현안 ------------------------------ */
+  function voteTally(i){
+    var tally = {}, total = 0;
+    (i.options||[]).forEach(function(o){ tally[o] = 0; });
+    (i.votes||[]).forEach(function(v){ if(tally[v.option] === undefined) tally[v.option] = 0; tally[v.option]++; total++; });
+    return { tally: tally, total: total };
+  }
+  function issueCard(i){
+    var t = voteTally(i);
+    var myVote = nick ? ((i.votes||[]).filter(function(v){ return v.by === nick; })[0] || {}).option : '';
+    var decided = i.status === '결정완료';
+    var votes = (i.options||[]).map(function(o){
+      var c = t.tally[o] || 0;
+      var pct = t.total ? Math.round(c/t.total*100) : 0;
+      return '<button class="vote-btn' + (myVote === o ? ' on' : '') + '" data-act="issue-vote" data-id="' + esc(i.id) + '" data-opt="' + esc(o) + '"' + (decided ? ' disabled' : '') + '>' +
+        '<span class="vb-label">' + (myVote === o ? '✓ ' : '') + esc(o) + '</span>' +
+        '<span class="vb-num">' + c + '명</span>' +
+        '<span class="vb-bar"><i style="width:' + pct + '%"></i></span></button>';
+    }).join('');
+    var comments = (i.comments||[]).slice().sort(function(a,b){ return (parseDate(a.at)||0)-(parseDate(b.at)||0); }).map(function(c){
+      return '<div class="cmt"><div class="cmt-head"><b>' + esc(c.by) + '</b><span>' + dShort(c.at) + '</span></div><p>' + esc(c.text) + '</p></div>';
+    }).join('');
+    return '<article class="issue-card" id="issue-' + esc(i.id) + '">' +
+      '<div class="issue-top"><h3>' + esc(i.title) + '</h3><span class="status-chip st-' + esc(i.status) + '">' + esc(i.status) + '</span></div>' +
+      '<p class="issue-meta">' + esc(i.by||'') + ' 등록 · ' + dShort(i.at) + ' · 의견 ' + (i.comments||[]).length + ' · 투표 ' + t.total + '</p>' +
+      '<p class="issue-body">' + esc(i.body||'') + '</p>' +
+      (decided && i.decision ? '<div class="decision-box"><b>확정된 결정사항</b><p>' + esc(i.decision) + '</p><span>' + esc((i.decidedAt||'').slice(0,10)) + ' · ' + esc(i.decidedBy||'') + ' 확정</span></div>' : '') +
+      (votes ? '<div class="vote-rows">' + votes + '</div>' : '') +
+      (t.total ? '<p class="vote-note">' + (nick ? '내 선택: ' + esc(myVote || '아직 없음') + ' · 선택을 바꿀 수 있어요.' : '이름을 설정하면 투표할 수 있어요.') + '</p>' : '') +
+      ((i.comments||[]).length ? '<div class="cmt-list">' + comments + '</div>' : '') +
+      '<form class="cmt-form" data-comment="' + esc(i.id) + '"><input maxlength="140" placeholder="의견 남기기" aria-label="' + esc(i.title) + '에 의견 남기기"><button type="submit">등록</button></form>' +
+      (isAdmin && !decided ? '<div class="issue-admin"><label style="font-size:11.5px;color:#8a9088">상태</label>' +
+        '<select data-issue-status="' + esc(i.id) + '">' + ['논의중','의견수렴','결정완료'].map(function(s){ return '<option' + (s === i.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+        '<button class="btn-xs dark" data-act="issue-decision" data-id="' + esc(i.id) + '">결정사항 확정</button></div>' : '') +
+      '</article>';
+  }
+  function renderIssues(){
+    var all = coop().issues;
+    var counts = { '전체': all.length, '논의중': 0, '의견수렴': 0, '결정완료': 0 };
+    all.forEach(function(i){ counts[i.status] = (counts[i.status]||0)+1; });
+    $('#issueFilters').innerHTML = ['전체','논의중','의견수렴','결정완료'].map(function(f){
+      return '<button data-act="mem-filter" data-set="issue" data-val="' + f + '" aria-pressed="' + (issueFilter === f) + '">' + f + '<em>' + counts[f] + '</em></button>';
+    }).join('');
+    var list = all.filter(function(i){ return issueFilter === '전체' || i.status === issueFilter; }).slice();
+    list.sort(function(a,b){
+      var ad = a.status === '결정완료' ? 1 : 0, bd = b.status === '결정완료' ? 1 : 0;
+      if(ad !== bd) return ad - bd;
+      return (parseDate(b.at)||0) - (parseDate(a.at)||0);
+    });
+    $('#issueList').innerHTML = list.map(issueCard).join('') || '<div class="mem-empty">등록된 현안이 없습니다. 첫 현안을 올려 보세요.</div>';
+  }
+
+  /* ------------------------------ 정관 ------------------------------ */
+  function bylawCard(a){
+    var openProps = (a.proposals||[]).filter(function(p){ return p.status === '제안'; });
+    var badges = (a.contested ? '<span class="badge ct">쟁점</span>' : '') +
+      (a.confirmed ? '<span class="badge cf">확정</span>' : '') +
+      (openProps.length ? '<span class="badge pp">제안 ' + openProps.length + '</span>' : '');
+    if(editingArticle === a.id){
+      return '<article class="bylaw ' + (a.contested ? 'contested' : '') + '">' +
+        '<div class="bylaw-head"><span class="bylaw-no">' + esc(a.no) + '</span><h4>편집 중</h4></div>' +
+        '<div class="bylaw-edit">' +
+        '<input id="ebTitle" value="' + esc(a.title) + '" aria-label="조항 제목">' +
+        '<textarea id="ebBody" aria-label="조항 본문">' + esc(a.body) + '</textarea>' +
+        '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
+        '<label><input type="checkbox" id="ebContested"' + (a.contested ? ' checked' : '') + '> 쟁점 조항</label>' +
+        '<label><input type="checkbox" id="ebConfirmed"' + (a.confirmed ? ' checked' : '') + '> 확정 조항</label></div>' +
+        '<div style="display:flex;gap:6px"><button class="btn-xs dark" data-act="save-article" data-id="' + esc(a.id) + '">저장</button>' +
+        '<button class="btn-xs" data-act="cancel-article">취소</button></div></div></article>';
+    }
+    var props = (a.proposals||[]).map(function(p){
+      var cls = p.status === '채택' ? ' prop done' : (p.status === '제안' ? ' prop' : ' prop hold');
+      return '<div class="' + cls.trim() + '"><div class="prop-head"><b>' + esc(p.by) + '</b><span>' + dShort(p.at) + '</span><span class="badge">' + esc(p.status) + '</span></div>' +
+        '<p class="prop-text">' + esc(p.text) + '</p>' +
+        (p.reason ? '<p class="prop-reason">제안 사유 · ' + esc(p.reason) + '</p>' : '') +
+        (isAdmin && p.status === '제안' ? '<div class="prop-actions">' +
+          '<button class="btn-xs dark" data-act="proposal-status" data-id="' + esc(p.id) + '" data-art="' + esc(a.id) + '" data-st="채택">채택(원문 반영)</button>' +
+          '<button class="btn-xs" data-act="proposal-status" data-id="' + esc(p.id) + '" data-art="' + esc(a.id) + '" data-st="보류">보류</button>' +
+          '<button class="btn-xs" data-act="proposal-status" data-id="' + esc(p.id) + '" data-art="' + esc(a.id) + '" data-st="반려">반려</button></div>' : '') +
+        '</div>';
+    }).join('');
+    return '<article class="bylaw ' + (a.contested ? 'contested' : '') + '" id="bylaw-' + esc(a.id) + '">' +
+      '<div class="bylaw-head"><span class="bylaw-no">' + esc(a.no) + '</span><h4>' + esc(a.title) + '</h4><span class="badges">' + badges + '</span></div>' +
+      '<p class="bylaw-body">' + esc(a.body) + '</p>' +
+      '<p class="bylaw-meta">' + esc(a.chapter) + ' · 최근 갱신 ' + esc(a.updatedAt ? a.updatedAt.slice(0,10) : '—') + '</p>' +
+      '<div class="bylaw-actions">' +
+        '<button class="btn-xs orange" data-act="propose" data-id="' + esc(a.id) + '">수정 제안</button>' +
+        (isAdmin && editMode ? '<button class="btn-xs" data-act="edit-article" data-id="' + esc(a.id) + '">조항 편집</button>' : '') +
+      '</div>' +
+      (props ? '<div class="prop-list">' + props + '</div>' : '') +
+      '</article>';
+  }
+  function renderBylaws(){
+    var arts = coop().articles.slice().sort(function(a,b){ return String(a.id) < String(b.id) ? -1 : 1; });
+    var issueCount = arts.filter(function(a){ return a.contested || (a.proposals||[]).some(function(p){ return p.status === '제안'; }); }).length;
+    var cfCount = arts.filter(function(a){ return a.confirmed; }).length;
+    var filters = [['전체', arts.length], ['이슈 있는 조항', issueCount], ['확정 조항', cfCount]];
+    $('#bylawFilters').innerHTML = filters.map(function(f){
+      return '<button data-act="mem-filter" data-set="bylaw" data-val="' + esc(f[0]) + '" aria-pressed="' + (bylawFilter === f[0]) + '">' + f[0] + '<em>' + f[1] + '</em></button>';
+    }).join('');
+    var list = arts.filter(function(a){
+      if(bylawFilter === '이슈 있는 조항') return a.contested || (a.proposals||[]).some(function(p){ return p.status === '제안'; });
+      if(bylawFilter === '확정 조항') return !!a.confirmed;
+      return true;
+    });
+    var html = '', lastChapter = '';
+    list.forEach(function(a){
+      if(a.chapter && a.chapter !== lastChapter){ html += '<p class="chapter-h">' + esc(a.chapter) + '</p>'; lastChapter = a.chapter; }
+      html += bylawCard(a);
+    });
+    $('#bylawList').innerHTML = html || '<div class="mem-empty">조건에 맞는 조항이 없습니다.</div>';
+    var tgl = $('#editModeToggle');
+    if(tgl) tgl.checked = editMode;
+  }
+
+  /* ------------------------------ 조합원 ------------------------------ */
+  function renderMembersPanel(){
+    var st = coopStats();
+    $('#paySummary').innerHTML =
+      '<div class="pay-stat"><span>조합원</span><b>' + st.total + '명</b><em>설립동의 ' + st.agree + '명</em></div>' +
+      '<div class="pay-stat"><span>약정 출자금</span><b>' + money(st.amount) + '</b><em>' + st.shares + '좌 약정</em></div>' +
+      '<div class="pay-stat"><span>납입액</span><b>' + money(st.paid) + '</b><em>납입률 ' + st.rate + '%</em></div>' +
+      '<div class="pay-stat"><span>미납·일부납입</span><b>' + st.unpaid + '명</b><em>완납 ' + st.done + '명</em></div>' +
+      '<div style="grid-column:1/-1" class="pay-bar"><i style="width:' + Math.min(100, st.rate) + '%"></i></div>';
+
+    var ms = coop().members.slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
+    $('#memberRows').innerHTML = ms.map(function(x){
+      var cls = x.paid === '완납' ? 'paid' : (x.paid === '일부납입' ? 'part' : 'none');
+      return '<tr>' +
+        '<td data-l="이름"><b>' + esc(x.name) + '</b></td>' +
+        '<td data-l="설립동의">' + (x.agree ? '<span class="ok-chip">동의</span>' : '<span class="ok-chip no">미제출</span>') + '</td>' +
+        '<td data-l="약정" class="num">' + (Number(x.shares)||0) + '좌 · ' + money(x.amount) + '</td>' +
+        '<td data-l="납입"><span class="pay-chip ' + cls + '">' + esc(x.paid||'미납') + '</span> ' + money(x.paidAmount) + '</td>' +
+        '<td data-l="납입일">' + (x.paidAt ? esc(String(x.paidAt).slice(0,10)) : '–') + '</td>' +
+        '<td data-l="비고" style="font-size:11.5px;color:#8a9088;max-width:180px">' + esc(x.note||'') + '</td>' +
+        '<td data-l="">' + (isAdmin ? '<button class="btn-xs" data-act="edit-member" data-id="' + esc(x.id) + '">수정</button>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7"><div class="mem-empty">등록된 조합원이 없습니다.</div></td></tr>';
+
+    var byArea = {}, order = [];
+    coop().roles.forEach(function(r){
+      if(!byArea[r.area]){ byArea[r.area] = []; order.push(r.area); }
+      byArea[r.area].push(r);
+    });
+    $('#roleList').innerHTML = order.map(function(area){
+      var rows = byArea[area];
+      var filled = rows.reduce(function(s,r){ return s + (r.assignees||[]).length; }, 0);
+      var need = rows.reduce(function(s,r){ return s + (Number(r.need)||1); }, 0);
+      return '<div class="role-area"><h4>' + esc(area) + ' <em>담당 ' + filled + ' / 필요 ' + need + '명</em></h4>' +
+        rows.map(function(r){
+          var mine = nick && (r.assignees||[]).indexOf(nick) >= 0;
+          var chips = (r.assignees||[]).length
+            ? (r.assignees||[]).map(function(n){ return '<span class="role-chip' + (n === nick ? ' me' : '') + '">' + esc(n) + '</span>'; }).join('')
+            : '<span class="role-empty">아직 없음</span>';
+          return '<div class="role-row"><div class="rt"><b>' + esc(r.task) + '</b><span>필요 ' + (Number(r.need)||1) + '명 · 담당 ' + (r.assignees||[]).length + '명</span></div>' +
+            '<div class="role-chips">' + chips + '</div>' +
+            '<button class="btn-xs ' + (mine ? '' : 'dark') + '" data-act="role-join" data-id="' + esc(r.id) + '">' + (mine ? '맡은 일 빼기' : '맡기') + '</button></div>';
+        }).join('') + '</div>';
+    }).join('') || '<div class="mem-empty">맡을 일 목록이 없습니다.</div>';
+  }
+
+  /* ------------------------------ 기여활동 ------------------------------ */
+  function renderContrib(){
+    var all = coop().contributions.slice().sort(function(a,b){ return (parseDate(b.date)||0) - (parseDate(a.date)||0); });
+    var cats = ['전체'];
+    all.forEach(function(c){ if(cats.indexOf(c.category) < 0) cats.push(c.category); });
+    var cnt = { '전체': all.length, '인정': 0, '확인중': 0 };
+    all.forEach(function(c){ if(cnt[c.status] !== undefined) cnt[c.status]++; });
+    $('#contribFilters').innerHTML = ['전체','인정','확인중'].map(function(f){
+      return '<button data-act="mem-filter" data-set="contrib" data-val="' + f + '" aria-pressed="' + (contribFilter === f) + '">' + f + '<em>' + cnt[f] + '</em></button>';
+    }).join('') + '<select id="contribCat" aria-label="분류 필터" style="border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;color:#4b554d">' +
+      cats.map(function(c){ return '<option' + (c === contribCat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
+
+    var people = {};
+    all.forEach(function(c){ people[c.by] = (people[c.by]||0) + 1; });
+    $('#contribSummary').innerHTML =
+      '<div class="pay-stat"><span>총 기록</span><b>' + all.length + '건</b><em>기여자 ' + Object.keys(people).length + '명</em></div>' +
+      '<div class="pay-stat"><span>인정</span><b>' + cnt['인정'] + '건</b><em>관리자 확인 완료</em></div>' +
+      '<div class="pay-stat"><span>확인중</span><b>' + cnt['확인중'] + '건</b><em>확인 대기</em></div>' +
+      '<div class="pay-stat"><span>이번 달</span><b>' + all.filter(function(c){ return String(c.date||'').slice(0,7) === todayStr().slice(0,7); }).length + '건</b><em>' + todayStr().slice(0,7) + '</em></div>';
+
+    var list = all.filter(function(c){
+      return (contribFilter === '전체' || c.status === contribFilter) && (contribCat === '전체' || c.category === contribCat);
+    });
+    $('#contribRows').innerHTML = list.map(function(c){
+      var cls = c.status === '인정' ? 'paid' : 'part';
+      return '<tr>' +
+        '<td data-l="날짜">' + esc(String(c.date||'').slice(0,10)) + '</td>' +
+        '<td data-l="기여자"><b>' + esc(c.by) + '</b></td>' +
+        '<td data-l="분류"><span class="chip-field">' + esc(c.category) + '</span></td>' +
+        '<td data-l="활동">' + esc(c.content) + '</td>' +
+        '<td data-l="인정"><span class="pay-chip ' + cls + '">' + esc(c.status) + '</span></td>' +
+        '<td data-l="" style="white-space:nowrap">' + (isAdmin ? '<button class="btn-xs" data-act="edit-contrib" data-id="' + esc(c.id) + '">수정</button> <button class="btn-xs" data-act="del-contrib" data-id="' + esc(c.id) + '">삭제</button>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6"><div class="mem-empty">기록이 없습니다. 첫 활동을 남겨 보세요.</div></td></tr>';
+  }
+
+  function renderCoop(){
+    if(!state || !state.coop) return;
+    renderMemKpis();
+    renderStatusPanel();
+    renderIssues();
+    renderBylaws();
+    renderMembersPanel();
+    renderContrib();
+    var chip = $('#nickChip');
+    if(chip) chip.textContent = nick ? '👤 ' + nick + ' 님' : '👤 게스트 · 이름을 정해 주세요';
+    var at = $('#adminToggle');
+    if(at) at.checked = isAdmin;
+    var wrap = $('#adminToggleWrap');
+    if(wrap) wrap.classList.toggle('on', isAdmin);
+  }
+
+  /* ------------------------------ 모달 폼 ------------------------------ */
+  function openDyn(title, sub, html, ctx){
+    dynCtx = ctx || {};
+    if(dynCtx.kind !== 'nick') afterNick = null;
+    var pane = $('#paneDyn');
+    pane.innerHTML = html;
+    lastFocus = document.activeElement;
+    $$('.pane', modal).forEach(function(p){ p.hidden = true; });
+    pane.hidden = false;
+    $('#modalTitle').textContent = title;
+    $('#modalSub').textContent = sub || '';
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){
+      var f = $('input:not([type=checkbox]),textarea,select', pane);
+      if(f) f.focus({preventScroll:true});
+    }, 40);
+  }
+  function gv(id){ var el = document.getElementById(id); return el ? String(el.value||'').trim() : ''; }
+  function gc(id){ var el = document.getElementById(id); return !!(el && el.checked); }
+
+  function openNickSheet(isFirst){
+    openDyn(isFirst ? '이름을 정해 주세요' : '내 이름 설정',
+      '의견·수정제안·기여활동에 이 이름이 남습니다. 이 브라우저에만 저장돼요.',
+      '<form data-dynf="nick" novalidate>' +
+      '<div class="field"><label for="dNick">이름</label><input id="dNick" maxlength="12" value="' + esc(nick) + '" placeholder="예) 채준배"></div>' +
+      '<p class="form-note">같은 이름을 쓰면 투표·맡은 일이 한 사람으로 묶입니다. 조합원 명단에 있는 이름을 그대로 쓰면 됩니다.</p>' +
+      '<div class="form-actions"><button type="button" class="btn btn-line" data-close>나중에</button><button type="submit" class="btn btn-green">저장</button></div></form>',
+      { kind: 'nick' });
+  }
+  function openIssueSheet(){
+    ensureNick(function(){
+      openDyn('현안 등록', '무엇을 정해야 하는지와 선택지를 적으면 조합원이 의견과 투표로 모읍니다.',
+        '<form data-dynf="issue" novalidate>' +
+        '<div class="field"><label for="dTitle">현안 제목 <span style="color:var(--orange)">*</span></label><input id="dTitle" maxlength="70" placeholder="예) 정관 제7조 준조합원 조항을 둘까요?"></div>' +
+        '<div class="field"><label for="dBody">내용</label><textarea id="dBody" maxlength="600" placeholder="정해야 할 내용과 배경을 간단히 적어 주세요." style="min-height:110px"></textarea></div>' +
+        '<div class="field"><label for="dOptions">투표 선택지</label><input id="dOptions" value="찬성|반대"><p class="hint">| 로 구분합니다. 비워두면 찬성/반대가 됩니다.</p></div>' +
+        '<div class="field"><label for="dStatus">처음 상태</label><select id="dStatus"><option>논의중</option><option selected>의견수렴</option></select></div>' +
+        '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-green">등록</button></div></form>',
+        { kind: 'issue' });
+    });
+  }
+  function openDecisionSheet(id){
+    var i = coop().issues.filter(function(x){ return x.id === id; })[0];
+    if(!i) return;
+    openDyn('결정사항 확정', '확정하면 현안 상태가 결정완료로 바뀌고, 결정 내용과 날짜가 기록됩니다.',
+      '<form data-dynf="decision" novalidate>' +
+      '<div class="summary"><b>' + esc(i.title) + '</b><span>의견 ' + (i.comments||[]).length + ' · 투표 ' + (i.votes||[]).length + ' · ' + esc(i.status) + '</span></div>' +
+      '<div class="field"><label for="dDecision">결정 내용 <span style="color:var(--orange)">*</span></label><textarea id="dDecision" maxlength="500" placeholder="예) 12월 9일(수) 19:00, 마주센터 3층 A룸으로 한다." style="min-height:100px"></textarea></div>' +
+      '<div class="field"><label for="dDecidedAt">확정일</label><input id="dDecidedAt" type="date" value="' + todayStr() + '"></div>' +
+      '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-green">확정</button></div></form>',
+      { kind: 'decision', id: id });
+  }
+  function openProposalSheet(id){
+    var a = coop().articles.filter(function(x){ return x.id === id; })[0];
+    if(!a) return;
+    ensureNick(function(){
+      openDyn('수정 제안 · ' + a.no, '제안은 조항 아래에 쌓이고, 관리자가 채택하면 원문에 반영됩니다.',
+        '<form data-dynf="proposal" novalidate>' +
+        '<div class="summary"><b>' + esc(a.no) + ' ' + esc(a.title) + '</b><span>' + esc((a.body||'').slice(0,110)) + '…</span></div>' +
+        '<div class="field"><label for="dPropText">수정 문구 <span style="color:var(--orange)">*</span></label><textarea id="dPropText" maxlength="700" placeholder="이 조항을 이렇게 바꾸자고 제안합니다." style="min-height:120px">' + esc(a.body) + '</textarea></div>' +
+        '<div class="field"><label for="dPropReason">제안 사유</label><textarea id="dPropReason" maxlength="300" placeholder="왜 바꾸는 것이 좋은지 적어 주세요." style="min-height:80px"></textarea></div>' +
+        '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-orange">제안 남기기</button></div></form>',
+        { kind: 'proposal', id: id });
+    });
+  }
+  function openMemberSheet(id){
+    var m = id ? coop().members.filter(function(x){ return x.id === id; })[0] : null;
+    m = m || { id:'', name:'', agree:true, shares:5, amount:0, paid:'미납', paidAmount:0, paidAt:'', note:'' };
+    openDyn(id ? '조합원 정보 수정' : '조합원 등록', '납입 상태를 바꾸면 현황과 납입률에 바로 반영됩니다.',
+      '<form data-dynf="member" novalidate>' +
+      '<div class="field"><label for="dmName">이름 <span style="color:var(--orange)">*</span></label><input id="dmName" maxlength="14" value="' + esc(m.name) + '"></div>' +
+      '<div class="field"><label for="dmShares">약정 출자좌수</label><input id="dmShares" type="number" min="0" step="1" value="' + (Number(m.shares)||0) + '"><p class="hint">1좌 1만 원 기준으로 약정금액이 자동 계산됩니다. 금액을 직접 고쳐도 됩니다.</p></div>' +
+      '<div class="field"><label for="dmAmount">약정 금액(원)</label><input id="dmAmount" type="number" min="0" step="1000" value="' + (Number(m.amount)||0) + '"></div>' +
+      '<div class="field"><label for="dmPaid">납입 상태</label><select id="dmPaid">' + ['완납','일부납입','미납'].map(function(s){ return '<option' + (s === m.paid ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="dmPaidAmount">납입 금액(원)</label><input id="dmPaidAmount" type="number" min="0" step="1000" value="' + (Number(m.paidAmount)||0) + '"><p class="hint">완납을 고르면 약정 금액으로 채워집니다.</p></div>' +
+      '<div class="field"><label for="dmPaidAt">납입일</label><input id="dmPaidAt" type="date" value="' + esc(m.paidAt ? String(m.paidAt).slice(0,10) : '') + '"></div>' +
+      '<div class="field"><label for="dmNote">비고</label><input id="dmNote" maxlength="60" value="' + esc(m.note||'') + '"></div>' +
+      '<label class="edit-toggle" style="margin:2px 0 14px"><input type="checkbox" id="dmAgree"' + (m.agree ? ' checked' : '') + '> 설립동의서 제출</label>' +
+      '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-green">저장</button></div></form>',
+      { kind: 'member', id: id || '' });
+  }
+  function openContribSheet(id){
+    var c = id ? coop().contributions.filter(function(x){ return x.id === id; })[0] : null;
+    c = c || { id:'', by: who(), date: todayStr(), category:'행정', content:'', status:'확인중' };
+    var cats = ['행정','회계','교육','홍보','조합원 모집','행사','정관'];
+    if(cats.indexOf(c.category) < 0) cats.push(c.category);
+    ensureNick(function(){
+      openDyn(id ? '기여활동 수정' : '기여활동 기록', '설립을 위해 한 일을 남깁니다. 인정 처리는 관리자 모드에서 합니다.',
+        '<form data-dynf="contrib" novalidate>' +
+        '<div class="field"><label for="dcBy">기여자</label><input id="dcBy" maxlength="12" value="' + esc(c.by || who()) + '"></div>' +
+        '<div class="field"><label for="dcDate">날짜</label><input id="dcDate" type="date" value="' + esc(c.date ? String(c.date).slice(0,10) : todayStr()) + '"></div>' +
+        '<div class="field"><label for="dcCat">분류</label><select id="dcCat">' + cats.map(function(x){ return '<option' + (x === c.category ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="dcContent">활동 내용 <span style="color:var(--orange)">*</span></label><textarea id="dcContent" maxlength="200" placeholder="예) 창립총회 장소 답사·예약" style="min-height:80px">' + esc(c.content) + '</textarea></div>' +
+        (isAdmin ? '<div class="field"><label for="dcStatus">인정 상태</label><select id="dcStatus">' + ['인정','확인중'].map(function(s){ return '<option' + (s === c.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-green">저장</button></div></form>',
+        { kind: 'contrib', id: id || '' });
+    });
+  }
+  function openMsSheet(id){
+    var m = coop().milestones.filter(function(x){ return x.id === id; })[0];
+    if(!m) return;
+    openDyn('마일스톤 수정 · ' + m.name, '진행률과 상태를 바꾸면 현황 막대에 바로 반영됩니다.',
+      '<form data-dynf="ms" novalidate>' +
+      '<div class="field"><label for="dmsPct">진행률(%)</label><input id="dmsPct" type="number" min="0" max="100" step="5" value="' + (Number(m.pct)||0) + '"></div>' +
+      '<div class="field"><label for="dmsStatus">상태</label><select id="dmsStatus">' + [['todo','예정'],['doing','진행 중'],['done','완료']].map(function(s){ return '<option value="' + s[0] + '"' + (s[0] === m.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="dmsDue">기한</label><input id="dmsDue" type="date" value="' + esc(m.due||'') + '"></div>' +
+      '<div class="field"><label for="dmsNote">메모</label><input id="dmsNote" maxlength="80" value="' + esc(m.note||'') + '"></div>' +
+      '<div class="form-actions"><button type="button" class="btn btn-line" data-close>취소</button><button type="submit" class="btn btn-green">저장</button></div></form>',
+      { kind: 'ms', id: id });
+  }
+
+  /* ------------------------------ 저장 동작 ------------------------------ */
+  function postCoop(payload){ sendToSheet(payload); }
+  function touch(obj){ obj.localOnly = true; obj._at = Date.now(); }
+
+  function submitIssue(){
+    var title = gv('dTitle'), body = gv('dBody');
+    if(!title){ toast('현안 제목을 적어 주세요.'); return; }
+    var opts = gv('dOptions').split('|').map(function(x){ return x.trim(); }).filter(Boolean);
+    if(opts.length < 2) opts = ['찬성','반대'];
+    var item = { id: newId('I', coop().issues), title: title, body: body, status: gv('dStatus') || '의견수렴', by: who(), at: isoLocal(new Date()), options: opts, decision:'', decidedAt:'', decidedBy:'', comments: [], votes: [] };
+    touch(item);
+    coop().issues.unshift(item);
+    save(); closeModal(); renderCoop(); showMemTab('issues');
+    toast('현안을 등록했어요. 의견과 투표를 모아 보세요.');
+    postCoop({ type:'coop.save', table:'issue', row:{ id:item.id, '제목':title, '내용':body, '상태':item.status, '제안자':item.by, '등록일':item.at, '선택지':opts.join('|'), '결정내용':'', '결정일':'', '결정자':'' } });
+  }
+  function submitDecision(){
+    var id = dynCtx.id;
+    var it = coop().issues.filter(function(x){ return x.id === id; })[0];
+    if(!it) return;
+    var text = gv('dDecision');
+    if(!text){ toast('결정 내용을 적어 주세요.'); return; }
+    it.status = '결정완료';
+    it.decision = text;
+    it.decidedAt = (gv('dDecidedAt') || todayStr()) + 'T' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) + ':00';
+    it.decidedBy = who();
+    touch(it);
+    save(); closeModal(); renderCoop();
+    toast('결정사항을 확정했어요.');
+    postCoop({ type:'coop.issueDecision', issueId:id, text:text, at:it.decidedAt, by:it.decidedBy });
+  }
+  function submitProposal(){
+    var id = dynCtx.id;
+    var a = coop().articles.filter(function(x){ return x.id === id; })[0];
+    if(!a) return;
+    var text = gv('dPropText');
+    if(!text){ toast('수정 문구를 적어 주세요.'); return; }
+    var p = { id: newId('P', a.proposals), by: who(), at: isoLocal(new Date()), text: text, reason: gv('dPropReason'), status: '제안' };
+    touch(p);
+    a.proposals.push(p);
+    save(); closeModal(); renderCoop();
+    toast('수정 제안을 남겼어요. 관리자가 채택하면 원문에 반영됩니다.');
+    postCoop({ type:'coop.proposal', id:p.id, articleId:a.id, by:p.by, text:text, reason:p.reason });
+  }
+  function submitMember(){
+    var name = gv('dmName');
+    if(!name){ toast('이름을 적어 주세요.'); return; }
+    var shares = Number(gv('dmShares')) || 0;
+    var amount = Number(gv('dmAmount')) || shares * 10000;
+    var paid = gv('dmPaid') || '미납';
+    var paidAmount = Number(gv('dmPaidAmount')) || 0;
+    if(paid === '완납') paidAmount = amount;
+    var list = coop().members;
+    var id = dynCtx.id || newId('MB', list);
+    var ex = list.filter(function(x){ return x.id === id; })[0];
+    var row = {
+      id: id, name: name, agree: gc('dmAgree'), shares: shares, amount: amount,
+      paid: paid, paidAmount: paidAmount, paidAt: (paid === '미납' ? '' : gv('dmPaidAt')), note: gv('dmNote')
+    };
+    touch(row);
+    if(ex){ Object.keys(row).forEach(function(k){ ex[k] = row[k]; }); }
+    else { list.push(row); }
+    save(); closeModal(); renderCoop();
+    toast(ex ? '조합원 정보를 저장했어요.' : '조합원을 등록했어요.');
+    postCoop({ type:'coop.save', table:'memberRow', row:{ id:id, '이름':name, '설립동의': row.agree?'Y':'N', '약정좌수':shares, '약정금액':amount, '납입상태':paid, '납입금액':paidAmount, '납입일':row.paidAt, '비고':row.note } });
+  }
+  function submitContrib(){
+    var content = gv('dcContent');
+    if(!content){ toast('활동 내용을 적어 주세요.'); return; }
+    var list = coop().contributions;
+    var id = dynCtx.id || newId('CT', list);
+    var ex = list.filter(function(x){ return x.id === id; })[0];
+    var row = {
+      id: id, by: gv('dcBy') || who(), date: gv('dcDate') || todayStr(), category: gv('dcCat') || '행정',
+      content: content, status: (isAdmin && gv('dcStatus')) || (ex ? ex.status : '확인중')
+    };
+    touch(row);
+    if(ex){ Object.keys(row).forEach(function(k){ ex[k] = row[k]; }); }
+    else { list.unshift(row); }
+    save(); closeModal(); renderCoop();
+    toast('기여활동을 기록했어요.');
+    postCoop({ type:'coop.save', table:'contribution', row:{ id:id, '기여자':row.by, '날짜':row.date, '분류':row.category, '활동내용':row.content, '인정상태':row.status } });
+  }
+  function submitMs(){
+    var m = coop().milestones.filter(function(x){ return x.id === dynCtx.id; })[0];
+    if(!m) return;
+    m.pct = Math.max(0, Math.min(100, Number(gv('dmsPct')) || 0));
+    m.status = gv('dmsStatus') || m.status;
+    m.due = gv('dmsDue') || m.due;
+    m.note = gv('dmsNote');
+    m.updatedAt = isoLocal(new Date());
+    touch(m);
+    save(); closeModal(); renderCoop();
+    toast('마일스톤을 수정했어요.');
+    postCoop({ type:'coop.save', table:'milestone', row:{ id:m.id, '단계':m.name, '기한':m.due, '상태':m.status, '진행률':m.pct, '메모':m.note, '갱신일':m.updatedAt } });
+  }
+  function submitNick(){
+    var v = gv('dNick');
+    if(!v){ toast('이름을 적어 주세요.'); return; }
+    nick = v;
+    lsSet(LS_NICK, nick);
+    save(); closeModal(); renderCoop();
+    toast('이름을 ' + nick + '(으)로 정했어요.');
+    var fn = afterNick; afterNick = null;
+    if(fn) setTimeout(fn, 200);
+  }
+  function handleDyn(kind){
+    if(kind === 'issue') submitIssue();
+    else if(kind === 'decision') submitDecision();
+    else if(kind === 'proposal') submitProposal();
+    else if(kind === 'member') submitMember();
+    else if(kind === 'contrib') submitContrib();
+    else if(kind === 'ms') submitMs();
+    else if(kind === 'nick') submitNick();
+  }
+
+  /* ------------------------------ 현안/정관/역할 동작 ------------------------------ */
+  function addComment(issueId, text){
+    var it = coop().issues.filter(function(x){ return x.id === issueId; })[0];
+    if(!it || !text) return;
+    var c = { id: newId('IC', it.comments), by: who(), at: isoLocal(new Date()), text: text };
+    touch(c);
+    it.comments.push(c);
+    save(); renderCoop();
+    toast('의견을 남겼어요.');
+    postCoop({ type:'coop.issueComment', id:c.id, issueId:issueId, by:c.by, text:text });
+  }
+  function voteIssue(issueId, option){
+    var it = coop().issues.filter(function(x){ return x.id === issueId; })[0];
+    if(!it || it.status === '결정완료') return;
+    ensureNick(function(){
+      var ex = (it.votes||[]).filter(function(v){ return v.by === nick; })[0];
+      if(ex) ex.option = option; else it.votes.push({ by: nick, option: option });
+      touch(it);
+      save(); renderCoop();
+      toast('“' + option + '”에 한 표 남겼어요.');
+      postCoop({ type:'coop.issueVote', issueId: issueId, by: nick, option: option });
+    });
+  }
+  function applyProposal(articleId, proposalId, status){
+    var a = coop().articles.filter(function(x){ return x.id === articleId; })[0];
+    if(!a) return;
+    var p = (a.proposals||[]).filter(function(x){ return x.id === proposalId; })[0];
+    if(!p) return;
+    p.status = status;
+    if(status === '채택'){
+      a.body = p.text;
+      a.confirmed = false;
+      a.updatedAt = isoLocal(new Date());
+    }
+    touch(p); touch(a);
+    save(); renderCoop();
+    toast(status === '채택' ? '제안을 채택해 원문에 반영했어요.' : '제안을 ' + status + ' 처리했어요.');
+    postCoop({ type:'coop.proposalStatus', proposalId: proposalId, articleId: articleId, status: status });
+    postCoop({ type:'coop.save', table:'article', row:{ id:a.id, '장':a.chapter, '조번호':a.no, '제목':a.title, '본문':a.body, '쟁점':a.contested?'Y':'N', '확정':a.confirmed?'Y':'N', '갱신일':a.updatedAt } });
+  }
+  function saveArticle(id){
+    var a = coop().articles.filter(function(x){ return x.id === id; })[0];
+    if(!a) return;
+    a.title = gv('ebTitle') || a.title;
+    a.body = gv('ebBody');
+    a.contested = gc('ebContested');
+    a.confirmed = gc('ebConfirmed');
+    a.updatedAt = isoLocal(new Date());
+    touch(a);
+    editingArticle = null;
+    save(); renderCoop();
+    toast('조항을 저장했어요.');
+    postCoop({ type:'coop.save', table:'article', row:{ id:a.id, '장':a.chapter, '조번호':a.no, '제목':a.title, '본문':a.body, '쟁점':a.contested?'Y':'N', '확정':a.confirmed?'Y':'N', '갱신일':a.updatedAt } });
+  }
+  function toggleRole(id){
+    var r = coop().roles.filter(function(x){ return x.id === id; })[0];
+    if(!r) return;
+    ensureNick(function(){
+      if(!Array.isArray(r.assignees)) r.assignees = [];
+      var i = r.assignees.indexOf(nick);
+      if(i >= 0) r.assignees.splice(i, 1); else r.assignees.push(nick);
+      r.updatedAt = isoLocal(new Date());
+      touch(r);
+      save(); renderCoop();
+      toast(i >= 0 ? '맡은 일에서 뺐어요.' : '“' + r.task + '”을 맡았어요.');
+      postCoop({ type:'coop.roleAssign', roleId: r.id, assignees: r.assignees });
+    });
+  }
+  function deleteContrib(id){
+    var c = coop().contributions.filter(function(x){ return x.id === id; })[0];
+    if(!c) return;
+    if(!window.confirm('“' + c.content + '” 기록을 삭제할까요?')) return;
+    coop().contributions = coop().contributions.filter(function(x){ return x.id !== id; });
+    save(); renderCoop(); toast('삭제했어요.');
+    postCoop({ type:'coop.delete', table:'contribution', id:id });
+  }
+
+  /* 조합원 전용 클릭 */
+  document.addEventListener('click', function(e){
+    var mb = e.target.closest('[data-mode]');
+    if(mb){ e.preventDefault(); setMode(mb.getAttribute('data-mode')); return; }
+    var tab = e.target.closest('[data-mtab]');
+    if(tab){ e.preventDefault(); if(MODE !== 'member'){ setMode('member', tab.getAttribute('data-mtab')); } else { showMemTab(tab.getAttribute('data-mtab')); } return; }
+    var jump = e.target.closest('[data-mjump]');
+    if(jump){ e.preventDefault(); showMemTab(jump.getAttribute('data-mjump')); return; }
+    var t = e.target.closest('[data-act]');
+    if(!t) return;
+    var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if(act === 'open-nick'){ e.preventDefault(); openNickSheet(false); }
+    else if(act === 'new-issue'){ e.preventDefault(); openIssueSheet(); }
+    else if(act === 'issue-decision'){ e.preventDefault(); openDecisionSheet(id); }
+    else if(act === 'issue-vote'){ e.preventDefault(); if(!t.disabled) voteIssue(id, t.getAttribute('data-opt')); }
+    else if(act === 'propose'){ e.preventDefault(); openProposalSheet(id); }
+    else if(act === 'edit-article'){ e.preventDefault(); editingArticle = id; renderBylaws(); }
+    else if(act === 'cancel-article'){ e.preventDefault(); editingArticle = null; renderBylaws(); }
+    else if(act === 'save-article'){ e.preventDefault(); saveArticle(id); }
+    else if(act === 'proposal-status'){ e.preventDefault(); if(!isAdmin){ toast('채택·보류·반려는 관리자 모드에서 할 수 있어요.'); return; } applyProposal(t.getAttribute('data-art'), id, t.getAttribute('data-st')); }
+    else if(act === 'new-member'){ e.preventDefault(); if(!isAdmin){ toast('조합원 등록·수정은 관리자 모드에서 해 주세요.'); return; } openMemberSheet(''); }
+    else if(act === 'edit-member'){ e.preventDefault(); openMemberSheet(id); }
+    else if(act === 'role-join'){ e.preventDefault(); toggleRole(id); }
+    else if(act === 'new-contrib'){ e.preventDefault(); openContribSheet(''); }
+    else if(act === 'edit-contrib'){ e.preventDefault(); openContribSheet(id); }
+    else if(act === 'del-contrib'){ e.preventDefault(); if(!isAdmin){ toast('삭제는 관리자 모드에서 할 수 있어요.'); return; } deleteContrib(id); }
+    else if(act === 'edit-ms'){ e.preventDefault(); if(!isAdmin){ toast('마일스톤 수정은 관리자 모드에서 할 수 있어요.'); return; } openMsSheet(id); }
+    else if(act === 'goto-article'){
+      e.preventDefault();
+      bylawFilter = '전체'; showMemTab('bylaws');
+      setTimeout(function(){ var el = document.getElementById('bylaw-' + id); if(el) el.scrollIntoView({ block:'center', behavior:'smooth' }); }, 140);
+    }
+    else if(act === 'mem-filter'){
+      e.preventDefault();
+      var set = t.getAttribute('data-set'), val = t.getAttribute('data-val');
+      if(set === 'issue'){ issueFilter = val; renderIssues(); }
+      else if(set === 'bylaw'){ bylawFilter = val; renderBylaws(); }
+      else if(set === 'contrib'){ contribFilter = val; renderContrib(); }
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t.id === 'adminToggle'){
+      isAdmin = !!t.checked;
+      lsSet(LS_ADMIN, isAdmin ? '1' : '0');
+      if(!isAdmin) editMode = false;
+      renderCoop(); renderBylaws();
+      toast(isAdmin ? '관리자 모드로 바꿨어요. 결정 확정·정관 편집·조합원 관리가 열립니다.' : '관리자 모드를 껐어요.');
+      return;
+    }
+    if(t.id === 'editModeToggle'){
+      if(!isAdmin){ t.checked = false; editMode = false; renderBylaws(); toast('정관 편집은 관리자 모드에서 켤 수 있어요.'); return; }
+      editMode = !!t.checked; editingArticle = null; renderBylaws();
+      toast(editMode ? '편집 모드를 켰어요. 조항별로 제목·본문을 고칠 수 있습니다.' : '편집 모드를 껐어요.');
+      return;
+    }
+    if(t.id === 'contribCat'){ contribCat = t.value; renderContrib(); return; }
+    if(t.hasAttribute && t.hasAttribute('data-issue-status')){
+      var it = coop().issues.filter(function(x){ return x.id === t.getAttribute('data-issue-status'); })[0];
+      if(it){ it.status = t.value; touch(it); save(); renderCoop(); toast('현안 상태를 “' + t.value + '”로 바꿨어요.');
+        postCoop({ type:'coop.save', table:'issue', row:{ id:it.id, '제목':it.title, '내용':it.body, '상태':it.status, '제안자':it.by, '등록일':it.at, '선택지':(it.options||[]).join('|'), '결정내용':it.decision||'', '결정일':it.decidedAt||'', '결정자':it.decidedBy||'' } });
+      }
+    }
+  });
+
+  document.addEventListener('submit', function(e){
+    var f = e.target.closest('form[data-dynf]');
+    if(f){ e.preventDefault(); handleDyn(f.getAttribute('data-dynf')); return; }
+    var c = e.target.closest('form[data-comment]');
+    if(c){
+      e.preventDefault();
+      var inp = c.querySelector('input');
+      var text = inp ? inp.value.trim() : '';
+      if(!text) return;
+      ensureNick(function(){ addComment(c.getAttribute('data-comment'), text); });
+    }
+  });
+
+  window.addEventListener('hashchange', function(){
+    var m = String(location.hash||'').match(/^#member(?:\/([a-z]+))?/);
+    if(m){ if(MODE !== 'member'){ setMode('member', m[1] || 'status'); } else { showMemTab(m[1] || 'status', true); } }
+    else if(MODE === 'member' && location.hash && location.hash.indexOf('#member') !== 0){ MODE = 'public'; renderMode(); }
+  });
+
   /* ------------------------------ 시작 ------------------------------ */
   $('#wField').innerHTML = FIELDS.map(function(f){ return '<option>'+esc(f)+'</option>'; }).join('');
   load();
   renderAll();
   markNav();
+  initMode();
   if(state.sheetUrl) syncSheet(true);
   window.addEventListener('pageshow', function(){ syncSheet(true); });
 })();
