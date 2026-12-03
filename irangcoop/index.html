@@ -359,6 +359,37 @@ body.member-mode .topbar{background:rgba(247,245,238,.95);border-bottom-color:#d
 .admin-toggle.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .mem-hint{font-size:11.5px;color:#b3c9b9}
 
+/* ---------- 조합원 입장코드 잠금 ---------- */
+.gate-wrap{min-height:calc(100vh - 72px);display:flex;align-items:center;justify-content:center;padding:clamp(26px,6vw,64px) 20px calc(54px + env(safe-area-inset-bottom));background:radial-gradient(circle at 12% -10%,rgba(20,83,45,.12),transparent 55%),radial-gradient(circle at 92% 108%,rgba(234,88,12,.11),transparent 52%),var(--cream)}
+.gate-card{width:100%;max-width:452px;background:var(--paper);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:clamp(26px,4vw,38px);text-align:center}
+.gate-ico{width:64px;height:64px;border-radius:20px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:27px;margin:0 auto 15px;box-shadow:0 16px 30px -18px rgba(20,83,45,.85)}
+.gate-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);color:var(--green);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
+.gate-card h1{font-size:clamp(22px,2.6vw,27px);font-weight:800;letter-spacing:-.045em;margin:12px 0 8px;line-height:1.3}
+.gate-lead{font-size:14px;color:var(--muted);line-height:1.68;word-break:keep-all}
+#gateForm{margin-top:22px;text-align:left}
+.gate-label{display:block;font-size:12.5px;font-weight:800;color:var(--green);margin:0 0 7px 2px}
+.gate-input-row{display:flex;gap:8px}
+.gate-input-row input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font-size:16px;font-weight:600;letter-spacing:.04em;background:#fcfbf8;color:var(--ink)}
+.gate-input-row input::placeholder{font-weight:500;letter-spacing:0;color:#a3a89f}
+.gate-input-row input:focus{outline:none;border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(20,83,45,.11)}
+.gate-input-row input.bad{border-color:#c2410c;background:#fff7f2;box-shadow:0 0 0 4px rgba(194,65,12,.10)}
+.gate-eye{flex:none;height:52px;padding:0 15px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:13px;font-weight:700;color:var(--muted)}
+.gate-eye:hover{background:#f6f3ec;color:var(--green)}
+.gate-err{font-size:13px;font-weight:700;color:#b91c1c;margin:9px 2px 0;line-height:1.5}
+.gate-remember{display:flex;align-items:center;gap:8px;margin:15px 2px 17px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.gate-remember input{width:17px;height:17px;accent-color:var(--green);margin:0}
+.gate-card .btn-block{width:100%}
+.gate-card .btn{min-height:50px}
+.gate-back{margin-top:10px;background:#fcfbf8}
+.gate-note{font-size:12px;color:var(--muted);margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);line-height:1.65;word-break:keep-all}
+.gate-card.shake{animation:gateShake .4s ease}
+@keyframes gateShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (max-width:520px){
+  .gate-wrap{align-items:flex-start;min-height:calc(100vh - 116px);padding-top:24px}
+  .gate-card{border-radius:22px;padding:26px 20px}
+  .gate-ico{width:58px;height:58px;font-size:24px}
+}
+
 .mem-tabbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:72px;z-index:30}
 .mem-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
 .mem-tabs::-webkit-scrollbar{display:none}
@@ -796,6 +827,31 @@ body.member-mode .topbar{background:rgba(247,245,238,.95);border-bottom-color:#d
 
 <!-- ======================== 조합원 전용 · 설립준비 ======================== -->
 <div id="memberView" hidden>
+
+  <!-- 🔒 입장코드 잠금 화면 -->
+  <section class="gate-wrap" id="memberGate" aria-labelledby="gateTitle">
+    <div class="gate-card" id="gateCard">
+      <div class="gate-ico" aria-hidden="true">🔒</div>
+      <span class="gate-badge">조합원 전용 · 설립준비</span>
+      <h1 id="gateTitle">조합원 입장코드</h1>
+      <p class="gate-lead">설립동의자에게 안내된 입장코드를 넣으면 설립 현황·현안·정관·조합원 명단·납입현황·기여활동을 볼 수 있어요.</p>
+      <form id="gateForm" novalidate>
+        <label class="gate-label" for="gateInput">입장코드</label>
+        <div class="gate-input-row">
+          <input id="gateInput" type="password" name="code" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="입장코드를 입력하세요" maxlength="40" aria-describedby="gateErr">
+          <button type="button" class="gate-eye" id="gateEye" data-act="gate-eye" aria-label="입장코드 보기" aria-pressed="false">보기</button>
+        </div>
+        <p class="gate-err" id="gateErr" role="alert" hidden></p>
+        <label class="gate-remember"><input type="checkbox" id="gateRemember" checked> 이 기기에서 기억하기</label>
+        <button type="submit" class="btn btn-green btn-block" id="gateSubmit">입장하기</button>
+      </form>
+      <button type="button" class="btn btn-line btn-block gate-back" data-mode="public">← 일반 포털로 돌아가기</button>
+      <p class="gate-note">입장코드를 모르시면 설립준비 담당자에게 문의해 주세요. 코드는 조합원에게만 공유합니다.</p>
+    </div>
+  </section>
+
+  <!-- 입장코드 확인 후에만 그리는 조합원 데이터 -->
+  <div id="memContent" hidden>
   <div class="mem-band">
     <div class="wrap">
       <span><b>조합원 전용</b> 구역입니다. 일반 포털(원하는 것·강좌·후기)과 화면·데이터를 나눠 두었습니다.</span>
@@ -817,6 +873,8 @@ body.member-mode .topbar{background:rgba(247,245,238,.95);border-bottom-color:#d
         <button class="btn btn-line btn-sm" data-act="open-nick">이름 설정</button>
         <label class="admin-toggle" id="adminToggleWrap"><input type="checkbox" id="adminToggle"> 관리자 모드</label>
         <span class="mem-hint">이름을 정하면 의견·제안·기여에 그 이름이 남아요. 관리자 모드에서는 결정 확정·정관 편집·조합원 관리를 할 수 있습니다.</span>
+        <button class="btn btn-line btn-sm" data-act="gate-settings" id="gateSettingsBtn">⚙️ 입장코드</button>
+        <button class="btn btn-line btn-sm" data-act="gate-lock">🔒 잠금</button>
       </div>
     </div>
   </section>
@@ -953,6 +1011,7 @@ body.member-mode .topbar{background:rgba(247,245,238,.95);border-bottom-color:#d
       </div>
     </section>
   </div>
+  </div><!-- /memContent -->
 </div><!-- /memberView -->
 </main>
 
@@ -2772,6 +2831,10 @@ function showWebAppUrl_() {
   var LS_URL  = 'irangcoop.sheetUrl.v1';
   var LS_VOTED= 'irangcoop.voted.v1';
   var LS_QUEUE= 'irangcoop.queue.v1';
+  var LS_GATE_CODE = 'irangcoop.gate.code.v1';   /* 관리자가 바꾼 입장코드 */
+  var LS_GATE_KEEP = 'irangcoop.gate.keep.v1';   /* 이 기기에서 기억하기 */
+  var SS_GATE      = 'irangcoop.gate.session.v1';/* 이번 브라우저 세션 인증 */
+  var GATE_DEFAULT = 'irang2026';
 
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
@@ -4571,25 +4634,127 @@ function showWebAppUrl_() {
     openNickSheet(true);
   }
 
+  /* ------------------------------ 입장코드 잠금 ------------------------------ */
+  var gateRenderDone = false;
+  /* 조합원 데이터가 그려지는 영역. 잠그면 내용을 비워 화면·DOM에 남기지 않습니다. */
+  var MEM_DATA_IDS = ['memKpis','msList','statusIssues','statusDecisions','statusArticles','issueFilters','issueList','bylawFilters','bylawList','paySummary','memberRows','roleList','contribFilters','contribSummary','contribRows'];
+
+  function gateCode(){
+    var c = lsGet(LS_GATE_CODE);
+    return (c && String(c).trim()) ? String(c).trim() : GATE_DEFAULT;
+  }
+  function gateNorm(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function gateMatch(v){ var n = gateNorm(v); return !!n && n === gateNorm(gateCode()); }
+  function gateAuthed(){
+    try { if(sessionStorage.getItem(SS_GATE) === '1') return true; } catch(e){}
+    return lsGet(LS_GATE_KEEP) === '1';
+  }
+  function gateSetAuthed(keep){
+    try { sessionStorage.setItem(SS_GATE, '1'); } catch(e){}
+    lsSet(LS_GATE_KEEP, keep ? '1' : '');
+  }
+  function clearMemberDom(){
+    MEM_DATA_IDS.forEach(function(id){ var el = document.getElementById(id); if(el) el.innerHTML = ''; });
+    var chip = $('#nickChip');
+    if(chip) chip.textContent = nick ? '👤 ' + nick + ' 님' : '👤 게스트 · 이름을 정해 주세요';
+  }
+  function gateLock(){
+    try { sessionStorage.removeItem(SS_GATE); } catch(e){}
+    lsSet(LS_GATE_KEEP, '');
+    gateRenderDone = false;
+    clearMemberDom();
+    try { history.replaceState(null, '', '#member'); } catch(e){}
+  }
+  function renderGate(){
+    var authed = gateAuthed();
+    var gate = $('#memberGate'), content = $('#memContent');
+    if(gate) gate.hidden = authed;
+    if(content) content.hidden = !authed;
+    if(authed && !gateRenderDone){
+      gateRenderDone = true;
+      renderCoop();
+    }
+  }
+  function gateError(msg){
+    var err = $('#gateErr');
+    if(err){ err.textContent = msg; err.hidden = false; }
+    var inp = $('#gateInput');
+    if(inp){ inp.classList.add('bad'); }
+    var card = $('#gateCard');
+    if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  }
+  function submitGate(){
+    var inp = $('#gateInput');
+    var v = inp ? inp.value : '';
+    if(!gateNorm(v)){ gateError('입장코드를 입력해 주세요.'); if(inp) inp.focus(); return; }
+    if(!gateMatch(v)){
+      gateError('입장코드가 맞지 않아요. 다시 확인해 주세요.');
+      if(inp){ inp.value = ''; inp.focus(); }
+      return;
+    }
+    var keep = $('#gateRemember') ? $('#gateRemember').checked : true;
+    gateSetAuthed(keep);
+    var err = $('#gateErr'); if(err) err.hidden = true;
+    if(inp) inp.classList.remove('bad');
+    renderGate();
+    renderMode();
+    showMemTab(memTab || 'status', true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    toast('입장했어요. 조합원 전용 화면을 열었습니다.');
+  }
+  function toggleGateEye(){
+    var inp = $('#gateInput'), btn = $('#gateEye');
+    if(!inp || !btn) return;
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? '숨기기' : '보기';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? '입장코드 숨기기' : '입장코드 보기');
+    inp.focus({ preventScroll: true });
+  }
+  function openGateSettings(){
+    if(!isAdmin){ toast('입장코드 확인·변경은 관리자 모드에서 할 수 있어요.'); return; }
+    openDyn('입장코드 설정', '지금 코드를 확인하거나 새 코드로 바꿀 수 있습니다. 바꾼 코드는 이 브라우저에 저장돼요.',
+      '<form data-dynf="gatecode" novalidate>' +
+      '<div class="summary"><b>현재 입장코드</b><span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.05em">' + esc(gateCode()) + '</span></div>' +
+      '<div class="field"><label for="dgNew">새 입장코드</label><input id="dgNew" maxlength="40" autocomplete="off" placeholder="바꾸지 않으려면 비워 두세요"><p class="hint">4자 이상 권장합니다. 바꾸면 조합원에게 새 코드를 다시 알려 주세요.</p></div>' +
+      '<p class="form-note">코드는 이 브라우저(localStorage)에 저장됩니다. 모든 조합원이 같은 코드를 쓰게 하려면 기본 코드(irang2026)를 쓰거나, 포털 파일의 기본값을 바꿔 다시 배포해 주세요.</p>' +
+      '<div class="form-actions"><button type="button" class="btn btn-line" data-close>닫기</button><button type="submit" class="btn btn-green">코드 바꾸기</button></div></form>',
+      { kind: 'gatecode' });
+  }
+  function submitGateCode(){
+    var next = gv('dgNew');
+    if(!next){ toast('바꿀 입장코드를 입력해 주세요.'); return; }
+    if(next.length < 4){ toast('입장코드는 4자 이상으로 정해 주세요.'); return; }
+    lsSet(LS_GATE_CODE, next);
+    closeModal();
+    toast('입장코드를 바꿨어요. 조합원에게 새 코드를 알려 주세요.');
+  }
+
   /* ------------------------------ 모드 전환 ------------------------------ */
   function renderMode(){
     var mem = MODE === 'member';
+    var authed = gateAuthed();
     document.body.classList.toggle('member-mode', mem);
     $('#publicView').hidden = mem;
     $('#memberView').hidden = !mem;
     $('#nav').hidden = mem;
-    $('#memNav').hidden = !mem;
+    $('#memNav').hidden = !mem || !authed;
     $('#ctaWish').hidden = mem;
-    $('#ctaIssue').hidden = !mem;
+    $('#ctaIssue').hidden = !(mem && authed);
     $$('.mode-switch button').forEach(function(b){
       b.setAttribute('aria-selected', String(b.getAttribute('data-mode') === MODE));
     });
+    renderGate();
   }
   function setMode(m, tab){
     MODE = (m === 'member') ? 'member' : 'public';
     renderMode();
     if(MODE === 'member'){
       showMemTab(tab || memTab, true);
+      if(!gateAuthed()){
+        setTimeout(function(){ var i = $('#gateInput'); if(i) i.focus({ preventScroll: true }); }, 80);
+      }
       window.scrollTo({ top: 0, behavior: 'auto' });
     } else {
       var t = $('#publicView');
@@ -4868,6 +5033,7 @@ function showWebAppUrl_() {
 
   function renderCoop(){
     if(!state || !state.coop) return;
+    if(!gateAuthed()) return;   /* 입장코드 입력 전에는 조합원 데이터를 그리지 않음 */
     renderMemKpis();
     renderStatusPanel();
     renderIssues();
@@ -4880,6 +5046,8 @@ function showWebAppUrl_() {
     if(at) at.checked = isAdmin;
     var wrap = $('#adminToggleWrap');
     if(wrap) wrap.classList.toggle('on', isAdmin);
+    var gs = $('#gateSettingsBtn');
+    if(gs) gs.hidden = !isAdmin;
   }
 
   /* ------------------------------ 모달 폼 ------------------------------ */
@@ -5108,6 +5276,7 @@ function showWebAppUrl_() {
     else if(kind === 'contrib') submitContrib();
     else if(kind === 'ms') submitMs();
     else if(kind === 'nick') submitNick();
+    else if(kind === 'gatecode') submitGateCode();
   }
 
   /* ------------------------------ 현안/정관/역할 동작 ------------------------------ */
@@ -5194,11 +5363,14 @@ function showWebAppUrl_() {
     var tab = e.target.closest('[data-mtab]');
     if(tab){ e.preventDefault(); if(MODE !== 'member'){ setMode('member', tab.getAttribute('data-mtab')); } else { showMemTab(tab.getAttribute('data-mtab')); } return; }
     var jump = e.target.closest('[data-mjump]');
-    if(jump){ e.preventDefault(); showMemTab(jump.getAttribute('data-mjump')); return; }
+    if(jump){ e.preventDefault(); if(!gateAuthed()){ toast('입장코드를 먼저 입력해 주세요.'); return; } showMemTab(jump.getAttribute('data-mjump')); return; }
     var t = e.target.closest('[data-act]');
     if(!t) return;
     var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
-    if(act === 'open-nick'){ e.preventDefault(); openNickSheet(false); }
+    if(act === 'gate-eye'){ e.preventDefault(); toggleGateEye(); }
+    else if(act === 'gate-lock'){ e.preventDefault(); gateLock(); renderMode(); window.scrollTo({ top: 0, behavior: 'auto' }); setTimeout(function(){ var i = $('#gateInput'); if(i) i.focus({ preventScroll: true }); }, 80); toast('잠갔어요. 다시 보려면 입장코드가 필요합니다.'); }
+    else if(act === 'gate-settings'){ e.preventDefault(); openGateSettings(); }
+    else if(act === 'open-nick'){ e.preventDefault(); openNickSheet(false); }
     else if(act === 'new-issue'){ e.preventDefault(); openIssueSheet(); }
     else if(act === 'issue-decision'){ e.preventDefault(); openDecisionSheet(id); }
     else if(act === 'issue-vote'){ e.preventDefault(); if(!t.disabled) voteIssue(id, t.getAttribute('data-opt')); }
@@ -5254,6 +5426,7 @@ function showWebAppUrl_() {
   });
 
   document.addEventListener('submit', function(e){
+    if(e.target && e.target.id === 'gateForm'){ e.preventDefault(); submitGate(); return; }
     var f = e.target.closest('form[data-dynf]');
     if(f){ e.preventDefault(); handleDyn(f.getAttribute('data-dynf')); return; }
     var c = e.target.closest('form[data-comment]');
@@ -5263,6 +5436,13 @@ function showWebAppUrl_() {
       var text = inp ? inp.value.trim() : '';
       if(!text) return;
       ensureNick(function(){ addComment(c.getAttribute('data-comment'), text); });
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    if(e.target && e.target.id === 'gateInput'){
+      e.target.classList.remove('bad');
+      var er = $('#gateErr'); if(er) er.hidden = true;
     }
   });
 
