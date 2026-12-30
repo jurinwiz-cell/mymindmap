@@ -1,0 +1,3311 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>노션 DB 지식그래프 · 공개용 템플릿</title>
+<meta name="description" content="노션 DB 항목을 주제·태그·지역·기간별로 연결해 살펴보는 공개용 지식그래프 템플릿. 모든 내용은 브라우저에만 저장되며 서버로 전송되지 않습니다.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --fill: #ececf0;
+  --line: rgba(15, 23, 42, 0.12);
+  --text: #111318;
+  --quiet: #5e6573;
+  --faint: #8a92a1;
+  --key: #1f2430;
+  --on-key: #ffffff;
+  --accent: #3b5bdb;
+  --accent-bg: rgba(59, 91, 219, 0.10);
+  --danger: #d94841;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --card: #181b22;
+    --fill: #232732;
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #f1f3f7;
+    --quiet: #a0a7b5;
+    --faint: #6f7787;
+    --key: #e6ebf5;
+    --on-key: #111318;
+    --accent: #748ffc;
+    --accent-bg: rgba(116, 143, 252, 0.16);
+    --danger: #ff6b63;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+button, input, textarea, select { font: inherit; color: inherit; border: 0; background: none; appearance: none; }
+button { cursor: pointer; }
+.press:active { transform: scale(0.97); opacity: 0.88; }
+
+.app {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.topbar-sub { margin-top: 3px; font-size: 12.5px; color: var(--quiet); }
+.top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.btn {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--key); color: var(--on-key); }
+.btn-accent { background: var(--accent-bg); color: var(--accent); }
+.btn-ghost { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.btn-danger { background: rgba(217, 72, 65, 0.12); color: var(--danger); }
+
+.chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow);
+}
+.chip.active { background: var(--key); color: var(--on-key); }
+.dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 14px;
+  height: 44px;
+  padding: 0 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.search-wrap:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.search-input { flex: 1; min-width: 0; height: 100%; font-size: 14px; outline: none; }
+.search-input::placeholder { color: var(--faint); }
+.clear-btn { min-width: 44px; height: 32px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 700; }
+
+.tagbar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.tagbar::-webkit-scrollbar { display: none; }
+.tag-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tag-chip.active { background: var(--accent); color: #ffffff; }
+.tag-chip .cnt { font-size: 10.5px; opacity: 0.72; }
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 13px;
+  margin-bottom: 12px;
+}
+.seg button {
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.seg button.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+.graph-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 13px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.graph-title { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.graph-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+.mode-toggle {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.mode-toggle.active { background: var(--key); color: var(--on-key); }
+
+.groupby-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.groupby-row::-webkit-scrollbar { display: none; }
+.groupby-label {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin-right: 2px;
+}
+.gb-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+}
+.gb-chip.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.svg-stage {
+  position: relative;
+  width: 100%;
+}
+.kg-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bg);
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+}
+.kg-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(260px, 78%);
+  background: rgba(17, 19, 24, 0.94);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.38;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -115%) scale(0.96);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 20;
+}
+.kg-tooltip.show {
+  opacity: 1;
+  transform: translate(-50%, -115%) scale(1);
+}
+.kg-tooltip .tt-title { font-weight: 700; font-size: 12.2px; }
+.kg-tooltip .tt-meta { margin-top: 2px; font-size: 10.8px; color: rgba(248, 249, 250, 0.78); }
+.edge-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--quiet);
+}
+.edge-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.edge-swatch {
+  width: 14px;
+  height: 2.5px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.graph-hint { margin-top: 6px; font-size: 11.5px; color: var(--quiet); text-align: center; }
+
+.info-panel {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.info-title { font-size: 16px; font-weight: 800; line-height: 1.3; }
+.info-meta { font-size: 12px; color: var(--quiet); margin-top: 4px; }
+.info-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.meta-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 700;
+}
+.info-summary { margin: 10px 0; font-size: 13.5px; color: var(--text); white-space: pre-line; }
+.info-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tag-btn {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tag-btn.active { background: var(--accent); color: #ffffff; }
+.rel-box {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+.rel-title { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-bottom: 6px; }
+.rel-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rel-chip {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+.rel-chip span { color: var(--accent); font-weight: 700; margin-left: 4px; }
+.info-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.search-banner {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.search-banner button {
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.list-wrap { display: flex; flex-direction: column; gap: 8px; }
+.node-card {
+  background: var(--card);
+  border-radius: 15px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.node-card.selected { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.node-card.expanded { box-shadow: 0 0 0 1.5px var(--line), var(--shadow); }
+.node-detail {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.node-detail-summary {
+  margin: 0;
+  color: var(--sub);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.node-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.detail-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--sub);
+}
+.node-chev {
+  font-size: 11px;
+  color: var(--quiet);
+  margin-left: 4px;
+  transition: transform .15s ease;
+}
+.node-card.expanded .node-chev { transform: rotate(180deg); }
+.node-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.node-title { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+.node-sub { font-size: 12px; color: var(--quiet); margin-top: 3px; }
+.node-deg {
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.node-card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.mini-tag {
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.mini-tag.active { background: var(--accent); color: #ffffff; }
+.node-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.link-pill {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-pill {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.db-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.db-name { font-size: 14.5px; font-weight: 700; }
+.db-meta { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+.overlay.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.field { margin-bottom: 11px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: var(--quiet); margin-bottom: 5px; }
+.field input, .field textarea, .field select {
+  width: 100%;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 14px;
+  outline: none;
+}
+.field input:focus, .field textarea:focus, .field select:focus { box-shadow: 0 0 0 2px var(--accent); }
+.url-edit-row { display: flex; gap: 8px; align-items: center; }
+.url-edit-row input { flex: 1; min-width: 0; }
+.empty { text-align: center; padding: 28px 16px; color: var(--quiet); font-size: 13.5px; background: var(--card); border-radius: 16px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.zoom-bar {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 5px;
+  box-shadow: var(--shadow);
+  z-index: 8;
+  transition: opacity .28s ease;
+}
+.svg-stage.zoom-hidden .zoom-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.static-action-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.static-action-btns .btn {
+  min-height: 40px;
+  font-size: 12px;
+  padding: 0 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+body.text-lg { font-size: 16.5px; }
+body.text-lg .node-title { font-size: 16px; }
+body.text-lg .node-sub, body.text-lg .node-detail-summary { font-size: 14px; }
+body.text-lg .topbar-sub, body.text-lg .graph-sub { font-size: 13.5px; }
+body.text-xl { font-size: 18.5px; }
+body.text-xl .node-title { font-size: 17.5px; }
+body.text-xl .node-sub, body.text-xl .node-detail-summary { font-size: 15.5px; }
+body.text-xl .topbar-sub, body.text-xl .graph-sub { font-size: 14.5px; }
+.sns-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sns-chip {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sns-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.share-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 12.5px; }
+.share-opt {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg); border-radius: 10px; padding: 8px 10px; cursor: pointer;
+}
+.zoom-btn {
+  min-width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zoom-btn:active { background: var(--fill); }
+.zoom-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+  min-width: 38px;
+  text-align: center;
+  cursor: pointer;
+}
+.static-action-bar {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow .2s ease;
+}
+.static-action-bar.pulse {
+  box-shadow: 0 0 0 2.5px var(--accent), var(--shadow);
+}
+.static-action-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.static-action-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.static-action-btns .btn {
+  min-height: 40px;
+  font-size: 12.5px;
+  padding: 0 10px;
+  text-align: center;
+}
+.copy-pill {
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  min-height: 30px;
+  padding: 0 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.copy-pill:active { transform: scale(0.96); }
+
+.layout-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.layout-label { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-right: 2px; }
+.layout-chip {
+  min-height: 29px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.layout-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+body.layout-portrait .app { max-width: 560px !important; }
+body.layout-portrait #viewGraph.landscape-grid { display: block !important; }
+body.layout-portrait .graph-col { position: static !important; }
+body.layout-landscape .app { max-width: 1180px !important; }
+body.layout-landscape #viewGraph.landscape-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+body.layout-landscape .graph-col { position: sticky !important; top: 10px !important; min-width: 0; }
+body.layout-landscape .side-col { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+body.layout-landscape .kg-svg { min-height: 360px !important; }
+body.layout-foldable .app { max-width: 960px !important; padding-left: 18px !important; padding-right: 18px !important; }
+body.layout-foldable #viewGraph.landscape-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.95fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+body.layout-foldable .graph-col { position: sticky !important; top: 12px !important; min-width: 0; }
+body.layout-foldable .side-col { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+body.layout-foldable .kg-svg { min-height: 410px !important; }
+.svg-stage { touch-action: none; }
+
+.graph-head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.fs-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fs-btn:active { transform: scale(0.96); }
+.graph-card.fs-active {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 120 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+  background: var(--card) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+.graph-card.fs-active .svg-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+}
+.graph-card.fs-active .kg-svg {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+.graph-card.fs-active .groupby-row,
+.graph-card.fs-active .edge-legend,
+.graph-card.fs-active .graph-hint {
+  flex-shrink: 0;
+}
+/* When phone is still in portrait, rotate fullscreen card 90° like YouTube landscape */
+@media (orientation: portrait) {
+  .graph-card.fs-active.fs-rotate {
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100vh !important;
+    height: 100vw !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    padding: 8px 16px !important;
+  }
+}
+
+/* 1. Sticky YouTube-style graph player */
+.graph-col {
+  position: sticky;
+  top: 0;
+  z-index: 14;
+  background: var(--bg);
+  padding: 4px 0 6px;
+}
+/* 2. Fullscreen auto-hide HUD controls */
+.graph-card.fs-active .graph-head,
+.graph-card.fs-active .groupby-row,
+.graph-card.fs-active .edge-legend,
+.graph-card.fs-active .graph-hint,
+.graph-card.fs-active .zoom-bar {
+  transition: opacity .26s ease, transform .26s ease;
+}
+.graph-card.fs-active.fs-hud-hidden .graph-head,
+.graph-card.fs-active.fs-hud-hidden .groupby-row,
+.graph-card.fs-active.fs-hud-hidden .edge-legend,
+.graph-card.fs-active.fs-hud-hidden .graph-hint,
+.graph-card.fs-active.fs-hud-hidden .zoom-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* 4. YouTube comments-style expandable bottom detail sheet */
+.yt-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.18);
+  transform: translateY(110%);
+  transition: transform .25s ease, height .24s ease;
+  height: 46vh;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.yt-sheet.open { transform: translateY(0); }
+.yt-sheet.full { height: 84vh; }
+.yt-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 2px auto 10px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.yt-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.yt-sheet-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yt-sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.yt-sheet-foot {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+/* 5. One-line horizontal smart filter chips */
+.smart-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 8px;
+}
+.smart-chips::-webkit-scrollbar { display: none; }
+.smart-chip {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.smart-chip.active {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+}
+
+@media (min-width: 720px) {
+  .overlay { align-items: center; }
+  .sheet { border-radius: 22px; }
+}
+@media (orientation: landscape) and (min-width: 600px), (min-width: 900px) {
+  .app { max-width: 1180px; }
+  #viewGraph.landscape-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .graph-col { position: sticky; top: 12px; min-width: 0; }
+  .side-col { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .side-col .info-panel, .side-col .static-action-bar, .side-col .search-banner { margin: 0; }
+  .kg-svg { min-height: 360px; }
+}
+.mark-strip {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.mark-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .08s ease, background .12s ease, border-color .12s ease;
+}
+.mark-btn:active { transform: scale(0.95); }
+.mark-btn.active {
+  background: #fff3bf;
+  border-color: #f08c00;
+  color: #5c3c00;
+  font-weight: 700;
+}
+@media (prefers-color-scheme: dark) {
+  .mark-btn.active {
+    background: rgba(245, 159, 0, 0.24);
+    border-color: #fcc419;
+    color: #ffe066;
+  }
+}
+.mark-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1;
+  margin-right: 4px;
+}
+.card-mark-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 4px 0 2px;
+}
+.card-mark-row .mark-btn {
+  min-height: 26px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+/* 공개 웹용: 데이터 관리 시트 · 하단 안내 */
+.page-note {
+  margin: 18px 2px 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--faint);
+  line-height: 1.55;
+}
+.data-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--quiet);
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.data-stats {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.data-grid .btn { min-height: 44px; }
+.data-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin: 2px 0 6px;
+}
+.data-textarea {
+  width: 100%;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+}
+.data-textarea:focus { box-shadow: 0 0 0 2px var(--accent); }
+.data-paste-btn { width: 100%; min-height: 40px; margin-top: 6px; }
+#resetDataBtn { width: 100%; min-height: 42px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <h1>노션 DB 지식그래프</h1>
+      <div class="topbar-sub" id="heroSub">공개용 템플릿 · 예시 데이터 · 브라우저에만 저장</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost press" id="openDbBtn" type="button">DB 관리</button>
+      <button class="btn btn-primary press" id="syncPromptBtn" type="button" title="JSON 내보내기 · 가져오기 · 예시 데이터 초기화">데이터</button>
+    </div>
+  </header>
+
+  <div class="chips" id="dbChips"></div>
+
+  <div class="search-wrap">
+    <input id="searchInput" class="search-input" type="search" placeholder="검색어 또는 #태그 입력 (예: #AI, 대구, 2027-01)">
+    <button id="clearSearch" class="clear-btn" type="button" hidden>지우기</button>
+  </div>
+
+  <div class="smart-chips" id="smartChipRow" aria-label="스마트 필터"></div>
+  <div class="smart-chips" id="markFilterRow" style="display:none;margin-top:-2px;" aria-label="찜 종류 필터"></div>
+
+  <div class="tagbar" id="tagBar" aria-label="빠른 태그 검색"></div>
+
+  <div class="seg">
+    <button id="tabGraph" class="active" type="button">지식그래프</button>
+    <button id="tabList" type="button">목록 · DB</button>
+  </div>
+
+  <div class="layout-row" id="layoutRow" aria-label="화면 모드 선택">
+    <span class="layout-label">화면</span>
+    <button class="layout-chip press active" type="button" data-layout="auto">자동</button>
+    <button class="layout-chip press" type="button" data-layout="portrait">세로</button>
+    <button class="layout-chip press" type="button" data-layout="landscape">가로</button>
+    <button class="layout-chip press" type="button" data-layout="foldable">폴더블</button>
+    <span class="layout-label" style="margin-left:8px;">글자</span>
+    <button class="layout-chip press active" type="button" data-tscale="1">보통</button>
+    <button class="layout-chip press" type="button" data-tscale="1.18">크게</button>
+    <button class="layout-chip press" type="button" data-tscale="1.34">아주크게</button>
+  </div>
+
+  <section id="viewGraph" class="landscape-grid">
+    <div class="graph-col">
+    <div class="graph-card">
+      <div class="graph-head">
+        <div>
+          <div class="graph-title" id="graphTitle">전체 분류 지도</div>
+          <div class="graph-sub" id="graphSub">분류별 덩어리 · 노드 탭으로 정보판 확인</div>
+        </div>
+        <div class="graph-head-actions">
+          <button class="fs-btn press" id="fsToggleBtn" type="button" title="가로 전체화면">⛶ 전체화면</button>
+          <button class="mode-toggle active press" id="modeToggleBtn" type="button">중심 보기</button>
+        </div>
+      </div>
+      <div class="groupby-row" id="groupByRow">
+        <span class="groupby-label">분류</span>
+        <button class="gb-chip press active" type="button" data-gb="topic">주제별</button>
+        <button class="gb-chip press" type="button" data-gb="goal">목표별</button>
+        <button class="gb-chip press" type="button" data-gb="period">기간별</button>
+        <button class="gb-chip press" type="button" data-gb="region">지역별</button>
+        <button class="gb-chip press" type="button" data-gb="tag">태그별</button>
+        <button class="gb-chip press" type="button" data-gb="db">DB별</button>
+      </div>
+      <div class="svg-stage" id="svgStage">
+        <svg id="kgSvg" class="kg-svg" viewBox="0 0 600 380" aria-label="노션 DB 지식그래프"></svg>
+        <div id="kgTooltip" class="kg-tooltip" role="tooltip"></div>
+        <div class="zoom-bar" aria-label="그래프 확대 축소">
+          <button class="zoom-btn" type="button" id="zoomOutBtn" aria-label="축소">－</button>
+          <span class="zoom-pct" id="zoomPctBtn" title="클릭해 100%로 초기화">100%</span>
+          <button class="zoom-btn" type="button" id="zoomInBtn" aria-label="확대">＋</button>
+          <button class="zoom-btn" type="button" id="zoomResetBtn" title="맞춤">맞춤</button>
+        </div>
+      </div>
+      <div class="edge-legend" id="edgeLegend">
+        <span class="edge-legend-item"><span class="edge-swatch" style="background:#7e9ae8"></span>#태그</span>
+        <span class="edge-legend-item"><span class="edge-swatch" style="background:#6dbb9f"></span>주제</span>
+        <span class="edge-legend-item"><span class="edge-swatch" style="background:#e6ae6e"></span>지역</span>
+        <span class="edge-legend-item"><span class="edge-swatch" style="background:#b48cd6"></span>목표</span>
+        <span class="edge-legend-item"><span class="edge-swatch" style="background:#6fb5c4"></span>기간</span>
+      </div>
+      <div class="graph-hint" id="graphHint">돋보기·두 손가락 확대 · 길게 누르기: 풀네임 · 더블탭: 중심 이동</div>
+    </div>
+    </div>
+
+    <div class="side-col">
+    <div class="info-panel" id="infoPanel"></div>
+    <div class="static-action-bar" id="staticActionBar">
+      <div class="static-action-title" id="staticActionTitle">항목을 고르면 아래 버튼으로 대화 프롬프트 복사·원문 링크 열기가 돼요</div>
+      <div class="static-action-btns">
+        <button class="btn btn-primary press" id="staticChatLink" type="button">💬 대화 복사</button>
+        <button class="btn btn-ghost press" id="staticUrlLink" type="button">🔗 원문</button>
+        <button class="btn btn-ghost press" id="openShareBtn" type="button">📤 공유</button>
+      </div>
+    </div>
+    <div class="search-banner" id="searchBanner" style="display:none;">
+      <span id="searchBannerText"></span>
+      <button type="button" id="bannerClearBtn">검색 해제</button>
+    </div>
+    <div class="list-wrap" id="graphList"></div>
+    </div>
+  </section>
+
+  <section id="viewList" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <strong style="font-size:14px;">등록된 노션 DB</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-danger press" id="clearSampleBtn" type="button" style="min-height:36px;padding:0 11px;font-size:12px;">🧹 샘플 삭제</button>
+        <button class="btn btn-ghost press" id="restoreSampleBtn" type="button" style="display:none;min-height:36px;padding:0 11px;font-size:12px;">샘플 복원</button>
+        <button class="btn btn-accent press" id="addDbQuickBtn" type="button" style="min-height:36px;">+ DB 추가</button>
+      </div>
+    </div>
+    <div id="dbListWrap"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px;">
+      <strong style="font-size:14px;">문서·항목</strong>
+      <button class="btn btn-ghost press" id="addNodeBtn" type="button" style="min-height:36px;">+ 항목 추가</button>
+    </div>
+    <div class="list-wrap" id="fullListWrap"></div>
+  </section>
+
+  <footer class="page-note">공개용 템플릿 · 모든 내용은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</footer>
+</div>
+
+<!-- DB Manage Sheet -->
+<div class="overlay" id="dbOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="dbSheetTitle">노션 DB 등록</h2>
+      <button class="btn btn-ghost" type="button" data-close="dbOverlay" style="min-height:34px;padding:0 10px;">닫기</button>
+    </div>
+    <form id="dbForm">
+      <div class="field">
+        <label for="dbName">DB 이름</label>
+        <input id="dbName" type="text" placeholder="예: 독서·리서치 아카이브" required>
+      </div>
+      <div class="field">
+        <label for="dbUrl">노션 DB 주소 (선택)</label>
+        <div class="url-edit-row">
+          <input id="dbUrl" type="url" placeholder="https://www.notion.so/...">
+          <a class="btn btn-accent press" id="dbUrlOpen" href="#" target="_blank" rel="noopener noreferrer" style="min-height:42px;">열기</a>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dbColor">구분 색상</label>
+        <select id="dbColor">
+          <option value="#3b5bdb">파랑 (리서치·문서)</option>
+          <option value="#0ca678">초록 (지원·사업)</option>
+          <option value="#e67700">주황 (아이디어·메모)</option>
+          <option value="#ae3ec9">보라 (정책·회의)</option>
+          <option value="#d94841">빨강 (중요·일정)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dbMemo">동기화 기준 메모</label>
+        <textarea id="dbMemo" rows="2" placeholder="예: 분야별로 묶어 제목·요약·마감일·원문 링크를 동기화"></textarea>
+      </div>
+      <button class="btn btn-primary press" style="width:100%;min-height:46px;" type="submit">DB 저장하기</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;" id="dbExtraRow">
+        <button class="btn btn-accent press" id="dbSyncOneBtn" type="button">데이터 백업·복원</button>
+        <button class="btn btn-danger press" id="dbDelBtn" type="button">삭제</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- YouTube-style Slide-up Detail Sheet -->
+<div class="yt-sheet" id="ytSheet" aria-label="노드 상세 시트">
+  <div class="yt-sheet-handle" id="ytSheetHandle" title="눌러서 반만 보기 / 끝까지 펼치기"></div>
+  <div class="yt-sheet-head">
+    <h3 id="ytSheetTitle">상세 보기</h3>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button class="btn btn-ghost press" id="ytSheetExpandBtn" type="button" style="min-height:30px;padding:0 9px;font-size:11.5px;">펼치기</button>
+      <button class="btn btn-ghost press" id="ytSheetCloseBtn" type="button" style="min-height:30px;padding:0 9px;font-size:11.5px;">닫기</button>
+    </div>
+  </div>
+  <div class="yt-sheet-body" id="ytSheetBody"></div>
+  <div class="yt-sheet-foot" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+    <button class="btn btn-primary press" id="ytChatBtn" type="button" style="min-height:40px;font-size:12px;">💬 대화 복사</button>
+    <button class="btn btn-ghost press" id="ytUrlBtn" type="button" style="min-height:40px;font-size:12px;">🔗 원문</button>
+    <button class="btn btn-ghost press" id="ytShareBtn" type="button" style="min-height:40px;font-size:12px;">📤 공유</button>
+  </div>
+</div>
+
+<!-- SNS Share Composer Overlay -->
+<div class="overlay" id="shareOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 style="margin:0;font-size:16px;font-weight:800;">선택한 노드 공유 초안</h3>
+      <button class="btn btn-ghost press" id="shareCloseBtn" type="button" style="min-height:32px;padding:0 10px;">닫기</button>
+    </div>
+    <div class="field">
+      <label>공유할 SNS 선택 (복수 선택 가능)</label>
+      <div class="sns-chips" id="snsChips">
+        <button class="sns-chip press active" type="button" data-sns="페이스북 개인피드">페이스북</button>
+        <button class="sns-chip press" type="button" data-sns="인스타그램">인스타그램</button>
+        <button class="sns-chip press" type="button" data-sns="스레드">스레드</button>
+        <button class="sns-chip press" type="button" data-sns="X (트위터)">X</button>
+        <button class="sns-chip press" type="button" data-sns="협회 홈페이지 공지">협회 공지</button>
+        <button class="sns-chip press" type="button" data-sns="네이버 블로그">블로그</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>포함할 자료·옵션</label>
+      <div class="share-opts">
+        <label class="share-opt"><input type="checkbox" id="optUrl" checked> 원문 링크 포함</label>
+        <label class="share-opt"><input type="checkbox" id="optTags" checked> #해시태그 포함</label>
+        <label class="share-opt"><input type="checkbox" id="optSummary" checked> 핵심 요약 포함</label>
+        <label class="share-opt"><input type="checkbox" id="optImage"> 이미지 카드 초안 요청</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="shareFileInput">첨부할 사진·자료 선택 (선택)</label>
+      <input id="shareFileInput" type="file" accept="image/*,.pdf,.doc,.docx,.hwp,.hwpx">
+      <div id="shareFileName" style="font-size:11.5px;color:var(--quiet);margin-top:4px;"></div>
+    </div>
+    <div class="field">
+      <label for="shareText">미리 작성된 공유 글 (자유롭게 수정 가능)</label>
+      <textarea id="shareText" rows="5"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;">
+      <button class="btn btn-ghost press" id="shareSaveBtn" type="button">초안 저장</button>
+      <button class="btn btn-primary press" id="shareSendLink" type="button">📋 초안 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- Node Add/Edit Sheet -->
+<div class="overlay" id="nodeOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="nodeSheetTitle">항목 추가</h2>
+      <button class="btn btn-ghost" type="button" data-close="nodeOverlay" style="min-height:34px;padding:0 10px;">닫기</button>
+    </div>
+    <form id="nodeForm">
+      <div class="field">
+        <label for="ndDb">소속 노션 DB</label>
+        <select id="ndDb" required></select>
+      </div>
+      <div class="field">
+        <label for="ndTitle">제목</label>
+        <input id="ndTitle" type="text" placeholder="예: 2027 상반기 연구 보고서 요약" required>
+      </div>
+      <div class="field">
+        <label for="ndCat">분류 (주제)</label>
+        <input id="ndCat" type="text" placeholder="예: AI·기술 / 기후·에너지 / 정책·협력" required>
+      </div>
+      <div class="field">
+        <label for="ndDate">날짜 / 마감일</label>
+        <input id="ndDate" type="text" placeholder="예: 2026-12-30">
+      </div>
+      <div class="field">
+        <label for="ndTags">태그 (쉼표로 구분)</label>
+        <input id="ndTags" type="text" placeholder="예: 리포트, 요약, 핵심">
+      </div>
+      <div class="field">
+        <label for="ndUrl">노션·원문 링크 (선택)</label>
+        <div class="url-edit-row">
+          <input id="ndUrl" type="url" placeholder="https://...">
+          <a class="btn btn-accent press" id="ndUrlOpen" href="#" target="_blank" rel="noopener noreferrer" style="min-height:42px;">열기</a>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ndSummary">요약 메모</label>
+        <textarea id="ndSummary" rows="3" placeholder="핵심 내용과 시사점을 간단히 적어 주세요."></textarea>
+      </div>
+      <button class="btn btn-primary press" style="width:100%;min-height:46px;" type="submit">저장하기</button>
+      <button class="btn btn-danger press" id="ndDelBtn" type="button" style="width:100%;margin-top:8px;display:none;">항목 삭제</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 데이터 관리 시트 (웹용: JSON 내보내기·가져오기·초기화) -->
+<div class="overlay" id="dataOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>데이터 관리</h2>
+      <button class="btn btn-ghost press" type="button" data-close="dataOverlay" style="min-height:34px;padding:0 10px;">닫기</button>
+    </div>
+    <div class="data-note">공개용 템플릿입니다. 모든 내용은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. JSON 파일로 백업하거나 다른 브라우저에서 불러올 수 있어요.</div>
+    <div class="data-stats" id="dataStats"></div>
+    <div class="data-grid">
+      <button class="btn btn-primary press" id="exportJsonBtn" type="button">⬇ JSON 내보내기</button>
+      <label class="btn btn-accent press" for="importJsonInput" style="cursor:pointer;">⬆ JSON 가져오기</label>
+      <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="data-sub">또는 JSON 내용을 아래에 붙여넣어 가져오기</div>
+    <textarea id="importJsonText" class="data-textarea" rows="3" placeholder='{"dbs": [...], "nodes": [...]}  또는 항목 배열 [...]'></textarea>
+    <button class="btn btn-ghost press data-paste-btn" id="importPasteBtn" type="button">붙여넣은 JSON 가져오기</button>
+    <button class="btn btn-danger press" id="resetDataBtn" type="button">🧹 예시 데이터로 초기화</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SEED_DBS = [
+    {
+      id: "db-research",
+      name: "독서·리서치 아카이브 (예시)",
+      url: "",
+      color: "#3b5bdb",
+      memo: "주제·키워드 기준으로 묶어 요약과 연결 관계를 확인"
+    },
+    {
+      id: "db-support",
+      name: "지원사업·공모 트래커 (예시)",
+      url: "",
+      color: "#0ca678",
+      memo: "분야별 허브로 정리해 마감일과 원문 링크를 추적"
+    }
+  ];
+
+  const SEED_NODES = [
+    { id: "n1", dbId: "db-research", cat: "기술·AI", label: "팀 업무 자동화 사례 정리", date: "2026-12-20", tags: ["AI", "자동화", "워크플로우"], summary: "반복적인 회의록·자료 정리를 자동화해 시간을 줄이는 실무 사례 5선 요약.", url: "" },
+    { id: "n2", dbId: "db-research", cat: "기술·AI", label: "지식관리 도구 비교 메모", date: "2026-12-18", tags: ["노션", "지식그래프", "검색"], summary: "문서 중심 위키와 그래프 중심 연결 도구의 장단점 비교.", url: "" },
+    { id: "n3", dbId: "db-research", cat: "경제·정책", label: "지역 순환경제 국내 사례", date: "2026-12-15", tags: ["지역", "정책", "순환경제"], summary: "지역 화폐와 공동 구매 플랫폼이 상권에 미치는 긍정 효과 정리.", url: "" },
+    { id: "n4", dbId: "db-research", cat: "조직·협업", label: "소규모 팀 의사결정 원칙", date: "2026-12-12", tags: ["협업", "회의", "원칙"], summary: "비동기 문서 기반 합의와 주간 체크인 운영 가이드.", url: "" },
+    { id: "n5", dbId: "db-support", cat: "기후·에너지", label: "지역 에너지 전환 실증 공모", date: "2027-01-15", tags: ["에너지", "공모", "실증"], summary: "커뮤니티 기반 재생에너지 도입 시범사업 예시 항목.", url: "" },
+    { id: "n6", dbId: "db-support", cat: "교육·행사", label: "시민 데이터 활용 워크숍", date: "2027-01-10", tags: ["교육", "데이터", "워크숍"], summary: "공공 데이터를 활용해 생활 문제를 탐색하는 실습 과정.", url: "" },
+    { id: "n7", dbId: "db-support", cat: "기술·AI", label: "중소조직 AI 도입 컨설팅", date: "2027-01-22", tags: ["AI", "컨설팅", "지원사업"], summary: "비영리·소규모 조직 대상 업무 효율화 컨설팅 지원 예시.", url: "" },
+    { id: "n8", dbId: "db-support", cat: "경제·정책", label: "사회적 가치 측정 연구 공모", date: "2027-01-28", tags: ["연구", "정책", "공모"], summary: "지역 프로젝트의 사회적 성과를 수치화하는 연구 지원 예시.", url: "" }
+  ];
+
+  const GROUP_LABELS = {
+    topic: "주제별",
+    goal: "목표별",
+    period: "기간별",
+    region: "지역별",
+    tag: "태그별",
+    db: "DB별"
+  };
+
+  const CAT_COLORS = ["#7e9ae8", "#6dbb9f", "#e6ae6e", "#b48cd6", "#e08c93", "#6fb5c4", "#9fc478", "#d992b2"];
+  const CAT_VIVID  = ["#2f55e8", "#0a9c6e", "#e67700", "#8f3cc9", "#d93b48", "#0b879e", "#5b9614", "#c92a6a"];
+  const REL_COLORS = {
+    tag: "#7e9ae8",
+    topic: "#6dbb9f",
+    region: "#e6ae6e",
+    goal: "#b48cd6",
+    period: "#6fb5c4",
+    second: "#b0b7c3"
+  };
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || "#3b5bdb").replace("#", "");
+    if (clean.length !== 6) return `rgba(59,91,219,${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function buildChatPrompt(item) {
+    if (!item) return "";
+    const lines = ["노션 DB 지식그래프에서 선택한 항목에 대해 이야기해 보려고 합니다.", ""];
+    lines.push(`제목: ${String(item.label || "항목").replace(/\s+/g, " ").trim().slice(0, 80)}`);
+    const meta = [item.cat || "미분류", item.dbName ? "DB: " + item.dbName : ""].filter(Boolean).join(" · ");
+    lines.push(`분류: ${meta}`);
+    if (item.date) lines.push(`날짜: ${item.date}`);
+    if ((item.tags || []).length) lines.push(`태그: ${item.tags.map(t => "#" + cleanTag(t)).join(" ")}`);
+    const sum = String(item.summary || item.memo || "").trim();
+    if (sum) lines.push(`요약: ${sum.slice(0, 300)}`);
+    const u = safeUrl(item.url);
+    if (u) lines.push(`원문: ${u}`);
+    lines.push("", "핵심 내용과 활용할 포인트를 정리해 주세요.");
+    return lines.join("\n");
+  }
+
+  let activeTab = sessionStorage.getItem("ndg_tab") || "graph";
+  let selectedDb = sessionStorage.getItem("ndg_db_filter") || "all";
+  let query = sessionStorage.getItem("ndg_query") || "";
+  let viewMode = sessionStorage.getItem("ndg_mode") || "overview";
+  let groupBy = localStorage.getItem("ndg_groupby") || "topic";
+  if (!GROUP_LABELS[groupBy]) groupBy = "topic";
+  let focusId = sessionStorage.getItem("ndg_focus") || "";
+  let selectedId = sessionStorage.getItem("ndg_selected") || "";
+  let expandedCardId = sessionStorage.getItem("ndg_expanded") || "";
+  let editingDbId = null;
+  let editingNodeId = null;
+  let delDbConfirm = false;
+  let delNodeConfirm = false;
+  let searchTimer = null;
+
+  const sim = {
+    nodes: [], edges: [], clusters: [], raf: null,
+    draggingId: null, dragMoved: false, startX: 0, startY: 0, ox: 0, oy: 0,
+    lastTapId: null, lastTapTime: 0
+  };
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+  function safeUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(s)) return "https://" + s;
+    return "";
+  }
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 1900);
+  }
+  function loadByPrefix(seed, prefix) {
+    const map = new Map(seed.map(x => [x.id, { ...x }]));
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(prefix)) continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj._deleted) map.delete(obj.id || k.slice(prefix.length));
+        else if (obj && obj.id) map.set(obj.id, obj);
+      } catch (_) {}
+    }
+    return [...map.values()];
+  }
+  function groupColor(name, allGroups) {
+    const idx = Math.max(0, allGroups.indexOf(name));
+    return CAT_COLORS[idx % CAT_COLORS.length];
+  }
+  function groupVividColor(name, allGroups) {
+    const idx = Math.max(0, allGroups.indexOf(name));
+    return CAT_VIVID[idx % CAT_VIVID.length];
+  }
+  function cleanTag(t) {
+    return String(t || "").trim().replace(/^#+/, "");
+  }
+
+  // Smart dimension extractors for overview grouping & relation building
+  function getRegion(n) {
+    if (n.region && String(n.region).trim()) return String(n.region).trim();
+    const hay = [n.label, (n.tags || []).join(" "), n.summary].join(" ");
+    if (/전국/.test(hay)) return "전국";
+    const checks = [
+      ["경기", /(경기도|광명시?|파주시?|수원시?|성남시?|고양시?|용인시?|화성시?|안산시?|안양시?|시흥시?|김포시?|부천시?|의정부|남양주|평택)/],
+      ["서울", /(서울특별시|서울시|서울|여의도|마포|강남|종로|중구|영등포|성동|서초|송파)/],
+      ["대구", /(대구광역시|대구시|대구)/],
+      ["부산", /(부산광역시|부산시|부산|금정구|신평장림)/],
+      ["경북", /(경상북도|경북|김천시?|포항시?|경주시?|구미시?|안동시?|영천시?)/],
+      ["경남", /(경상남도|경남|창원시?|진주시?|김해시?|양산시?|거제시?)/],
+      ["강원", /(강원특별자치도|강원도|강원|강릉시?|춘천시?|원주시?|속초시?)/],
+      ["인천", /(인천광역시|인천시|인천)/],
+      ["광주", /(광주광역시|전남광주|광주시|광주)/],
+      ["대전", /(대전광역시|대전시|대전)/],
+      ["울산", /(울산광역시|울산시|울산)/],
+      ["세종", /(세종특별자치시|세종시|세종)/],
+      ["충북", /(충청북도|충북|청주시?|충주시?)/],
+      ["충남", /(충청남도|충남|천안시?|아산시?|홍성)/],
+      ["전북", /(전북특별자치도|전라북도|전북|전주시?|군산시?|익산시?)/],
+      ["전남", /(전라남도|전남|목포시?|순천시?|여수시?|나주시?)/],
+      ["제주", /(제주특별자치도|제주도|제주)/]
+    ];
+    for (const [label, re] of checks) {
+      if (re.test(hay)) return label;
+    }
+    return "지역 미지정";
+  }
+
+  function getGoal(n) {
+    if (n.goal && String(n.goal).trim()) return String(n.goal).trim();
+    const hay = [n.label, n.cat, (n.tags || []).join(" "), n.summary].join(" ");
+    if (/(세미나|교육|배움터|워크숍|수강생|신입생|아카데미|강의|실무|인재원)/.test(hay)) return "교육·세미나";
+    if (/(연구개발|신규과제|R&D|기술개발|자율하역|플랫폼 개발|국제공동연구|자율실험실|연구)/.test(hay)) return "연구·기술개발";
+    if (/(창업|CEO|사업화|정착자금|컨설팅)/.test(hay)) return "창업·사업화";
+    if (/(재생에너지|태양광|분산에너지|인프라|전력|공동주택|보급|실증|전환)/.test(hay)) return "보급·인프라";
+    if (/(돌봄|의료|복지|지원사업|반려동물|주거|취약가구|추가경정)/.test(hay)) return "돌봄·생활지원";
+    if (/(인증|위탁|조례|공고기간|예산서|규정|제도|원칙)/.test(hay)) return "제도·인증·행정";
+    return "기타·일반";
+  }
+
+  function getPeriod(n) {
+    const d = String(n.date || "").trim();
+    const m = d.match(/(\d{4})[-./](\d{1,2})/);
+    if (m) return `${m[1]}년 ${parseInt(m[2], 10)}월`;
+    const m2 = d.match(/(\d{4})/);
+    if (m2) return `${m2[1]}년`;
+    return "기간 미지정";
+  }
+
+  function getPrimaryTag(n, dbs) {
+    const dbNames = new Set(dbs.map(d => d.name));
+    const tags = (n.tags || []).map(cleanTag).filter(Boolean);
+    const specific = tags.filter(t => !dbNames.has(t) && t !== n.cat);
+    if (specific.length) return "#" + specific[0];
+    const nonDb = tags.filter(t => !dbNames.has(t));
+    if (nonDb.length) return "#" + nonDb[0];
+    if (tags.length) return "#" + tags[0];
+    return "태그 없음";
+  }
+
+  function getGroupKey(n, mode, dbs) {
+    if (mode === "goal") return getGoal(n);
+    if (mode === "period") return getPeriod(n);
+    if (mode === "region") return getRegion(n);
+    if (mode === "tag") return getPrimaryTag(n, dbs);
+    if (mode === "db") {
+      const db = dbs.find(d => d.id === n.dbId);
+      return db ? db.name : "미지정 DB";
+    }
+    return n.cat || "미분류";
+  }
+
+  function parseQuery(raw) {
+    const tokens = String(raw || "").trim().split(/\s+/).filter(Boolean);
+    const tagTerms = [];
+    const wordTerms = [];
+    tokens.forEach(tok => {
+      if (tok.startsWith("#") && tok.length > 1) {
+        tagTerms.push(cleanTag(tok).toLowerCase());
+      } else {
+        wordTerms.push(tok.toLowerCase());
+      }
+    });
+    return { active: tokens.length > 0, tokens, tagTerms, wordTerms };
+  }
+
+  function matchesNode(n, pq, dbs) {
+    if (!pq.active) return true;
+    const db = dbs.find(d => d.id === n.dbId);
+    const normTags = (n.tags || []).map(t => cleanTag(t).toLowerCase());
+    const region = getRegion(n).toLowerCase();
+    const goal = getGoal(n).toLowerCase();
+    const period = getPeriod(n).toLowerCase();
+    const hay = [
+      n.label, n.cat, n.date, n.summary, n.url,
+      db ? db.name : "",
+      normTags.join(" "),
+      normTags.map(t => "#" + t).join(" "),
+      region, goal, period
+    ].join(" ").toLowerCase();
+
+    for (const tt of pq.tagTerms) {
+      const hitTag = normTags.some(t => t === tt || t.includes(tt));
+      const hitDim = region.includes(tt) || goal.includes(tt) || period.includes(tt) || (n.cat || "").toLowerCase().includes(tt);
+      if (!hitTag && !hitDim) return false;
+    }
+    for (const wt of pq.wordTerms) {
+      if (!hay.includes(wt)) return false;
+    }
+    return true;
+  }
+
+  function buildEdgesForSet(nodeList, dbs, forSearch) {
+    const dbNames = new Set(dbs.map(d => d.name));
+    const adj = new Map();
+    const addAdj = (a, b, rel, relType, strength) => {
+      if (a === b) return;
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.get(a).some(x => x.id === b)) adj.get(a).push({ id: b, rel, relType, strength });
+    };
+    const edges = [];
+    const seen = new Set();
+
+    for (let i = 0; i < nodeList.length; i++) {
+      for (let j = i + 1; j < nodeList.length; j++) {
+        const A = nodeList[i], B = nodeList[j];
+        const tagsA = (A.tags || []).map(cleanTag).filter(Boolean);
+        const tagsB = (B.tags || []).map(cleanTag).filter(Boolean);
+        const sharedSpecific = tagsA.find(t => !dbNames.has(t) && t !== A.cat && tagsB.includes(t));
+        const sharedCat = A.cat && A.cat === B.cat;
+        const regA = getRegion(A), regB = getRegion(B);
+        const sharedRegion = regA !== "지역 미지정" && regA === regB && (forSearch || regA !== "전국");
+        const perA = getPeriod(A), perB = getPeriod(B);
+        const sharedPeriod = perA !== "기간 미지정" && perA === perB;
+        const goalA = getGoal(A), goalB = getGoal(B);
+        const sharedGoal = goalA !== "기타·일반" && goalA === goalB;
+
+        let rel = "";
+        let relType = "topic";
+        let strength = 0;
+        if (sharedSpecific) { rel = "#" + sharedSpecific; relType = "tag"; strength = 0.85; }
+        else if (sharedCat) { rel = A.cat; relType = "topic"; strength = 0.55; }
+        else if (forSearch && sharedRegion && regA !== "전국") { rel = regA; relType = "region"; strength = 0.45; }
+        else if (forSearch && sharedGoal) { rel = goalA; relType = "goal"; strength = 0.35; }
+        else if (forSearch && sharedPeriod) { rel = perA; relType = "period"; strength = 0.25; }
+        else if (forSearch && sharedRegion) { rel = regA; relType = "region"; strength = 0.2; }
+
+        if (rel) {
+          const key = A.id < B.id ? `${A.id}|${B.id}` : `${B.id}|${A.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            edges.push({ s: A.id, t: B.id, rel, relType, strength });
+            addAdj(A.id, B.id, rel, relType, strength);
+            addAdj(B.id, A.id, rel, relType, strength);
+          }
+        }
+      }
+    }
+    return { edges, adj };
+  }
+
+  const MARK_TYPES = [
+    { id: "star",  emoji: "⭐", label: "별표" },
+    { id: "heart", emoji: "❤️", label: "하트" },
+    { id: "thumb", emoji: "👍", label: "따봉" },
+    { id: "fire",  emoji: "🔥", label: "중요" },
+    { id: "pin",   emoji: "📌", label: "핀" }
+  ];
+  const MARK_MAP = Object.fromEntries(MARK_TYPES.map(m => [m.id, m]));
+  function getMark(id) {
+    if (!id) return "";
+    const v = localStorage.getItem("ndg_mark_" + id) || "";
+    return MARK_MAP[v] ? v : "";
+  }
+  function setMark(id, kind) {
+    if (!id) return "";
+    const cur = getMark(id);
+    if (!kind || cur === kind) {
+      localStorage.removeItem("ndg_mark_" + id);
+      return "";
+    }
+    localStorage.setItem("ndg_mark_" + id, kind);
+    return kind;
+  }
+  function markEmoji(id) {
+    const m = MARK_MAP[getMark(id)];
+    return m ? m.emoji : "";
+  }
+  function renderMarkStrip(id, cls) {
+    const cur = getMark(id);
+    return `<div class="${cls || "mark-strip"}">` +
+      MARK_TYPES.map(m => `<button class="mark-btn press${cur === m.id ? " active" : ""}" type="button" data-marknode="${esc(id)}" data-markkind="${m.id}" aria-pressed="${cur === m.id ? "true" : "false"}" title="${m.label}">${m.emoji}<span>${cls === "card-mark-row" ? "" : " " + m.label}</span></button>`).join("") +
+      (cur ? `<button class="mark-btn press" type="button" data-marknode="${esc(id)}" data-markkind="" title="찜 해제">해제</button>` : "") +
+    `</div>`;
+  }
+
+  let smartFilter = sessionStorage.getItem("ndg_smart") || "all"; // all | soon | recent | marked
+  let markFilter = sessionStorage.getItem("ndg_mark_filter") || "all"; // all | star | heart | thumb | fire | pin
+  function daysFromToday(dateStr) {
+    if (!dateStr) return null;
+    const m = String(dateStr).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+  function applySmartFilter(list) {
+    if (smartFilter === "marked") {
+      return list.filter(n => {
+        const mk = getMark(n.id);
+        return mk && (markFilter === "all" || mk === markFilter);
+      });
+    }
+    if (smartFilter === "soon") {
+      return list.filter(n => {
+        const d = daysFromToday(n.date);
+        return d !== null && d >= 0 && d <= 21;
+      });
+    }
+    if (smartFilter === "recent") {
+      return [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 12);
+    }
+    return list;
+  }
+  function renderSmartChips(baseList, pq) {
+    const soonCnt = baseList.filter(n => { const d = daysFromToday(n.date); return d !== null && d >= 0 && d <= 21; }).length;
+    const markedCnt = baseList.filter(n => !!getMark(n.id)).length;
+    const row = document.getElementById("smartChipRow");
+    if (!row) return;
+    row.innerHTML = [
+      `<button class="smart-chip press${smartFilter === "all" && !pq.active ? " active" : ""}" type="button" data-smart="all">전체 (${baseList.length})</button>`,
+      `<button class="smart-chip press${smartFilter === "marked" ? " active" : ""}" type="button" data-smart="marked">⭐ 찜 (${markedCnt})</button>`,
+      `<button class="smart-chip press${smartFilter === "soon" ? " active" : ""}" type="button" data-smart="soon">🔥 마감 임박 (${soonCnt})</button>`,
+      `<button class="smart-chip press${smartFilter === "recent" ? " active" : ""}" type="button" data-smart="recent">✨ 최근 일정</button>`
+    ].join("");
+    const mRow = document.getElementById("markFilterRow");
+    if (!mRow) return;
+    if (smartFilter === "marked") {
+      mRow.style.display = "";
+      mRow.innerHTML = [
+        `<button class="smart-chip press${markFilter === "all" ? " active" : ""}" type="button" data-markfilter="all">전체 (${markedCnt})</button>`,
+        ...MARK_TYPES.map(m => {
+          const c = baseList.filter(n => getMark(n.id) === m.id).length;
+          return `<button class="smart-chip press${markFilter === m.id ? " active" : ""}" type="button" data-markfilter="${m.id}">${m.emoji} ${m.label} (${c})</button>`;
+        })
+      ].join("");
+    } else {
+      mRow.style.display = "none";
+      mRow.innerHTML = "";
+    }
+  }
+  document.getElementById("smartChipRow").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-smart]");
+    if (!b) return;
+    smartFilter = b.dataset.smart;
+    sessionStorage.setItem("ndg_smart", smartFilter);
+    renderAll(true);
+  });
+  document.getElementById("markFilterRow").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-markfilter]");
+    if (!b) return;
+    markFilter = b.dataset.markfilter;
+    sessionStorage.setItem("ndg_mark_filter", markFilter);
+    renderAll(true);
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-marknode]");
+    if (!b) return;
+    e.stopPropagation();
+    const id = b.dataset.marknode;
+    const kind = b.dataset.markkind || "";
+    const next = setMark(id, kind);
+    toast(next ? `${MARK_MAP[next].emoji} ${MARK_MAP[next].label} 찜했어요` : "찜을 해제했어요");
+    renderAll(false);
+  });
+
+  function buildGraphData(dbs, nodes) {
+    const byDb = selectedDb === "all" ? nodes : nodes.filter(n => n.dbId === selectedDb);
+    const filtered = applySmartFilter(byDb);
+    const pq = parseQuery(query);
+    const matched = pq.active ? filtered.filter(n => matchesNode(n, pq, dbs)) : filtered;
+    const activeSet = pq.active ? matched : filtered;
+    const { edges, adj } = buildEdgesForSet(activeSet, dbs, pq.active);
+    const allGroups = [...new Set(activeSet.map(n => getGroupKey(n, groupBy, dbs)))];
+    return { byDb, filtered, matched, activeSet, pq, edges, adj, allGroups };
+  }
+
+  function renderChips(dbs) {
+    document.getElementById("dbChips").innerHTML = [
+      `<button class="chip press${selectedDb === "all" ? " active" : ""}" type="button" data-dbchip="all">전체 DB</button>`,
+      ...dbs.map(d => `<button class="chip press${selectedDb === d.id ? " active" : ""}" type="button" data-dbchip="${esc(d.id)}"><span class="dot" style="background:${esc(d.color || "#3b5bdb")}"></span>${esc(d.name)}</button>`)
+    ].join("");
+  }
+
+  function renderTagBar(filtered, dbs, pq) {
+    const dbNames = new Set(dbs.map(d => d.name));
+    const counts = new Map();
+    const bump = (t, bonus = 1) => {
+      const tag = cleanTag(t);
+      if (!tag || dbNames.has(tag)) return;
+      counts.set(tag, (counts.get(tag) || 0) + bonus);
+    };
+    filtered.forEach(n => {
+      (n.tags || []).forEach(t => bump(t, 1));
+    });
+    // Also add top regions if useful
+    const regCounts = new Map();
+    filtered.forEach(n => {
+      const r = getRegion(n);
+      if (r !== "지역 미지정" && r !== "전국") regCounts.set(r, (regCounts.get(r) || 0) + 1);
+    });
+    [...regCounts.entries()].filter(([, c]) => c >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([r, c]) => {
+      if (!counts.has(r)) counts.set(r, c);
+    });
+
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
+    const activeTags = new Set(pq.tagTerms);
+    const el = document.getElementById("tagBar");
+    if (!sorted.length) { el.innerHTML = ""; return; }
+    el.innerHTML = sorted.map(([t, c]) => {
+      const isAct = activeTags.has(t.toLowerCase());
+      return `<button class="tag-chip press${isAct ? " active" : ""}" type="button" data-tagclick="${esc(t)}">#${esc(t)} <span class="cnt">${c}</span></button>`;
+    }).join("");
+  }
+
+  function renderInfoPanel(node, dbs, adj, allGroups, pq) {
+    const el = document.getElementById("infoPanel");
+    if (!node) {
+      el.innerHTML = `<div class="empty">${pq.active ? "일치하는 항목이 없어요. 다른 #태그나 검색어를 눌러 보세요." : "항목을 선택하면 요약과 연결 관계가 여기에 표시돼요."}</div>`;
+      return;
+    }
+    const db = dbs.find(d => d.id === node.dbId);
+    const rels = adj.get(node.id) || [];
+    const url = safeUrl(node.url);
+    const grp = getGroupKey(node, groupBy, dbs);
+    const color = groupColor(grp, allGroups);
+    const region = getRegion(node);
+    const goal = getGoal(node);
+    const period = getPeriod(node);
+    const activeTags = new Set(pq.tagTerms);
+
+    const byId = new Map();
+    loadByPrefix(SEED_NODES, "ndg_node_").forEach(n => byId.set(n.id, n));
+
+    el.innerHTML = `
+      <div class="info-head">
+        <div>
+          <div class="info-title">${markEmoji(node.id) ? `<span class="mark-badge">${markEmoji(node.id)}</span>` : ""}${esc(node.label)}</div>
+          <div class="info-meta"><span class="dot" style="background:${color};margin-right:5px;"></span>${esc(node.cat || "미분류")}${db ? " · " + esc(db.name) : ""}${node.date ? " · " + esc(node.date) : ""}</div>
+        </div>
+        <span class="node-deg">${rels.length}연결</span>
+      </div>
+      ${renderMarkStrip(node.id)}
+      <div class="info-badges">
+        <span class="meta-pill">목표: ${esc(goal)}</span>
+        <span class="meta-pill">지역: ${esc(region)}</span>
+        <span class="meta-pill">기간: ${esc(period)}</span>
+      </div>
+      ${node.summary ? `<div class="info-summary">${esc(node.summary)}</div>` : ""}
+      ${(node.tags || []).length ? `<div class="info-tags">${node.tags.map(t => {
+        const ct = cleanTag(t);
+        const isAct = activeTags.has(ct.toLowerCase());
+        return `<button class="tag-btn press${isAct ? " active" : ""}" type="button" data-tagclick="${esc(ct)}">#${esc(ct)}</button>`;
+      }).join("")}</div>` : ""}
+      ${rels.length ? `<div class="rel-box">
+        <div class="rel-title">연결된 항목 (${rels.length}건)</div>
+        <div class="rel-chips">${rels.slice(0, 6).map(r => {
+          const rn = byId.get(r.id);
+          const rTitle = rn ? (rn.label.length > 14 ? rn.label.slice(0, 14) + "…" : rn.label) : r.id;
+          return `<button class="rel-chip press" type="button" data-selectnode="${esc(r.id)}">${esc(rTitle)}<span>${esc(r.rel)}</span></button>`;
+        }).join("")}</div>
+      </div>` : ""}
+      <div class="info-actions">
+        <button class="chat-pill press" type="button" data-prepchat="${esc(node.id)}" style="min-height:36px;">💬 대화 준비</button>
+        ${url ? `<button class="copy-pill press" type="button" data-copyurl="${esc(url)}" style="min-height:36px;">📋 주소 복사</button>` : ""}
+        <button class="btn btn-ghost press" type="button" data-recenter="${esc(node.id)}" style="min-height:36px;">중심으로 이동</button>
+        <button class="btn btn-ghost press" type="button" data-editnode="${esc(node.id)}" style="min-height:36px;">수정</button>
+      </div>
+    `;
+    saveActiveItem(node, dbs);
+  }
+
+  function buildOverview(activeSet, edges, allGroups, dbs, isSearch) {
+    if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = null; }
+    if (!activeSet.length) {
+      sim.nodes = []; sim.edges = []; sim.clusters = [];
+      drawSvg(allGroups, isSearch);
+      return;
+    }
+
+    // If search returns a compact set (<= 14), show all matched nodes in a direct relationship web!
+    if (isSearch && activeSet.length <= 14) {
+      const cx = 300, cy = 190;
+      const nCount = activeSet.length;
+      const nodes = [];
+      const idxMap = new Map();
+      const clusters = [];
+
+      if (nCount === 1) {
+        const n = activeSet[0];
+        const grp = getGroupKey(n, groupBy, dbs);
+        nodes.push({ id: n.id, label: n.label, grp, depth: 0, isCenter: true, isTop: true, x: cx, y: cy, hx: cx, hy: cy, vx: 0, vy: 0, w: 188, h: 40 });
+        idxMap.set(n.id, 0);
+      } else {
+        const rx = nCount <= 4 ? 145 : (nCount <= 8 ? 190 : 215);
+        const ry = nCount <= 4 ? 95 : (nCount <= 8 ? 118 : 132);
+        activeSet.forEach((n, i) => {
+          const ang = (Math.PI * 2 * i) / nCount - Math.PI / 2;
+          const x = cx + Math.cos(ang) * rx;
+          const y = cy + Math.sin(ang) * ry;
+          const grp = getGroupKey(n, groupBy, dbs);
+          idxMap.set(n.id, i);
+          nodes.push({ id: n.id, label: n.label, grp, depth: 1, isCenter: false, isTop: false, x, y, hx: x, hy: y, vx: 0, vy: 0, w: 146, h: 30 });
+        });
+      }
+      const eList = [];
+      edges.forEach(e => {
+        const a = idxMap.get(e.s), b = idxMap.get(e.t);
+        if (a === undefined || b === undefined) return;
+        eList.push({
+          a, b,
+          rel: eList.length < 18 ? e.rel : "",
+          relType: e.relType || "topic",
+          isSecond: e.strength < 0.4,
+          len: Math.hypot(nodes[b].x - nodes[a].x, nodes[b].y - nodes[a].y),
+          strength: Math.max(0.25, e.strength || 0.4)
+        });
+      });
+      sim.nodes = nodes; sim.edges = eList; sim.clusters = clusters;
+      drawSvg(allGroups, isSearch);
+      return;
+    }
+
+    const groupsMap = new Map();
+    activeSet.forEach(n => {
+      const g = getGroupKey(n, groupBy, dbs);
+      if (!groupsMap.has(g)) groupsMap.set(g, []);
+      groupsMap.get(g).push(n);
+    });
+    const groups = [...groupsMap.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 9);
+    const total = groups.length;
+    const cols = total <= 2 ? Math.max(total, 1) : (total <= 4 ? 2 : 3);
+    const rows = Math.ceil(total / cols);
+    const padX = 14, padY = 16;
+    const cw = (600 - padX * 2) / cols;
+    const ch = (380 - padY * 2) / Math.max(rows, 1);
+
+    const nodes = [], clusters = [], idxMap = new Map();
+    groups.forEach(([grp, list], gi) => {
+      const col = gi % cols, row = Math.floor(gi / cols);
+      const gx = padX + cw * (col + 0.5), gy = padY + ch * (row + 0.5);
+      const rx = Math.max(46, cw * 0.44), ry = Math.max(38, ch * 0.42);
+      clusters.push({ cat: grp, count: list.length, color: groupColor(grp, allGroups), cx: gx, cy: gy, rx, ry });
+      const cap = rows >= 3 ? 6 : 8;
+      list.slice(0, cap).forEach((n, i) => {
+        const ring = i === 0 ? 0 : 0.55;
+        const shown = Math.min(list.length, cap);
+        const ang = (Math.PI * 2 * (i - 1)) / Math.max(shown - 1, 1) - Math.PI / 2;
+        const x = i === 0 ? gx : gx + Math.cos(ang) * rx * ring;
+        const y = i === 0 ? gy + 6 : gy + 6 + Math.sin(ang) * ry * ring * 0.78;
+        idxMap.set(n.id, nodes.length);
+        nodes.push({ id: n.id, label: n.label, grp, depth: i === 0 ? 0 : 2, isCenter: false, isTop: i === 0, x, y, hx: x, hy: y, vx: 0, vy: 0, w: i === 0 ? 120 : 84, h: i === 0 ? 24 : 18 });
+      });
+    });
+    const eList = [];
+    edges.forEach(e => {
+      const a = idxMap.get(e.s), b = idxMap.get(e.t);
+      if (a === undefined || b === undefined) return;
+      const same = nodes[a].grp === nodes[b].grp;
+      eList.push({ a, b, rel: "", relType: e.relType || "topic", isSecond: !same, len: Math.hypot(nodes[b].x - nodes[a].x, nodes[b].y - nodes[a].y), strength: same ? 0.35 : 0.14 });
+    });
+    sim.nodes = nodes; sim.edges = eList; sim.clusters = clusters;
+    drawSvg(allGroups, isSearch);
+  }
+
+  function buildFocus(center, activeSet, adj, allGroups, dbs) {
+    if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = null; }
+    const cx = 300, cy = 190;
+    const byId = new Map(activeSet.map(n => [n.id, n]));
+    const seen = new Set([center.id]);
+    const cGrp = getGroupKey(center, groupBy, dbs);
+    const nodes = [{ id: center.id, label: center.label, grp: cGrp, depth: 0, isCenter: true, x: cx, y: cy, hx: cx, hy: cy, vx: 0, vy: 0, w: 178, h: 42 }];
+    const edges = [];
+
+    const first = (adj.get(center.id) || []).slice(0, 8);
+    first.forEach((r, i) => {
+      const n = byId.get(r.id);
+      if (!n || seen.has(n.id)) return;
+      seen.add(n.id);
+      const ang = (Math.PI * 2 * i) / Math.max(first.length, 1) - Math.PI / 2;
+      const x = cx + Math.cos(ang) * (i % 2 === 0 ? 156 : 124);
+      const y = cy + Math.sin(ang) * (i % 2 === 0 ? 104 : 82);
+      const idx = nodes.length;
+      nodes.push({ id: n.id, label: n.label, grp: getGroupKey(n, groupBy, dbs), depth: 1, isCenter: false, x, y, hx: x, hy: y, vx: 0, vy: 0, w: 152, h: 32, _ang: ang });
+      edges.push({ a: 0, b: idx, rel: r.rel || "", relType: r.relType || "topic", isSecond: false, len: Math.hypot(x - cx, y - cy), strength: r.strength || 0.6 });
+    });
+
+    // 2nd-degree nodes (exact 50% size: 54 x 17)
+    const firstLen = nodes.length;
+    let sec = 0;
+    for (let pi = 1; pi < firstLen; pi++) {
+      const p = nodes[pi];
+      const kids = [];
+      for (const r of (adj.get(p.id) || [])) {
+        if (seen.has(r.id) || !byId.has(r.id)) continue;
+        seen.add(r.id);
+        kids.push(byId.get(r.id));
+        if (kids.length >= 2 || sec + kids.length >= 16) break;
+      }
+      kids.forEach((kn, ki) => {
+        const ka = p._ang + (kids.length === 1 ? 0 : (ki === 0 ? -0.35 : 0.35));
+        const x = Math.max(38, Math.min(562, p.x + Math.cos(ka) * 68));
+        const y = Math.max(24, Math.min(356, p.y + Math.sin(ka) * 52));
+        const idx = nodes.length;
+        nodes.push({ id: kn.id, label: kn.label, grp: getGroupKey(kn, groupBy, dbs), depth: 2, isCenter: false, x, y, hx: x, hy: y, vx: 0, vy: 0, w: 86, h: 17 });
+        edges.push({ a: pi, b: idx, rel: "", relType: "second", isSecond: true, len: Math.hypot(x - p.x, y - p.y), strength: 0.3 });
+        sec++;
+      });
+    }
+    sim.nodes = nodes; sim.edges = edges; sim.clusters = [];
+    drawSvg(allGroups, false);
+  }
+
+  function drawSvg(allGroups, isSearch) {
+    const svg = document.getElementById("kgSvg");
+    if (!sim.nodes.length) {
+      svg.innerHTML = `<text x="300" y="194" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--quiet)">표시할 항목이 없어요</text>`;
+      return;
+    }
+    const parts = [];
+    parts.push(`<defs><filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="2.2" flood-color="#7e9ae8" flood-opacity="0.22"/></filter></defs>`);
+    sim.clusters.forEach(c => {
+      const label = c.cat.length > 12 ? c.cat.slice(0, 12) + "…" : c.cat;
+      const vivid = groupVividColor(c.cat, allGroups);
+      const pillW = Math.min(Math.max(c.rx * 1.48, 86), 132);
+      const px = c.cx - pillW / 2;
+      const py = c.cy - c.ry + 3;
+      parts.push(`<g pointer-events="none"><ellipse cx="${c.cx.toFixed(1)}" cy="${c.cy.toFixed(1)}" rx="${c.rx.toFixed(1)}" ry="${c.ry.toFixed(1)}" fill="${c.color}" fill-opacity="0.14" stroke="${c.color}" stroke-opacity="0.46" stroke-width="1.4" stroke-dasharray="5 3"/><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW.toFixed(1)}" height="16" rx="8" fill="var(--card)" fill-opacity="0.90" stroke="${c.color}" stroke-opacity="0.32" stroke-width="1"/><circle cx="${(px + 9).toFixed(1)}" cy="${(py + 8).toFixed(1)}" r="3.2" fill="${vivid}"/><text x="${(c.cx + 4).toFixed(1)}" y="${(py + 11.5).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--text)" fill-opacity="0.88">${esc(label)} (${c.count})</text></g>`);
+    });
+    sim.edges.forEach(e => {
+      const A = sim.nodes[e.a], B = sim.nodes[e.b];
+      const eColor = REL_COLORS[e.relType] || (e.isSecond ? REL_COLORS.second : REL_COLORS.topic);
+      const eOpacity = e.isSecond ? "0.40" : (isSearch ? "0.72" : "0.52");
+      const eWidth = e.isSecond ? "1.1" : (isSearch ? "2.0" : "1.6");
+      parts.push(`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${eColor}" stroke-width="${eWidth}" stroke-opacity="${eOpacity}"${e.isSecond ? ' stroke-dasharray="3 3"' : ""}/>`);
+      if (e.rel) {
+        parts.push(`<text x="${((A.x + B.x) / 2).toFixed(1)}" y="${((A.y + B.y) / 2 - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--quiet)" pointer-events="none">${esc(e.rel.slice(0, 7))}</text>`);
+      }
+    });
+    // Z-order sort so center node is ALWAYS rendered on top (above 1st & 2nd degree nodes)
+    const zRank = (node) => node.isCenter ? 4 : (node.id === selectedId ? 3 : (node.isTop ? 2 : (node.depth === 2 ? 0 : 1)));
+    const sortedNodes = [...sim.nodes].sort((a, b) => zRank(a) - zRank(b));
+    const userTextScale = Number(localStorage.getItem("ndg_text_scale") || "1") || 1;
+    sortedNodes.forEach(n => {
+      const isSel = n.id === selectedId;
+      const isSec = n.depth === 2 && !n.isCenter;
+      const color = groupColor(n.grp, allGroups);
+      const vivid = groupVividColor(n.grp, allGroups);
+      const isFocal = n.isCenter || isSel;
+      const baseFont = n.isCenter ? 11.2 : (n.isTop ? 9.0 : (isSec ? 7.6 : 9.8));
+      const fontSize = +(baseFont * userTextScale).toFixed(1);
+      const charW = fontSize * 0.96;
+      const vLen = s => {
+        let l = 0;
+        for (const ch of String(s || "")) l += /[^\x00-\x7f]/.test(ch) ? 1.0 : 0.58;
+        return l;
+      };
+      const trunc = (s, maxUnits) => {
+        const str = String(s || "");
+        if (vLen(str) <= maxUnits) return str;
+        let out = "", l = 0;
+        for (const ch of str) {
+          const w = /[^\x00-\x7f]/.test(ch) ? 1.0 : 0.58;
+          if (l + w > maxUnits - 0.7) break;
+          out += ch; l += w;
+        }
+        return out + "…";
+      };
+      const wrapTwoLines = (str, lineUnits) => {
+        const clean = String(str || "").trim();
+        if (vLen(clean) <= lineUnits) return [clean];
+        const words = clean.split(/\s+/);
+        let l1 = "", l2 = "";
+        for (const w of words) {
+          const cand = l1 ? (l1 + " " + w) : w;
+          if (!l2 && vLen(cand) <= lineUnits) l1 = cand;
+          else l2 = l2 ? (l2 + " " + w) : w;
+        }
+        if (!l1) {
+          // single long token split by units
+          let out = "", l = 0, i = 0;
+          for (const ch of clean) {
+            const cw = /[^\x00-\x7f]/.test(ch) ? 1.0 : 0.58;
+            if (l + cw > lineUnits) break;
+            out += ch; l += cw; i += ch.length;
+          }
+          l1 = out; l2 = clean.slice(i);
+        }
+        return [l1, trunc(l2, lineUnits + 1.5)];
+      };
+      const maxUnits = n.isCenter ? 26 : (isSel ? 24 : (n.isTop ? 14 : (isSec ? 11 : 17)));
+      const lines = (isFocal && vLen(n.label) > 13.5)
+        ? wrapTwoLines(n.label, n.isCenter ? 14.5 : 13.5)
+        : [trunc(n.label, maxUnits)];
+      const maxLineU = Math.max(...lines.map(vLen));
+      const padX = isFocal ? 26 : (isSec ? 12 : 16);
+      const minW = n.isCenter ? 132 : (n.isTop ? 92 : (isSec ? 64 : 108));
+      const maxW = n.isCenter ? 240 : (isSel ? 228 : (n.isTop ? 164 : (isSec ? 118 : 186)));
+      const drawW = Math.max(minW, Math.min(maxW, maxLineU * charW + padX));
+      const drawH = lines.length === 2 ? (n.isCenter ? 46 : 40) : n.h;
+
+      // Soft pastel fill for general nodes; crisp vivid accents only on core focal points (center / selected)
+      const fill = n.isCenter ? hexToRgba(color, 0.30) : (isSel ? hexToRgba(color, 0.26) : hexToRgba(color, isSec ? 0.13 : 0.20));
+      const tFill = "var(--text)";
+      const stroke = isFocal ? vivid : hexToRgba(color, isSec ? 0.56 : 0.74);
+      const strokeW = isSel ? "2.6" : (n.isCenter ? "2.4" : (isSec ? "1.1" : "1.4"));
+      const filterAttr = isFocal ? ' filter="url(#nodeGlow)"' : "";
+      const markerW = Math.max(24, drawW * 0.72);
+      const markerLine = isFocal
+        ? `<rect x="${(n.x - markerW / 2).toFixed(1)}" y="${(n.y + (lines.length === 2 ? 9 : 4)).toFixed(1)}" width="${markerW.toFixed(1)}" height="${n.isCenter ? 5.2 : 4.2}" rx="2.1" fill="${vivid}" fill-opacity="0.30" pointer-events="none"/>`
+        : (n.isTop
+          ? `<rect x="${(n.x - markerW / 2).toFixed(1)}" y="${(n.y + 3.2).toFixed(1)}" width="${markerW.toFixed(1)}" height="3.4" rx="1.7" fill="${color}" fill-opacity="0.38" pointer-events="none"/>`
+          : "");
+      const focalDot = isFocal
+        ? `<circle cx="${(n.x - drawW / 2 + 10.5).toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.isCenter ? "3.8" : "3.2"}" fill="${vivid}" pointer-events="none"/>`
+        : "";
+      const textX = isFocal ? (n.x + 5).toFixed(1) : n.x.toFixed(1);
+      const textSvg = lines.length === 2
+        ? `<text x="${textX}" y="${(n.y - 3.6).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="${isFocal || n.isTop ? "700" : "600"}" fill="${tFill}" pointer-events="none">${esc(lines[0])}</text><text x="${textX}" y="${(n.y + 10.2).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="${isFocal || n.isTop ? "700" : "600"}" fill="${tFill}" pointer-events="none">${esc(lines[1])}</text>`
+        : `<text x="${textX}" y="${(n.y + (isSec ? 2.7 : 3.7)).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="${isFocal || n.isTop ? "700" : "600"}" fill="${tFill}" pointer-events="none">${esc(lines[0])}</text>`;
+      // Center node: always top-most with 80% translucent background & border so underlying nodes remain hinted while text stays 100% crisp
+      const backOpacity = n.isCenter ? ' fill-opacity="0.80"' : "";
+      const strokeOpacityAttr = n.isCenter ? ' stroke-opacity="0.82"' : "";
+      parts.push(`<g data-drag="${esc(n.id)}" style="cursor:grab;" opacity="${isSec && !isSel ? "0.95" : "1"}"${filterAttr}><title>${esc(n.label)}</title><rect x="${(n.x - drawW / 2).toFixed(1)}" y="${(n.y - drawH / 2).toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH}" rx="${(lines.length === 2 ? 15 : drawH / 2).toFixed(1)}" fill="var(--card)"${backOpacity}/><rect x="${(n.x - drawW / 2).toFixed(1)}" y="${(n.y - drawH / 2).toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH}" rx="${(lines.length === 2 ? 15 : drawH / 2).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"${strokeOpacityAttr}/><g>${markerLine}</g>${focalDot}${textSvg}</g>`);
+    });
+    svg.innerHTML = parts.join("");
+  }
+
+  let latestAllGroups = [];
+  let latestIsSearch = false;
+  function stepPhysics() {
+    let kinetic = 0;
+    sim.edges.forEach(e => {
+      const A = sim.nodes[e.a], B = sim.nodes[e.b];
+      const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1;
+      const f = (d - e.len) * (0.06 * e.strength);
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      if (A.id !== sim.draggingId) { A.vx += fx; A.vy += fy; }
+      if (B.id !== sim.draggingId) { B.vx -= fx; B.vy -= fy; }
+    });
+    sim.nodes.forEach(n => {
+      if (n.id === sim.draggingId) return;
+      n.vx = (n.vx + (n.hx - n.x) * 0.016) * 0.8;
+      n.vy = (n.vy + (n.hy - n.y) * 0.016) * 0.8;
+      n.x = Math.max(36, Math.min(564, n.x + n.vx));
+      n.y = Math.max(22, Math.min(358, n.y + n.vy));
+      kinetic += Math.abs(n.vx) + Math.abs(n.vy);
+    });
+    drawSvg(latestAllGroups, latestIsSearch);
+    if (sim.draggingId || kinetic > 0.35) sim.raf = requestAnimationFrame(stepPhysics);
+    else sim.raf = null;
+  }
+
+  function applySearch(newQuery, jumpToGraph = true) {
+    query = newQuery;
+    searchInput.value = query;
+    clearSearch.hidden = !query;
+    sessionStorage.setItem("ndg_query", query);
+    if (jumpToGraph && activeTab !== "graph") {
+      activeTab = "graph";
+      sessionStorage.setItem("ndg_tab", "graph");
+    }
+    viewMode = "overview";
+    sessionStorage.setItem("ndg_mode", "overview");
+    renderAll(true);
+  }
+
+  function renderAll(rebuildGraph = true) {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+    const { byDb, filtered, matched, activeSet, pq, edges, adj, allGroups } = buildGraphData(dbs, allNodes);
+    latestAllGroups = allGroups;
+    latestIsSearch = pq.active;
+
+    const updated = localStorage.getItem("ndg_updated") || "예시 기준";
+    document.getElementById("heroSub").textContent = `등록 DB ${dbs.length}개 · 항목 ${allNodes.length}건 · 연결 ${edges.length}건 · ${updated}`;
+    renderChips(dbs);
+    renderSmartChips(byDb, pq);
+    renderTagBar(filtered, dbs, pq);
+
+    document.getElementById("tabGraph").classList.toggle("active", activeTab === "graph");
+    document.getElementById("tabList").classList.toggle("active", activeTab === "list");
+    document.getElementById("viewGraph").style.display = activeTab === "graph" ? "" : "none";
+    document.getElementById("viewList").style.display = activeTab === "list" ? "" : "none";
+
+    const modeBtn = document.getElementById("modeToggleBtn");
+    modeBtn.classList.toggle("active", viewMode === "overview");
+    modeBtn.textContent = viewMode === "overview" ? "중심 보기" : "전체보기";
+
+    const gbRow = document.getElementById("groupByRow");
+    gbRow.style.display = viewMode === "overview" ? "flex" : "none";
+    gbRow.querySelectorAll("[data-gb]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.gb === groupBy);
+    });
+
+    if (!focusId || !activeSet.some(n => n.id === focusId)) focusId = activeSet[0]?.id || "";
+    if (!selectedId || !activeSet.some(n => n.id === selectedId)) selectedId = focusId;
+
+    if (viewMode === "overview") {
+      if (pq.active) {
+        document.getElementById("graphTitle").textContent = `검색 관계망 · ${query.trim()}`;
+        document.getElementById("graphSub").textContent = activeSet.length <= 14
+          ? `결과 ${activeSet.length}건 · 연결 ${edges.length}건 (공통 태그·분야·지역·기간)`
+          : `${GROUP_LABELS[groupBy]} ${allGroups.length}개 덩어리 · 결과 ${activeSet.length}건 · 연결 ${edges.length}건`;
+        document.getElementById("graphHint").textContent = "마우스 올리기·모바일 길게 누르기: 풀네임 · 탭: 정보판 · 더블탭: 중심 보기";
+      } else {
+        document.getElementById("graphTitle").textContent = `전체 보기 · ${GROUP_LABELS[groupBy]}`;
+        document.getElementById("graphSub").textContent = `${GROUP_LABELS[groupBy]} ${allGroups.length}개 덩어리 · 항목 ${activeSet.length}건 · 연결 ${edges.length}건`;
+        document.getElementById("graphHint").textContent = "분류 칩 변경 · 마우스 올리기·모바일 길게 누르기: 풀네임 · 더블탭: 중심 보기";
+      }
+      if (rebuildGraph) buildOverview(activeSet, edges, allGroups, dbs, pq.active);
+    } else {
+      const center = activeSet.find(n => n.id === focusId);
+      document.getElementById("graphTitle").textContent = center ? center.label : "항목 없음";
+      document.getElementById("graphSub").textContent = center ? `${getGroupKey(center, groupBy, dbs)} · 1차 연결 ${(adj.get(center.id) || []).length}건 · 2차 연결(50%)` : "";
+      document.getElementById("graphHint").textContent = "마우스 올리기·모바일 길게 누르기: 풀네임 · 2차 연결(50%) · 더블탭: 중심 이동";
+      if (rebuildGraph && center) buildFocus(center, activeSet, adj, allGroups, dbs);
+    }
+
+    const selNode = activeSet.find(n => n.id === selectedId);
+    renderInfoPanel(selNode, dbs, adj, allGroups, pq);
+
+    const banner = document.getElementById("searchBanner");
+    if (pq.active) {
+      banner.style.display = "flex";
+      document.getElementById("searchBannerText").textContent = `검색 '${query.trim()}' · ${matched.length}건 · 관계 ${edges.length}건`;
+    } else {
+      banner.style.display = "none";
+    }
+
+    const activeTags = new Set(pq.tagTerms);
+    const renderCards = (list) => list.length ? list.map(n => {
+      const url = safeUrl(n.url);
+      const deg = (adj.get(n.id) || []).length;
+      const grp = getGroupKey(n, groupBy, dbs);
+      const isExp = n.id === expandedCardId;
+      const dbObj = dbs.find(d => d.id === n.dbId);
+      const tagButtons = (n.tags || []).map(t => {
+        const ct = cleanTag(t);
+        const isAct = activeTags.has(ct.toLowerCase());
+        return `<button class="mini-tag press${isAct ? " active" : ""}" type="button" data-tagclick="${esc(ct)}">#${esc(ct)}</button>`;
+      }).join("");
+      const summaryText = (n.summary || n.memo || "").trim();
+      return `<div class="node-card${isExp ? " expanded" : ""}">
+        <button class="node-row press" type="button" data-expandcard="${esc(n.id)}" aria-expanded="${isExp ? "true" : "false"}">
+          <span class="dot" style="background:${groupColor(grp, allGroups)};margin-top:6px;"></span>
+          <div style="flex:1;min-width:0;">
+            <div class="node-title">${markEmoji(n.id) ? `<span class="mark-badge">${markEmoji(n.id)}</span>` : ""}${esc(n.label)}</div>
+            <div class="node-sub">${esc(n.cat || "미분류")} · ${esc(getRegion(n))}${n.date ? " · " + esc(n.date) : ""}</div>
+          </div>
+          <span class="node-deg">${deg}</span>
+          <span class="node-chev" aria-hidden="true">▾</span>
+        </button>
+        ${renderMarkStrip(n.id, "card-mark-row")}
+        ${isExp ? `<div class="node-detail">
+          ${summaryText ? `<p class="node-detail-summary">${esc(summaryText)}</p>` : `<p class="node-detail-summary">등록된 상세 설명이 없어요.</p>`}
+          <div class="node-detail-meta">
+            ${dbObj ? `<span class="detail-chip">DB · ${esc(dbObj.name)}</span>` : ""}
+            <span class="detail-chip">주제 · ${esc(n.cat || "미분류")}</span>
+            <span class="detail-chip">지역 · ${esc(getRegion(n))}</span>
+            <span class="detail-chip">목표 · ${esc(getGoal(n))}</span>
+            <span class="detail-chip">기간 · ${esc(getPeriod(n))}</span>
+            <span class="detail-chip">연결 · ${deg}건</span>
+          </div>
+          ${tagButtons ? `<div class="node-card-tags">${tagButtons}</div>` : ""}
+          <div class="node-links">
+            <button class="chat-pill press" type="button" data-prepchat="${esc(n.id)}">💬 대화 준비</button>
+            <button class="btn btn-ghost press" type="button" data-focusnode="${esc(n.id)}" style="min-height:32px;padding:0 10px;font-size:12px;">그래프 중심으로</button>
+            <button class="btn btn-ghost press" type="button" data-editnode="${esc(n.id)}" style="min-height:32px;padding:0 10px;font-size:12px;">수정</button>
+            ${url ? `<button class="copy-pill press" type="button" data-copyurl="${esc(url)}">📋 주소 복사</button>` : ""}
+          </div>
+        </div>` : `${tagButtons ? `<div class="node-card-tags">${tagButtons}</div>` : ""}
+        <div class="node-links">
+          <button class="chat-pill press" type="button" data-prepchat="${esc(n.id)}">💬 대화 준비</button>
+          ${url ? `<button class="copy-pill press" type="button" data-copyurl="${esc(url)}">📋 주소 복사</button>` : ""}
+        </div>`}
+      </div>`;
+    }).join("") : `<div class="empty">일치하는 항목이 없어요.</div>`;
+
+    document.getElementById("graphList").innerHTML = renderCards(matched);
+    document.getElementById("fullListWrap").innerHTML = renderCards(matched);
+
+    document.getElementById("dbListWrap").innerHTML = dbs.map(d => {
+      const cnt = allNodes.filter(n => n.dbId === d.id).length;
+      const url = safeUrl(d.url);
+      return `<div class="db-card">
+        <div style="min-width:0;flex:1;">
+          <div class="db-name"><span class="dot" style="background:${esc(d.color || "#3b5bdb")};margin-right:6px;"></span>${esc(d.name)}</div>
+          <div class="db-meta">${cnt}건${d.memo ? " · " + esc(d.memo) : ""}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          ${url ? `<a class="link-pill press" href="${esc(url)}" target="_blank" rel="noopener noreferrer">DB 열기</a>` : ""}
+          <button class="btn btn-ghost press" type="button" data-editdb="${esc(d.id)}" style="min-height:34px;padding:0 10px;">수정</button>
+        </div>
+      </div>`;
+    }).join("") || `<div class="empty">등록된 노션 DB가 없어요. '+ DB 추가'로 연결해 보세요.</div>`;
+    syncSampleButtons(dbs, allNodes);
+  }
+
+  const SEED_DB_IDS = new Set(SEED_DBS.map(d => d.id));
+  const SEED_NODE_IDS = new Set(SEED_NODES.map(n => n.id));
+  let clearSampleConfirm = false;
+
+  function syncSampleButtons(dbs, allNodes) {
+    const sampleDbCount = dbs.filter(d => SEED_DB_IDS.has(d.id)).length;
+    const sampleNodeCount = allNodes.filter(n => SEED_NODE_IDS.has(n.id)).length;
+    const total = sampleDbCount + sampleNodeCount;
+    const delBtn = document.getElementById("clearSampleBtn");
+    const resBtn = document.getElementById("restoreSampleBtn");
+    if (!delBtn || !resBtn) return;
+    if (total > 0) {
+      delBtn.style.display = "";
+      resBtn.style.display = "none";
+      delBtn.textContent = clearSampleConfirm
+        ? `한 번 더 탭해 삭제 (${total}건)`
+        : `🧹 샘플 삭제 (${sampleDbCount}·${sampleNodeCount})`;
+    } else {
+      clearSampleConfirm = false;
+      delBtn.style.display = "none";
+      resBtn.style.display = "";
+    }
+  }
+
+  document.getElementById("clearSampleBtn").addEventListener("click", () => {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+    const sampleDbs = dbs.filter(d => SEED_DB_IDS.has(d.id));
+    const sampleNodes = allNodes.filter(n => SEED_NODE_IDS.has(n.id));
+    if (!sampleDbs.length && !sampleNodes.length) return;
+    if (!clearSampleConfirm) {
+      clearSampleConfirm = true;
+      syncSampleButtons(dbs, allNodes);
+      toast("실제 노션 DB는 그대로 두고 샘플만 지우려면 한 번 더 눌러 주세요.");
+      setTimeout(() => {
+        if (!clearSampleConfirm) return;
+        clearSampleConfirm = false;
+        syncSampleButtons(loadByPrefix(SEED_DBS, "ndg_db_"), loadByPrefix(SEED_NODES, "ndg_node_"));
+      }, 4500);
+      return;
+    }
+    sampleDbs.forEach(d => localStorage.setItem("ndg_db_" + d.id, JSON.stringify({ id: d.id, _deleted: true })));
+    sampleNodes.forEach(n => localStorage.setItem("ndg_node_" + n.id, JSON.stringify({ id: n.id, _deleted: true })));
+    if (SEED_DB_IDS.has(selectedDb)) { selectedDb = "all"; sessionStorage.setItem("ndg_db_filter", "all"); }
+    if (SEED_NODE_IDS.has(selectedId)) { selectedId = ""; sessionStorage.setItem("ndg_selected", ""); }
+    if (SEED_NODE_IDS.has(focusId)) { focusId = ""; sessionStorage.setItem("ndg_focus", ""); }
+    clearSampleConfirm = false;
+    toast(`샘플 데이터 삭제 완료 (DB ${sampleDbs.length} · 항목 ${sampleNodes.length})`);
+    renderAll(true);
+  });
+
+  document.getElementById("restoreSampleBtn").addEventListener("click", () => {
+    SEED_DBS.forEach(d => localStorage.removeItem("ndg_db_" + d.id));
+    SEED_NODES.forEach(n => localStorage.removeItem("ndg_node_" + n.id));
+    toast("예시 샘플 데이터를 복원했어요.");
+    renderAll(true);
+  });
+
+  function syncUrlBtn(inputId, btnId) {
+    const u = safeUrl(document.getElementById(inputId).value);
+    const btn = document.getElementById(btnId);
+    btn.setAttribute("href", u || "#");
+    btn.style.opacity = u ? "1" : "0.45";
+    btn.style.pointerEvents = u ? "auto" : "none";
+  }
+
+  function openDbSheet(dbId) {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    editingDbId = dbId || null;
+    delDbConfirm = false;
+    const d = dbId ? dbs.find(x => x.id === dbId) : null;
+    document.getElementById("dbSheetTitle").textContent = d ? "노션 DB 수정" : "노션 DB 등록";
+    document.getElementById("dbName").value = d?.name || "";
+    document.getElementById("dbUrl").value = d?.url || "";
+    document.getElementById("dbColor").value = d?.color || "#3b5bdb";
+    document.getElementById("dbMemo").value = d?.memo || "";
+    document.getElementById("dbExtraRow").style.display = d ? "grid" : "none";
+    document.getElementById("dbDelBtn").textContent = "삭제";
+    syncUrlBtn("dbUrl", "dbUrlOpen");
+    document.getElementById("dbOverlay").classList.add("open");
+  }
+
+  function openNodeSheet(nodeId) {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+    document.getElementById("ndDb").innerHTML = dbs.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
+    editingNodeId = nodeId || null;
+    delNodeConfirm = false;
+    const n = nodeId ? allNodes.find(x => x.id === nodeId) : null;
+    document.getElementById("nodeSheetTitle").textContent = n ? "항목 수정" : "항목 추가";
+    document.getElementById("ndDb").value = n?.dbId || (selectedDb !== "all" ? selectedDb : (dbs[0]?.id || ""));
+    document.getElementById("ndTitle").value = n?.label || "";
+    document.getElementById("ndCat").value = n?.cat || "";
+    document.getElementById("ndDate").value = n?.date || "";
+    document.getElementById("ndTags").value = (n?.tags || []).join(", ");
+    document.getElementById("ndUrl").value = n?.url || "";
+    document.getElementById("ndSummary").value = n?.summary || "";
+    const delBtn = document.getElementById("ndDelBtn");
+    delBtn.style.display = n ? "" : "none";
+    delBtn.textContent = "항목 삭제";
+    syncUrlBtn("ndUrl", "ndUrlOpen");
+    document.getElementById("nodeOverlay").classList.add("open");
+  }
+
+  // Events
+  const searchInput = document.getElementById("searchInput");
+  const clearSearch = document.getElementById("clearSearch");
+  searchInput.value = query;
+  clearSearch.hidden = !query;
+  searchInput.addEventListener("input", () => {
+    query = searchInput.value;
+    sessionStorage.setItem("ndg_query", query);
+    clearSearch.hidden = !query;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderAll(true), 120);
+  });
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      query = searchInput.value;
+      sessionStorage.setItem("ndg_query", query);
+      clearSearch.hidden = !query;
+      const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+      const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+      const { matched } = buildGraphData(dbs, allNodes);
+      if (matched.length > 0) {
+        selectedId = matched[0].id;
+        focusId = matched[0].id;
+        sessionStorage.setItem("ndg_selected", selectedId);
+        sessionStorage.setItem("ndg_focus", focusId);
+      }
+      viewMode = "overview";
+      sessionStorage.setItem("ndg_mode", "overview");
+      renderAll(true);
+    }
+  });
+  clearSearch.addEventListener("click", () => applySearch("", false));
+  document.getElementById("bannerClearBtn").addEventListener("click", () => applySearch("", false));
+
+  document.getElementById("tabGraph").addEventListener("click", () => { activeTab = "graph"; sessionStorage.setItem("ndg_tab", "graph"); renderAll(true); });
+  document.getElementById("tabList").addEventListener("click", () => { activeTab = "list"; sessionStorage.setItem("ndg_tab", "list"); renderAll(false); });
+  document.getElementById("modeToggleBtn").addEventListener("click", () => {
+    viewMode = viewMode === "overview" ? "focus" : "overview";
+    sessionStorage.setItem("ndg_mode", viewMode);
+    renderAll(true);
+  });
+  document.getElementById("openDbBtn").addEventListener("click", () => openDbSheet(null));
+  document.getElementById("addDbQuickBtn").addEventListener("click", () => openDbSheet(null));
+  document.getElementById("addNodeBtn").addEventListener("click", () => openNodeSheet(null));
+  document.getElementById("dbUrl").addEventListener("input", () => syncUrlBtn("dbUrl", "dbUrlOpen"));
+  document.getElementById("ndUrl").addEventListener("input", () => syncUrlBtn("ndUrl", "ndUrlOpen"));
+
+  document.querySelectorAll(".overlay").forEach(ov => {
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+  });
+
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest("[data-close]");
+    if (closeBtn) { document.getElementById(closeBtn.dataset.close).classList.remove("open"); return; }
+    const dbChip = e.target.closest("[data-dbchip]");
+    if (dbChip) { selectedDb = dbChip.dataset.dbchip; sessionStorage.setItem("ndg_db_filter", selectedDb); renderAll(true); return; }
+    const gbChip = e.target.closest("[data-gb]");
+    if (gbChip) {
+      groupBy = gbChip.dataset.gb;
+      localStorage.setItem("ndg_groupby", groupBy);
+      viewMode = "overview";
+      sessionStorage.setItem("ndg_mode", "overview");
+      renderAll(true);
+      toast(`${GROUP_LABELS[groupBy]}로 분류했어요`);
+      return;
+    }
+    const tagBtn = e.target.closest("[data-tagclick]");
+    if (tagBtn) {
+      const clicked = cleanTag(tagBtn.dataset.tagclick);
+      const token = "#" + clicked;
+      if (query.trim().toLowerCase() === token.toLowerCase()) {
+        applySearch("", true);
+        toast("태그 검색을 해제했어요");
+      } else {
+        applySearch(token, true);
+        toast(`${token} 검색 결과를 그래프에 반영했어요`);
+      }
+      return;
+    }
+    const editDb = e.target.closest("[data-editdb]");
+    if (editDb) { openDbSheet(editDb.dataset.editdb); return; }
+    const editNode = e.target.closest("[data-editnode]");
+    if (editNode) { openNodeSheet(editNode.dataset.editnode); return; }
+    const expandBtn = e.target.closest("[data-expandcard]");
+    if (expandBtn) {
+      const id = expandBtn.dataset.expandcard;
+      expandedCardId = (expandedCardId === id) ? "" : id;
+      sessionStorage.setItem("ndg_expanded", expandedCardId);
+      if (expandedCardId) {
+        const allNodesExp = loadByPrefix(SEED_NODES, "ndg_node_");
+        const dbsExp = loadByPrefix(SEED_DBS, "ndg_db_");
+        const foundExp = allNodesExp.find(x => x.id === expandedCardId);
+        if (foundExp) saveActiveItem(foundExp, dbsExp);
+      }
+      // Do NOT alter selectedId or top #kgInfo panel (reserved for graph node interactions)
+      renderAll(false);
+      return;
+    }
+    const selBtn = e.target.closest("[data-selectnode]");
+    if (selBtn) {
+      selectedId = selBtn.dataset.selectnode;
+      sessionStorage.setItem("ndg_selected", selectedId);
+      activeTab = "graph";
+      sessionStorage.setItem("ndg_tab", "graph");
+      renderAll(false);
+      return;
+    }
+    const recBtn = e.target.closest("[data-recenter]");
+    if (recBtn) {
+      focusId = recBtn.dataset.recenter;
+      selectedId = focusId;
+      viewMode = "focus";
+      sessionStorage.setItem("ndg_mode", "focus");
+      sessionStorage.setItem("ndg_focus", focusId);
+      renderAll(true);
+      return;
+    }
+  });
+
+  document.getElementById("dbForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("dbName").value.trim();
+    if (!name) return;
+    const id = editingDbId || ("db-" + Date.now().toString(36));
+    localStorage.setItem("ndg_db_" + id, JSON.stringify({
+      id, name,
+      url: document.getElementById("dbUrl").value.trim(),
+      color: document.getElementById("dbColor").value,
+      memo: document.getElementById("dbMemo").value.trim()
+    }));
+    document.getElementById("dbOverlay").classList.remove("open");
+    toast(editingDbId ? "DB를 수정했어요" : "새 DB를 등록했어요");
+    renderAll(true);
+  });
+
+  document.getElementById("dbDelBtn").addEventListener("click", () => {
+    if (!editingDbId) return;
+    if (!delDbConfirm) { delDbConfirm = true; document.getElementById("dbDelBtn").textContent = "한 번 더 눌러 삭제"; return; }
+    localStorage.setItem("ndg_db_" + editingDbId, JSON.stringify({ id: editingDbId, _deleted: true }));
+    if (selectedDb === editingDbId) selectedDb = "all";
+    document.getElementById("dbOverlay").classList.remove("open");
+    toast("DB를 삭제했어요");
+    renderAll(true);
+  });
+
+  document.getElementById("nodeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const label = document.getElementById("ndTitle").value.trim();
+    if (!label) return;
+    const id = editingNodeId || ("n-" + Date.now().toString(36));
+    const tags = document.getElementById("ndTags").value.split(",").map(s => cleanTag(s)).filter(Boolean);
+    localStorage.setItem("ndg_node_" + id, JSON.stringify({
+      id,
+      dbId: document.getElementById("ndDb").value,
+      label,
+      cat: document.getElementById("ndCat").value.trim() || "미분류",
+      date: document.getElementById("ndDate").value.trim(),
+      tags,
+      url: document.getElementById("ndUrl").value.trim(),
+      summary: document.getElementById("ndSummary").value.trim()
+    }));
+    selectedId = id;
+    document.getElementById("nodeOverlay").classList.remove("open");
+    toast(editingNodeId ? "항목을 수정했어요" : "항목을 추가했어요");
+    renderAll(true);
+  });
+
+  document.getElementById("ndDelBtn").addEventListener("click", () => {
+    if (!editingNodeId) return;
+    if (!delNodeConfirm) { delNodeConfirm = true; document.getElementById("ndDelBtn").textContent = "한 번 더 눌러 삭제"; return; }
+    localStorage.setItem("ndg_node_" + editingNodeId, JSON.stringify({ id: editingNodeId, _deleted: true }));
+    document.getElementById("nodeOverlay").classList.remove("open");
+    toast("항목을 삭제했어요");
+    renderAll(true);
+  });
+
+  // Pointer hover tooltip (desktop) + long-press tooltip (mobile) + drag + single/double tap on SVG
+  const svgEl = document.getElementById("kgSvg");
+  const tooltipEl = document.getElementById("kgTooltip");
+  // Camera zoom/pan state (viewBox 600 x 380 base)
+  const BASE_W = 600, BASE_H = 380;
+  let cam = { scale: 1, tx: 0, ty: 0 };
+  function applyCam() {
+    const s = Math.max(0.65, Math.min(3.2, cam.scale));
+    cam.scale = s;
+    const vw = BASE_W / s;
+    const vh = BASE_H / s;
+    const vx = (BASE_W - vw) / 2 + cam.tx;
+    const vy = (BASE_H - vh) / 2 + cam.ty;
+    svgEl.setAttribute("viewBox", `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+    const pctEl = document.getElementById("zoomPctBtn");
+    if (pctEl) pctEl.textContent = Math.round(s * 100) + "%";
+  }
+  function resetCam() { cam = { scale: 1, tx: 0, ty: 0 }; applyCam(); }
+  document.getElementById("zoomInBtn").addEventListener("click", () => { cam.scale = Math.min(3.2, cam.scale * 1.25); applyCam(); });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => { cam.scale = Math.max(0.65, cam.scale / 1.25); applyCam(); });
+  document.getElementById("zoomResetBtn").addEventListener("click", resetCam);
+  document.getElementById("zoomPctBtn").addEventListener("click", resetCam);
+  svgEl.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    cam.scale = Math.max(0.65, Math.min(3.2, cam.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    applyCam();
+  }, { passive: false });
+  let pinchDist0 = 0, pinchScale0 = 1;
+  let pinchMidX0 = 0, pinchMidY0 = 0, pinchTx0 = 0, pinchTy0 = 0;
+  let panning = { active: false, x: 0, y: 0, tx0: 0, ty0: 0 };
+  svgEl.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      sim.draggingId = null;
+      panning.active = false;
+      const t0 = e.touches[0], t1 = e.touches[1];
+      pinchDist0 = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY) || 1;
+      pinchScale0 = cam.scale;
+      pinchMidX0 = (t0.clientX + t1.clientX) / 2;
+      pinchMidY0 = (t0.clientY + t1.clientY) / 2;
+      pinchTx0 = cam.tx;
+      pinchTy0 = cam.ty;
+    }
+  }, { passive: false });
+  function isRotatedFs() {
+    return isGraphFs && graphCardEl.classList.contains("fs-rotate") && window.innerHeight > window.innerWidth;
+  }
+  function screenDeltaToLocal(dx, dy, rect) {
+    if (isRotatedFs()) {
+      // Element is rotated +90deg clockwise: screen +Y -> local +X, screen -X -> local +Y
+      return { lx: dy, ly: -dx, lw: rect.height || 1, lh: rect.width || 1 };
+    }
+    return { lx: dx, ly: dy, lw: rect.width || 1, lh: rect.height || 1 };
+  }
+  svgEl.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchDist0 > 0) {
+      e.preventDefault();
+      const t0 = e.touches[0], t1 = e.touches[1];
+      const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+      const midX = (t0.clientX + t1.clientX) / 2;
+      const midY = (t0.clientY + t1.clientY) / 2;
+      const rect = svgEl.getBoundingClientRect();
+      cam.scale = Math.max(0.65, Math.min(3.2, pinchScale0 * (d / pinchDist0)));
+      const vw = BASE_W / cam.scale;
+      const vh = BASE_H / cam.scale;
+      const dl = screenDeltaToLocal(midX - pinchMidX0, midY - pinchMidY0, rect);
+      cam.tx = pinchTx0 - dl.lx * (vw / dl.lw);
+      cam.ty = pinchTy0 - dl.ly * (vh / dl.lh);
+      applyCam();
+    }
+  }, { passive: false });
+  svgEl.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinchDist0 = 0; }, { passive: true });
+
+  // YouTube-style landscape fullscreen toggle for the graph card
+  const graphCardEl = document.querySelector(".graph-card");
+  const fsToggleBtn = document.getElementById("fsToggleBtn");
+  let isGraphFs = false;
+  // Fullscreen auto-hide HUD timer (YouTube-style)
+  let fsHudTimer = null;
+  function pokeFsHud() {
+    if (!isGraphFs) return;
+    graphCardEl.classList.remove("fs-hud-hidden");
+    clearTimeout(fsHudTimer);
+    fsHudTimer = setTimeout(() => {
+      if (isGraphFs) graphCardEl.classList.add("fs-hud-hidden");
+    }, 3000);
+  }
+  graphCardEl.addEventListener("pointerdown", pokeFsHud);
+
+  // YouTube comments-style bottom detail sheet
+  const ytSheet = document.getElementById("ytSheet");
+  const ytSheetTitle = document.getElementById("ytSheetTitle");
+  const ytSheetBody = document.getElementById("ytSheetBody");
+  const ytSheetExpandBtn = document.getElementById("ytSheetExpandBtn");
+  function openYtSheet(nodeId) {
+    const allNodesS = loadByPrefix(SEED_NODES, "ndg_node_");
+    const dbsS = loadByPrefix(SEED_DBS, "ndg_db_");
+    const node = allNodesS.find(x => x.id === nodeId);
+    if (!node) return;
+    saveActiveItem(node, dbsS);
+    const dbObj = dbsS.find(d => d.id === node.dbId);
+    const summaryText = (node.summary || node.memo || "등록된 상세 설명이 없어요.").trim();
+    ytSheetTitle.textContent = node.label;
+    ytSheetBody.innerHTML = `
+      <div class="node-detail-meta">
+        ${dbObj ? `<span class="detail-chip">DB · ${esc(dbObj.name)}</span>` : ""}
+        <span class="detail-chip">주제 · ${esc(node.cat || "미분류")}</span>
+        <span class="detail-chip">지역 · ${esc(getRegion(node))}</span>
+        <span class="detail-chip">목표 · ${esc(getGoal(node))}</span>
+        <span class="detail-chip">기간 · ${esc(getPeriod(node))}</span>
+        ${node.date ? `<span class="detail-chip">일정 · ${esc(node.date)}</span>` : ""}
+      </div>
+      <p class="node-detail-summary">${esc(summaryText)}</p>
+      ${(node.tags || []).length ? `<div class="node-card-tags">${node.tags.map(t => `<button class="mini-tag press" type="button" data-tagclick="${esc(cleanTag(t))}">#${esc(cleanTag(t))}</button>`).join("")}</div>` : ""}
+    `;
+    ytSheet.classList.add("open");
+  }
+  function closeYtSheet() {
+    ytSheet.classList.remove("open", "full");
+    ytSheetExpandBtn.textContent = "펼치기";
+  }
+  function toggleYtSheetHeight() {
+    const isFull = ytSheet.classList.toggle("full");
+    ytSheetExpandBtn.textContent = isFull ? "줄이기" : "펼치기";
+  }
+  document.getElementById("ytSheetHandle").addEventListener("click", toggleYtSheetHeight);
+  ytSheetExpandBtn.addEventListener("click", toggleYtSheetHeight);
+  document.getElementById("ytSheetCloseBtn").addEventListener("click", closeYtSheet);
+
+  function setGraphFullscreen(on) {
+    isGraphFs = !!on;
+    graphCardEl.classList.toggle("fs-active", isGraphFs);
+    graphCardEl.classList.toggle("fs-rotate", isGraphFs);
+    graphCardEl.classList.remove("fs-hud-hidden");
+    fsToggleBtn.textContent = isGraphFs ? "✕ 닫기" : "⛶ 전체화면";
+    document.body.style.overflow = isGraphFs ? "hidden" : "";
+    if (isGraphFs) {
+      closeYtSheet();
+      if (graphCardEl.requestFullscreen) {
+        graphCardEl.requestFullscreen().then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+          }
+        }).catch(() => {});
+      } else if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+      pokeFsHud();
+      toast("가로 전체화면! 탭하면 버튼이 나타나고 3초 후 숨어요");
+    } else {
+      clearTimeout(fsHudTimer);
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch {}
+      }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  }
+  fsToggleBtn.addEventListener("click", () => setGraphFullscreen(!isGraphFs));
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && isGraphFs && graphCardEl.classList.contains("fs-rotate") === false) {
+      setGraphFullscreen(false);
+    }
+  });
+
+  // Display layout mode switcher (자동 / 세로 / 가로 / 폴더블) + Text scale switcher (보통 / 크게 / 아주 크게)
+  function applyTextScale(sc) {
+    const num = [1, 1.18, 1.34].includes(Number(sc)) ? Number(sc) : 1;
+    localStorage.setItem("ndg_text_scale", String(num));
+    document.body.classList.remove("text-lg", "text-xl");
+    if (num >= 1.3) document.body.classList.add("text-xl");
+    else if (num >= 1.1) document.body.classList.add("text-lg");
+    document.querySelectorAll("#layoutRow [data-tscale]").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.tscale) === num);
+    });
+  }
+  applyTextScale(localStorage.getItem("ndg_text_scale") || "1");
+
+  function applyLayoutMode(mode) {
+    const m = ["auto", "portrait", "landscape", "foldable"].includes(mode) ? mode : "auto";
+    document.body.classList.remove("layout-portrait", "layout-landscape", "layout-foldable");
+    if (m !== "auto") document.body.classList.add("layout-" + m);
+    localStorage.setItem("ndg_layout_mode", m);
+    document.querySelectorAll("#layoutRow [data-layout]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.layout === m);
+    });
+  }
+  applyLayoutMode(localStorage.getItem("ndg_layout_mode") || "auto");
+  document.getElementById("layoutRow").addEventListener("click", (e) => {
+    const tsBtn = e.target.closest("[data-tscale]");
+    if (tsBtn) {
+      applyTextScale(tsBtn.dataset.tscale);
+      renderAll(false);
+      toast("글자 크기를 조절했어요");
+      return;
+    }
+    const btn = e.target.closest("[data-layout]");
+    if (!btn) return;
+    applyLayoutMode(btn.dataset.layout);
+    const labelMap = { auto: "자동 화면", portrait: "세로 화면", landscape: "가로 화면", foldable: "폴더블 화면" };
+    toast(labelMap[btn.dataset.layout] + "으로 바꿨어요");
+  });
+
+  // Auto-hide zoom bar in normal view as well (shows on tap/wheel, hides after 3s)
+  const stageElForHud = document.getElementById("svgStage");
+  let zoomHudTimer = null;
+  function pokeZoomHud() {
+    stageElForHud.classList.remove("zoom-hidden");
+    clearTimeout(zoomHudTimer);
+    zoomHudTimer = setTimeout(() => {
+      stageElForHud.classList.add("zoom-hidden");
+    }, 3000);
+  }
+  stageElForHud.addEventListener("pointerdown", pokeZoomHud);
+  stageElForHud.addEventListener("wheel", pokeZoomHud, { passive: true });
+  pokeZoomHud();
+
+  // SNS Share Composer Sheet
+  const shareOverlay = document.getElementById("shareOverlay");
+  const shareTextEl = document.getElementById("shareText");
+  const shareFileInput = document.getElementById("shareFileInput");
+  const shareFileName = document.getElementById("shareFileName");
+  let shareFileLabel = "";
+  function getActiveItemForShare() {
+    try { return JSON.parse(localStorage.getItem("ndg_active_item") || "null"); } catch { return null; }
+  }
+  function buildShareDraftText() {
+    const item = getActiveItemForShare();
+    if (!item) return "공유할 내용을 입력해 주세요.";
+    const lines = [item.label];
+    if (document.getElementById("optSummary").checked && item.summary) {
+      lines.push("", item.summary.slice(0, 180));
+    }
+    if (document.getElementById("optUrl").checked && item.url) {
+      lines.push("", item.url);
+    }
+    if (document.getElementById("optTags").checked && (item.tags || []).length) {
+      lines.push("", item.tags.map(t => "#" + String(t).replace(/^#/, "").replace(/\s+/g, "")).join(" "));
+    }
+    return lines.join("\n");
+  }
+  function persistShareDraft() {
+    const item = getActiveItemForShare();
+    const channels = [...document.querySelectorAll("#snsChips .sns-chip.active")].map(b => b.dataset.sns);
+    const payload = {
+      item,
+      channels,
+      includeUrl: document.getElementById("optUrl").checked,
+      includeTags: document.getElementById("optTags").checked,
+      includeSummary: document.getElementById("optSummary").checked,
+      requestImageCard: document.getElementById("optImage").checked,
+      attachmentName: shareFileLabel,
+      text: shareTextEl.value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem("ndg_share_draft", JSON.stringify(payload));
+  }
+  function openShareSheet() {
+    shareTextEl.value = buildShareDraftText();
+    persistShareDraft();
+    shareOverlay.classList.add("open");
+  }
+  document.getElementById("openShareBtn").addEventListener("click", openShareSheet);
+  document.getElementById("ytShareBtn").addEventListener("click", openShareSheet);
+  document.getElementById("shareCloseBtn").addEventListener("click", () => shareOverlay.classList.remove("open"));
+  document.getElementById("snsChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sns]");
+    if (!b) return;
+    b.classList.toggle("active");
+    persistShareDraft();
+  });
+  ["optUrl", "optTags", "optSummary", "optImage"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      shareTextEl.value = buildShareDraftText();
+      persistShareDraft();
+    });
+  });
+  shareTextEl.addEventListener("input", persistShareDraft);
+  shareFileInput.addEventListener("change", () => {
+    const f = shareFileInput.files && shareFileInput.files[0];
+    shareFileLabel = f ? f.name : "";
+    shareFileName.textContent = f ? `선택된 파일: ${f.name} (파일은 저장·전송되지 않고 이름만 표시돼요)` : "";
+    persistShareDraft();
+  });
+  document.getElementById("shareSaveBtn").addEventListener("click", () => {
+    persistShareDraft();
+    toast("공유 초안을 저장했어요");
+  });
+  document.getElementById("shareSendLink").addEventListener("click", () => {
+    persistShareDraft();
+    const draft = shareTextEl.value.trim();
+    copyToClipboard(draft, "공유 초안을 복사했어요. 원하는 곳에 붙여넣어 사용하세요", "복사할 초안이 비어 있어요");
+  });
+
+  function saveActiveItem(node, dbs) {
+    if (!node) return;
+    const dbObj = (dbs || loadByPrefix(SEED_DBS, "ndg_db_")).find(d => d.id === node.dbId);
+    const payload = {
+      id: node.id,
+      label: node.label,
+      cat: node.cat || "미분류",
+      dbName: dbObj?.name || "",
+      url: safeUrl(node.url) || "",
+      tags: node.tags || [],
+      date: node.date || "",
+      summary: (node.summary || node.memo || "").slice(0, 300)
+    };
+    localStorage.setItem("ndg_active_item", JSON.stringify(payload));
+    const titleEl = document.getElementById("staticActionTitle");
+    if (titleEl) titleEl.textContent = `선택됨: ${node.label}`;
+  }
+  function pulseStaticBar() {
+    const bar = document.getElementById("staticActionBar");
+    if (!bar) return;
+    bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    bar.classList.remove("pulse");
+    void bar.offsetWidth;
+    bar.classList.add("pulse");
+    setTimeout(() => bar.classList.remove("pulse"), 1400);
+  }
+  function copyText(txt) {
+    if (!txt) return;
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    toast(ok ? "주소를 복사했어요!" : "복사하지 못했어요. 길게 눌러 직접 복사해 주세요.");
+  }
+  function copyToClipboard(text, okMsg, failMsg) {
+    if (!text) { toast(failMsg || "복사할 내용이 없어요"); return; }
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+      toast(ok ? okMsg : (failMsg || "복사하지 못했어요. 길게 눌러 직접 복사해 주세요."));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const copyBtn = e.target.closest("[data-copyurl]");
+    if (copyBtn) { copyText(copyBtn.dataset.copyurl); return; }
+    const prepBtn = e.target.closest("[data-prepchat]");
+    if (prepBtn) {
+      const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+      const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+      const node = allNodes.find(x => x.id === prepBtn.dataset.prepchat);
+      if (node) {
+        saveActiveItem(node, dbs);
+        toast("아래 [💬 대화 복사] 버튼으로 프롬프트를 복사할 수 있어요");
+        pulseStaticBar();
+      }
+    }
+  });
+  let pressTimer = null;
+  let tooltipVisibleId = null;
+
+  function svgPt(ev) {
+    const r = svgEl.getBoundingClientRect();
+    const vw = BASE_W / cam.scale;
+    const vh = BASE_H / cam.scale;
+    const vx = (BASE_W - vw) / 2 + cam.tx;
+    const vy = (BASE_H - vh) / 2 + cam.ty;
+    let u, v;
+    if (isRotatedFs()) {
+      u = (ev.clientY - r.top) / Math.max(r.height, 1);
+      v = (r.right - ev.clientX) / Math.max(r.width, 1);
+    } else {
+      u = (ev.clientX - r.left) / Math.max(r.width, 1);
+      v = (ev.clientY - r.top) / Math.max(r.height, 1);
+    }
+    return { x: vx + u * vw, y: vy + v * vh };
+  }
+  function showNodeTooltip(nodeId, offsetAbovePx) {
+    const sn = sim.nodes.find(x => x.id === nodeId);
+    if (!sn) return;
+    const allNodes = loadByPrefix(SEED_NODES, "ndg_node_");
+    const full = allNodes.find(x => x.id === nodeId);
+    const title = full ? full.label : sn.label;
+    const meta = full ? `${full.cat || "미분류"} · ${getRegion(full)}${full.date ? " · " + full.date : ""}` : sn.grp;
+    tooltipEl.innerHTML = `<div class="tt-title">${esc(title)}</div><div class="tt-meta">${esc(meta)}</div>`;
+    const r = svgEl.getBoundingClientRect();
+    const px = (sn.x / 600) * r.width;
+    const py = (sn.y / 380) * r.height - (sn.h / 380) * r.height * 0.5 - (offsetAbovePx || 6);
+    const clampedX = Math.max(88, Math.min(r.width - 88, px));
+    const clampedY = Math.max(54, py);
+    tooltipEl.style.left = clampedX + "px";
+    tooltipEl.style.top = clampedY + "px";
+    tooltipEl.classList.add("show");
+    tooltipVisibleId = nodeId;
+  }
+  function hideNodeTooltip() {
+    clearTimeout(pressTimer);
+    pressTimer = null;
+    tooltipEl.classList.remove("show");
+    tooltipVisibleId = null;
+  }
+
+  svgEl.addEventListener("pointerover", (ev) => {
+    if (ev.pointerType !== "mouse") return;
+    const g = ev.target.closest("[data-drag]");
+    if (!g) { hideNodeTooltip(); return; }
+    showNodeTooltip(g.dataset.drag, 8);
+  });
+  svgEl.addEventListener("pointerleave", () => {
+    if (!sim.draggingId) hideNodeTooltip();
+  });
+  svgEl.addEventListener("pointerdown", (ev) => {
+    if (pinchDist0 > 0) return;
+    const g = ev.target.closest("[data-drag]");
+    if (!g) {
+      hideNodeTooltip();
+      panning = { active: true, x: ev.clientX, y: ev.clientY, tx0: cam.tx, ty0: cam.ty };
+      svgEl.style.cursor = "grabbing";
+      try { svgEl.setPointerCapture(ev.pointerId); } catch {}
+      return;
+    }
+    const id = g.dataset.drag;
+    const n = sim.nodes.find(x => x.id === id);
+    if (!n) return;
+    const p = svgPt(ev);
+    sim.draggingId = id; sim.dragMoved = false;
+    sim.startX = p.x; sim.startY = p.y;
+    sim.ox = n.x - p.x; sim.oy = n.y - p.y;
+    try { svgEl.setPointerCapture(ev.pointerId); } catch {}
+    if (ev.pointerType !== "mouse") {
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        if (sim.draggingId === id && !sim.dragMoved) showNodeTooltip(id, 22);
+      }, 260);
+    } else {
+      showNodeTooltip(id, 8);
+    }
+    if (!sim.raf) sim.raf = requestAnimationFrame(stepPhysics);
+  });
+  svgEl.addEventListener("pointermove", (ev) => {
+    if (panning.active) {
+      const rect = svgEl.getBoundingClientRect();
+      const vw = BASE_W / cam.scale;
+      const vh = BASE_H / cam.scale;
+      const dl = screenDeltaToLocal(ev.clientX - panning.x, ev.clientY - panning.y, rect);
+      cam.tx = panning.tx0 - dl.lx * (vw / dl.lw);
+      cam.ty = panning.ty0 - dl.ly * (vh / dl.lh);
+      applyCam();
+      return;
+    }
+    if (!sim.draggingId) {
+      if (ev.pointerType === "mouse") {
+        const g = ev.target.closest("[data-drag]");
+        if (g) showNodeTooltip(g.dataset.drag, 8);
+        else hideNodeTooltip();
+      }
+      return;
+    }
+    const p = svgPt(ev);
+    const n = sim.nodes.find(x => x.id === sim.draggingId);
+    if (!n) return;
+    if (Math.hypot(p.x - sim.startX, p.y - sim.startY) > 6) {
+      sim.dragMoved = true;
+      clearTimeout(pressTimer);
+    }
+    n.x = Math.max(36, Math.min(564, p.x + sim.ox));
+    n.y = Math.max(22, Math.min(358, p.y + sim.oy));
+    if (tooltipVisibleId === n.id) showNodeTooltip(n.id, ev.pointerType === "mouse" ? 8 : 22);
+  });
+  svgEl.addEventListener("pointerup", (ev) => {
+    if (panning.active) {
+      panning.active = false;
+      svgEl.style.cursor = "";
+      return;
+    }
+    clearTimeout(pressTimer);
+    pressTimer = null;
+    const id = sim.draggingId;
+    const moved = sim.dragMoved;
+    const wasLongPreview = tooltipVisibleId === id && ev.pointerType !== "mouse";
+    sim.draggingId = null;
+    if (ev.pointerType !== "mouse") hideNodeTooltip();
+    if (!id || moved) return;
+    const now = Date.now();
+    if (sim.lastTapId === id && now - sim.lastTapTime < 340) {
+      sim.lastTapId = null;
+      viewMode = "focus";
+      focusId = id; selectedId = id;
+      sessionStorage.setItem("ndg_mode", "focus");
+      sessionStorage.setItem("ndg_focus", id);
+      renderAll(true);
+    } else {
+      sim.lastTapId = id; sim.lastTapTime = now;
+      selectedId = id;
+      sessionStorage.setItem("ndg_selected", id);
+      renderAll(false);
+      if (!isGraphFs) openYtSheet(id);
+      if (wasLongPreview) showNodeTooltip(id, 22);
+    }
+  });
+  svgEl.addEventListener("pointercancel", () => {
+    sim.draggingId = null;
+    hideNodeTooltip();
+  });
+
+  // ---------- 공개 웹용: 대화 프롬프트 복사 · 원문 열기 · 데이터 관리 ----------
+  function copyActiveChatPrompt() {
+    const item = getActiveItemForShare();
+    if (!item) { toast("먼저 그래프에서 항목을 선택해 주세요"); return; }
+    copyToClipboard(buildChatPrompt(item), "대화 프롬프트를 복사했어요. 채팅에 붙여넣어 사용하세요", "복사할 프롬프트가 없어요");
+  }
+  function openActiveUrl() {
+    const item = getActiveItemForShare();
+    const u = item ? safeUrl(item.url) : "";
+    if (!u) { toast("이 항목에는 원문 링크가 없어요. 항목의 [수정]에서 링크를 추가할 수 있어요"); return; }
+    window.open(u, "_blank", "noopener,noreferrer");
+    toast("원문 링크를 새 탭으로 열었어요");
+  }
+  document.getElementById("staticChatLink").addEventListener("click", copyActiveChatPrompt);
+  document.getElementById("staticUrlLink").addEventListener("click", openActiveUrl);
+  document.getElementById("ytChatBtn").addEventListener("click", copyActiveChatPrompt);
+  document.getElementById("ytUrlBtn").addEventListener("click", openActiveUrl);
+
+  const dataOverlay = document.getElementById("dataOverlay");
+  function refreshDataStats() {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    const nodes = loadByPrefix(SEED_NODES, "ndg_node_");
+    let marks = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("ndg_mark_") && localStorage.getItem(k)) marks++;
+    }
+    document.getElementById("dataStats").textContent = `이 브라우저에 저장된 데이터 · DB ${dbs.length}개 · 항목 ${nodes.length}건 · 찜 ${marks}개`;
+  }
+  function openDataSheet() {
+    refreshDataStats();
+    dataOverlay.classList.add("open");
+  }
+  document.getElementById("syncPromptBtn").addEventListener("click", openDataSheet);
+  document.getElementById("dbSyncOneBtn").addEventListener("click", () => {
+    document.getElementById("dbOverlay").classList.remove("open");
+    openDataSheet();
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const dbs = loadByPrefix(SEED_DBS, "ndg_db_").map(d => ({
+      id: d.id, name: d.name || "", url: safeUrl(d.url) || "", color: d.color || "#3b5bdb", memo: d.memo || ""
+    }));
+    const nodes = loadByPrefix(SEED_NODES, "ndg_node_").map(n => ({
+      id: n.id, dbId: n.dbId || "", cat: n.cat || "", label: n.label || "", date: n.date || "",
+      tags: Array.isArray(n.tags) ? n.tags.map(cleanTag).filter(Boolean) : [], url: safeUrl(n.url) || "", summary: n.summary || ""
+    }));
+    const marks = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("ndg_mark_")) {
+        const v = localStorage.getItem(k) || "";
+        if (MARK_MAP[v]) marks[k.slice("ndg_mark_".length)] = v;
+      }
+    }
+    const payload = { format: "notion-db-graph-web", version: 1, exportedAt: new Date().toISOString(), dbs, nodes, marks };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `notion-db-graph-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast(`JSON 파일로 내보냈어요 · DB ${dbs.length}개 · 항목 ${nodes.length}건`);
+  });
+
+  function pickField(obj, keys) {
+    for (const k of keys) {
+      if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
+    }
+    return "";
+  }
+  function importPayload(raw) {
+    let dbsRaw = [], nodesRaw = [], marksRaw = null;
+    if (Array.isArray(raw)) {
+      nodesRaw = raw;
+    } else if (raw && typeof raw === "object") {
+      dbsRaw = Array.isArray(raw.dbs) ? raw.dbs : (Array.isArray(raw.databases) ? raw.databases : []);
+      nodesRaw = Array.isArray(raw.nodes) ? raw.nodes : (Array.isArray(raw.items) ? raw.items : []);
+      marksRaw = raw.marks && typeof raw.marks === "object" ? raw.marks : null;
+    } else {
+      toast("JSON 형식을 읽을 수 없어요. 내보낸 파일이나 항목 배열을 사용해 주세요");
+      return false;
+    }
+    if (!dbsRaw.length && !nodesRaw.length) {
+      toast("가져올 DB나 항목이 없어요. JSON 내용을 확인해 주세요");
+      return false;
+    }
+    const allDbs = loadByPrefix(SEED_DBS, "ndg_db_");
+    const dbByName = new Map(allDbs.map(d => [String(d.name || "").trim().toLowerCase(), d]));
+    let dbCount = 0, nodeCount = 0, markCount = 0;
+
+    dbsRaw.forEach((rawDb, idx) => {
+      if (!rawDb || typeof rawDb !== "object") return;
+      const name = String(pickField(rawDb, ["name", "title", "이름"]) || "").trim();
+      if (!name) return;
+      let id = String(rawDb.id || "").trim();
+      if (!id || id.length > 80) id = "db-imp-" + Date.now().toString(36) + "-" + idx;
+      const db = {
+        id,
+        name: name.slice(0, 80),
+        url: safeUrl(rawDb.url || "") || "",
+        color: /^#[0-9a-fA-F]{6}$/.test(String(rawDb.color || "")) ? rawDb.color : "#3b5bdb",
+        memo: String(rawDb.memo || "").slice(0, 200)
+      };
+      localStorage.setItem("ndg_db_" + id, JSON.stringify(db));
+      allDbs.push(db);
+      dbByName.set(db.name.toLowerCase(), db);
+      dbCount++;
+    });
+
+    let fallbackDbId = allDbs[0]?.id || "";
+    nodesRaw.forEach((rawNode, idx) => {
+      if (!rawNode || typeof rawNode !== "object") return;
+      const label = String(pickField(rawNode, ["label", "title", "name", "제목"]) || "").replace(/\s+/g, " ").trim();
+      if (!label) return;
+      let id = String(rawNode.id || "").trim();
+      if (!id || id.length > 80) id = "n-imp-" + Date.now().toString(36) + "-" + idx;
+      let dbId = String(rawNode.dbId || "").trim();
+      if (!dbId || !allDbs.some(d => d.id === dbId)) {
+        const dbName = String(rawNode.dbName || rawNode.db || "").trim().toLowerCase();
+        dbId = (dbName && dbByName.get(dbName)?.id) || fallbackDbId || "";
+      }
+      if (!dbId) {
+        const defDb = { id: "db-imported", name: "가져온 항목", url: "", color: "#3b5bdb", memo: "JSON으로 가져온 항목" };
+        localStorage.setItem("ndg_db_" + defDb.id, JSON.stringify(defDb));
+        allDbs.push(defDb);
+        dbByName.set(defDb.name.toLowerCase(), defDb);
+        dbId = defDb.id;
+        fallbackDbId = defDb.id;
+        dbCount++;
+      }
+      const rawTags = rawNode.tags !== undefined ? rawNode.tags : rawNode.태그;
+      const tags = (Array.isArray(rawTags) ? rawTags : String(rawTags || "").split(",")).map(cleanTag).filter(Boolean).slice(0, 30);
+      const node = {
+        id,
+        dbId,
+        label: label.slice(0, 160),
+        cat: (String(pickField(rawNode, ["cat", "category", "분류", "주제"]) || "미분류").trim().slice(0, 60)) || "미분류",
+        date: String(pickField(rawNode, ["date", "날짜", "마감일"]) || "").trim().slice(0, 40),
+        tags,
+        url: safeUrl(pickField(rawNode, ["url", "link", "원문", "링크"])) || "",
+        summary: String(pickField(rawNode, ["summary", "memo", "요약", "설명"]) || "").trim().slice(0, 1000)
+      };
+      localStorage.setItem("ndg_node_" + id, JSON.stringify(node));
+      nodeCount++;
+    });
+
+    if (marksRaw) {
+      const ids = new Set(loadByPrefix(SEED_NODES, "ndg_node_").map(n => n.id));
+      Object.entries(marksRaw).forEach(([id, kind]) => {
+        if (ids.has(id) && MARK_MAP[kind]) { localStorage.setItem("ndg_mark_" + id, kind); markCount++; }
+      });
+    }
+
+    if (!dbCount && !nodeCount) {
+      toast("가져올 수 있는 DB나 항목이 없었어요. JSON 내용을 확인해 주세요");
+      return false;
+    }
+    localStorage.setItem("ndg_updated", "가져옴 " + new Date().toISOString().slice(0, 10));
+    dataOverlay.classList.remove("open");
+    renderAll(true);
+    toast(`JSON에서 DB ${dbCount}개 · 항목 ${nodeCount}건을 가져왔어요`);
+    return true;
+  }
+  function importJsonText(text) {
+    let raw;
+    try { raw = JSON.parse(String(text || "").trim()); }
+    catch { toast("JSON 문법을 확인해 주세요. 올바른 JSON이 아니에요"); return; }
+    importPayload(raw);
+  }
+  document.getElementById("importJsonInput").addEventListener("change", () => {
+    const input = document.getElementById("importJsonInput");
+    const f = input.files && input.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { toast("5MB 이하의 JSON 파일만 가져올 수 있어요"); input.value = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => { importJsonText(String(reader.result || "")); input.value = ""; };
+    reader.onerror = () => { toast("파일을 읽지 못했어요"); input.value = ""; };
+    reader.readAsText(f, "utf-8");
+  });
+  document.getElementById("importPasteBtn").addEventListener("click", () => {
+    const ta = document.getElementById("importJsonText");
+    if (!ta.value.trim()) { toast("붙여넣은 JSON 내용이 없어요"); return; }
+    importJsonText(ta.value);
+    ta.value = "";
+  });
+
+  let resetDataConfirm = false;
+  let resetDataTimer = null;
+  const resetDataBtn = document.getElementById("resetDataBtn");
+  resetDataBtn.addEventListener("click", () => {
+    if (!resetDataConfirm) {
+      resetDataConfirm = true;
+      resetDataBtn.textContent = "한 번 더 누르면 전체 초기화됩니다";
+      toast("이 브라우저에 저장된 편집·가져온 데이터가 모두 지워지고 예시 데이터로 돌아갑니다");
+      clearTimeout(resetDataTimer);
+      resetDataTimer = setTimeout(() => {
+        resetDataConfirm = false;
+        resetDataBtn.textContent = "🧹 예시 데이터로 초기화";
+      }, 4500);
+      return;
+    }
+    clearTimeout(resetDataTimer);
+    resetDataConfirm = false;
+    resetDataBtn.textContent = "🧹 예시 데이터로 초기화";
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("ndg_")) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    const skeys = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith("ndg_")) skeys.push(k);
+    }
+    skeys.forEach(k => sessionStorage.removeItem(k));
+    selectedDb = "all"; query = ""; selectedId = ""; focusId = ""; expandedCardId = ""; viewMode = "overview";
+    searchInput.value = "";
+    clearSearch.hidden = true;
+    dataOverlay.classList.remove("open");
+    renderAll(true);
+    toast("예시 데이터로 초기화했어요");
+  });
+
+  renderAll(true);
+})();
+</script>
+</body>
+</html>
