@@ -280,6 +280,74 @@
     .p-body{padding:14px 16px 24px}
   }
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+
+  /* ── 3D 은하계 / 군집체 모드 ───────────────────────── */
+  main#stage.mode3d{
+    background:radial-gradient(ellipse at 50% 45%,#151e3d 0%,#0b1026 52%,#050712 100%);
+  }
+  main#stage.mode3d #zoomPct{
+    background:rgba(15,23,42,.68);border-color:rgba(148,163,184,.22);color:#cbd5e1;
+  }
+  main#stage.mode3d #hint{
+    background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);color:#e2e8f0;
+  }
+  main#stage.mode3d #tools button{
+    background:rgba(15,23,42,.72);border-color:rgba(148,163,184,.24);color:#e2e8f0;
+    backdrop-filter:blur(8px);
+  }
+  main#stage.mode3d #tools button:hover{
+    background:rgba(30,41,59,.9);border-color:rgba(165,180,252,.5);color:#fff;
+  }
+  main#stage.mode3d #tooltip{
+    background:rgba(10,15,32,.92);border-color:rgba(148,163,184,.28);color:#f8fafc;
+    box-shadow:0 12px 32px rgba(0,0,0,.5);
+  }
+  #z3d{
+    font-size:11.5px;font-weight:800;letter-spacing:-.2px;
+  }
+  #z3d.on{
+    background:linear-gradient(135deg,#4f46e5,#8b5cf6) !important;
+    border-color:rgba(199,210,254,.55) !important;
+    color:#fff !important;
+    box-shadow:0 0 18px rgba(99,102,241,.55);
+  }
+  #modeBar{
+    position:absolute;top:12px;left:12px;z-index:4;
+    display:none;align-items:center;gap:4px;padding:4px;
+    border-radius:12px;background:rgba(10,15,32,.72);
+    border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(10px);
+    box-shadow:0 8px 24px rgba(0,0,0,.36);
+  }
+  main#stage.mode3d #modeBar{display:flex}
+  #modeBar button{
+    height:28px;padding:0 10px;border:0;border-radius:8px;
+    background:transparent;color:#cbd5e1;font-size:11.5px;font-weight:700;
+    cursor:pointer;transition:.16s;white-space:nowrap;
+  }
+  #modeBar button:hover{color:#fff;background:rgba(255,255,255,.08)}
+  #modeBar button[aria-pressed="true"]{
+    background:rgba(99,102,241,.85);color:#fff;
+    box-shadow:0 2px 10px rgba(99,102,241,.4);
+  }
+  #modeBar .sep{width:1px;height:16px;background:rgba(148,163,184,.25);margin:0 2px}
+  #orbitBadge{
+    position:absolute;top:12px;right:12px;z-index:4;
+    display:none;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+    background:rgba(79,70,229,.82);border:1px solid rgba(199,210,254,.45);
+    color:#fff;font-size:11.5px;font-weight:700;backdrop-filter:blur(8px);
+    box-shadow:0 6px 20px rgba(79,70,229,.45);
+  }
+  #orbitBadge.on{display:inline-flex}
+  #orbitBadge button{
+    border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;
+    width:18px;height:18px;font-size:11px;line-height:1;cursor:pointer;padding:0;
+  }
+  #orbitBadge button:hover{background:rgba(255,255,255,.35)}
+  @media (max-width:860px){
+    #modeBar{top:8px;left:8px;gap:2px;padding:3px}
+    #modeBar button{height:26px;padding:0 8px;font-size:10.5px}
+    #orbitBadge{top:44px;right:8px;font-size:10.5px;padding:4px 9px}
+  }
 </style>
 </head>
 <body class="locked">
@@ -355,11 +423,22 @@ document.getElementById('appNav').addEventListener('click', function (e) {
 
 <main id="stage">
   <canvas id="cv" aria-label="지식그래프 캔버스"></canvas>
+  <div id="modeBar" role="group" aria-label="3D 레이아웃">
+    <button id="mGalaxy" type="button" aria-pressed="true" title="은하계 나선형 배치">🌌 은하계</button>
+    <button id="mCluster" type="button" aria-pressed="false" title="카테고리별 3D 군집체 배치">🫧 군집체</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="mSpin" type="button" aria-pressed="true" title="자동 회전 켜기/끄기">⟳ 회전</button>
+  </div>
+  <div id="orbitBadge" role="status" aria-live="polite">
+    <span id="orbitText">궤도 집중</span>
+    <button id="orbitExit" type="button" aria-label="궤도 집중 해제">✕</button>
+  </div>
   <div id="hint">노드를 누르면 관련 내용이 팝업으로 열립니다 · 끌어서 옮기고, 스크롤로 확대하세요</div>
   <div id="zoomPct">100%</div>
   <div id="tooltip" role="status" aria-live="polite"></div>
 
   <div id="tools">
+    <button id="z3d" type="button" title="3D 은하계/군집체 보기 전환 (키: 3)" aria-label="3D 보기 전환" aria-pressed="false">3D</button>
     <button id="zIn" type="button" title="확대" aria-label="확대">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
@@ -721,6 +800,7 @@ function nodeVisible(n) { return filterCat === 'all' || n.category === filterCat
 
 function draw() {
   if (!ctx) return;
+  if (is3D) { draw3D(); return; }
   const k = view.k;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -1043,6 +1123,7 @@ function hitTest(sx, sy) {
 
 function onPointerDown(e) {
   if (document.body.classList.contains('locked')) return;
+  if (is3D) { onPointerDown3D(e); return; }
   canvas.setPointerCapture(e.pointerId);
   const p = localPoint(e);
   pointers.set(e.pointerId, p);
@@ -1066,6 +1147,7 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
+  if (is3D) { onPointerMove3D(e); return; }
   const p = localPoint(e);
 
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
@@ -1130,6 +1212,7 @@ function onPointerMove(e) {
 }
 
 function onPointerUp(e) {
+  if (is3D) { onPointerUp3D(e); return; }
   const p = pointers.get(e.pointerId) || localPoint(e);
   pointers.delete(e.pointerId);
 
@@ -1163,6 +1246,7 @@ function onPointerUp(e) {
 
 function onWheel(e) {
   e.preventDefault();
+  if (is3D) { onWheel3D(e); return; }
   const p = localPoint(e);
   const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0016));
   zoomAt(p.x, p.y, f);
@@ -1314,6 +1398,606 @@ function readInline() {
   catch (e) { return null; }
 }
 
+/* ════════════════════════════════════════════════════════════════
+ *  3D 은하계(Galaxy) / 군집체(Cluster) 엔진 (외부 라이브러리 무의존)
+ * ════════════════════════════════════════════════════════════════ */
+let is3D = false;
+let layout3D = 'galaxy';   // 'galaxy' | 'cluster'
+let spin3D = true;
+let raf3D = 0;
+let lastFrame3D = 0;
+let orbitFocus = null;     // 트리플클릭 궤도 집중 노드
+let orbit2Hop = null;      // 궤도 집중 시 2-hop 이웃 Set
+let stars3D = [];
+let clusterCenters3D = [];
+let pulses3D = [];         // 클릭 파동 효과 [{x,y,z,t,color}]
+let projMap3D = new Map(); // id -> {sx, sy, r, depth, scale}
+
+const cam3D = {
+  yaw: 0.55, pitch: 0.42, dist: 760,
+  tYaw: 0.55, tPitch: 0.42, tDist: 760,
+  cx: 0, cy: 0, cz: 0,
+  tcx: 0, tcy: 0, tcz: 0,
+  fov: 680
+};
+
+let drag3D = null;         // {mode:'orbit'|'pan'|'node', node?, sx, sy, lx, ly}
+let pinch3D = null;
+let clickState3D = { count: 0, time: 0, nodeId: null, timer: 0 };
+const HINT_2D = '노드를 누르면 관련 내용이 팝업으로 열립니다 · 끌어서 옮기고, 스크롤로 확대하세요';
+const HINT_3D = '드래그: 3D 회전 · 클릭: 선택 · 더블클릭: 집중/상세 · 트리플클릭: 궤도집중/배치전환';
+
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return [129, 140, 248];
+  const v = parseInt(m[1], 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+function catHex(cat) { return (CAT[cat] && CAT[cat].color) || '#818cf8'; }
+function catRgba(cat, a) { const [r, g, b] = hexToRgb(catHex(cat)); return `rgba(${r},${g},${b},${a})`; }
+
+function initStars3D() {
+  if (stars3D.length) return;
+  let s = 918273;
+  const r = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  for (let i = 0; i < 260; i++) {
+    stars3D.push({
+      x: r(), y: r(),
+      size: 0.6 + r() * 1.6,
+      alpha: 0.25 + r() * 0.65,
+      twinkle: r() * Math.PI * 2,
+      speed: 0.8 + r() * 1.8,
+      depth: 0.25 + r() * 0.75
+    });
+  }
+}
+
+function computeLayout3D(mode, snap = false) {
+  layout3D = mode;
+  clusterCenters3D = [];
+  const byCat = {};
+  for (const n of N) (byCat[n.category] = byCat[n.category] || []).push(n);
+  const cats = CAT_ORDER.filter((c) => (byCat[c] || []).length > 0);
+  const nCats = Math.max(1, cats.length);
+
+  if (mode === 'galaxy') {
+    const armCount = Math.max(3, Math.min(nCats, 6));
+    const maxR = 230 + Math.sqrt(N.length) * 26;
+    cats.forEach((cat, ci) => {
+      const list = (byCat[cat] || []).slice().sort((a, b) => neighborDegree(b.id) - neighborDegree(a.id));
+      const baseAngle = (ci / armCount) * Math.PI * 2;
+      list.forEach((n, i) => {
+        const deg = neighborDegree(n.id);
+        const t = list.length > 1 ? i / (list.length - 1) : 0.15;
+        // 허브 노드는 은하 중심 가까이에, 나머지는 나선 팔을 따라 외곽으로 배치
+        const rad = 36 + Math.pow(t, 0.82) * maxR + (deg === 0 ? 45 : 0);
+        const swirl = t * 2.55;
+        const jitterA = ((i * 73 + ci * 31) % 100) / 100 - 0.5;
+        const jitterY = ((i * 41 + ci * 17) % 100) / 100 - 0.5;
+        const angle = baseAngle + swirl + jitterA * 0.42;
+        const thickness = (1 - t * 0.55) * 68;
+        const tx = Math.cos(angle) * rad;
+        const tz = Math.sin(angle) * rad;
+        const ty = jitterY * thickness + Math.sin(angle * 2) * 18;
+        n.tx3 = tx; n.ty3 = ty; n.tz3 = tz;
+        if (snap || typeof n.x3 !== 'number') { n.x3 = tx; n.y3 = ty; n.z3 = tz; }
+      });
+    });
+  } else {
+    // 군집체(Cluster): 카테고리별 3D 구체 성운 배치
+    const ringR = 210 + Math.sqrt(N.length) * 18;
+    cats.forEach((cat, ci) => {
+      const list = byCat[cat] || [];
+      const phi = (ci / nCats) * Math.PI * 2 - Math.PI / 2;
+      const elev = Math.sin(ci * 1.9) * 0.42;
+      const cx = Math.cos(phi) * Math.cos(elev) * ringR;
+      const cy = Math.sin(elev) * ringR * 0.72;
+      const cz = Math.sin(phi) * Math.cos(elev) * ringR;
+      const cr = 64 + Math.sqrt(list.length) * 18;
+      clusterCenters3D.push({ cat, x: cx, y: cy, z: cz, r: cr, color: catHex(cat) });
+      // 피보나치 구면 분포 + 허브 중심 배치
+      const sorted = list.slice().sort((a, b) => neighborDegree(b.id) - neighborDegree(a.id));
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      sorted.forEach((n, i) => {
+        const y = sorted.length > 1 ? 1 - (i / (sorted.length - 1)) * 2 : 0;
+        const rr = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = golden * i;
+        const shell = i === 0 ? 0.12 : 0.34 + 0.66 * Math.sqrt(i / Math.max(1, sorted.length));
+        const tx = cx + Math.cos(theta) * rr * cr * shell;
+        const ty = cy + y * cr * shell;
+        const tz = cz + Math.sin(theta) * rr * cr * shell;
+        n.tx3 = tx; n.ty3 = ty; n.tz3 = tz;
+        if (snap || typeof n.x3 !== 'number') { n.x3 = tx; n.y3 = ty; n.z3 = tz; }
+      });
+    });
+  }
+}
+
+function project3D(x, y, z) {
+  const dx = x - cam3D.cx;
+  const dy = y - cam3D.cy;
+  const dz = z - cam3D.cz;
+  const cosY = Math.cos(cam3D.yaw), sinY = Math.sin(cam3D.yaw);
+  const rx = dx * cosY - dz * sinY;
+  const rz1 = dx * sinY + dz * cosY;
+  const cosP = Math.cos(cam3D.pitch), sinP = Math.sin(cam3D.pitch);
+  const ry = dy * cosP - rz1 * sinP;
+  const rz = dy * sinP + rz1 * cosP + cam3D.dist;
+  if (rz <= 25) return null;
+  const scale = cam3D.fov / rz;
+  return { sx: W / 2 + rx * scale, sy: H / 2 + ry * scale, depth: rz, scale };
+}
+
+function addPulse3D(n) {
+  if (!n) return;
+  pulses3D.push({ x: n.x3, y: n.y3, z: n.z3, t: 0, color: catHex(n.category) });
+}
+
+function fit3D() {
+  clearOrbitFocus(true);
+  const base = layout3D === 'galaxy' ? 680 + Math.sqrt(N.length) * 32 : 660 + Math.sqrt(N.length) * 28;
+  cam3D.tcx = 0; cam3D.tcy = 0; cam3D.tcz = 0;
+  cam3D.tDist = isMobile() ? base * 1.28 : base;
+  cam3D.tPitch = layout3D === 'galaxy' ? 0.56 : 0.3;
+  updateZoomLabel3D();
+}
+
+function updateZoomLabel3D() {
+  const pct = Math.round(clamp((780 / cam3D.tDist) * 100, 15, 500));
+  $('#zoomPct').textContent = pct + '%';
+}
+
+function setOrbitFocus(n) {
+  orbitFocus = n;
+  orbit2Hop = new Set([n.id]);
+  const oneHop = adj.get(n.id) || [];
+  for (const e of oneHop) {
+    const oid = e.a.id === n.id ? e.b.id : e.a.id;
+    orbit2Hop.add(oid);
+    for (const e2 of (adj.get(oid) || [])) {
+      orbit2Hop.add(e2.a.id === oid ? e2.b.id : e2.a.id);
+    }
+  }
+  cam3D.tcx = n.x3; cam3D.tcy = n.y3; cam3D.tcz = n.z3;
+  cam3D.tDist = 300;
+  spin3D = true;
+  $('#mSpin').setAttribute('aria-pressed', 'true');
+  $('#orbitText').textContent = `궤도 집중: ${n.label}`;
+  $('#orbitBadge').classList.add('on');
+  addPulse3D(n);
+  toast(`궤도 집중 모드: ${n.label} (연결 군집 ${orbit2Hop.size}개)`, 2400);
+}
+
+function clearOrbitFocus(silent = false) {
+  if (!orbitFocus) return;
+  orbitFocus = null;
+  orbit2Hop = null;
+  $('#orbitBadge').classList.remove('on');
+  if (!silent) toast('궤도 집중 모드를 해제했습니다.', 1500);
+}
+
+function setLayout3D(mode) {
+  computeLayout3D(mode, false);
+  $('#mGalaxy').setAttribute('aria-pressed', mode === 'galaxy' ? 'true' : 'false');
+  $('#mCluster').setAttribute('aria-pressed', mode === 'cluster' ? 'true' : 'false');
+  if (!orbitFocus) {
+    cam3D.tPitch = mode === 'galaxy' ? 0.56 : 0.3;
+  }
+  toast(mode === 'galaxy' ? '은하계 나선 배치로 전환합니다.' : '카테고리별 3D 군집체로 전환합니다.', 1800);
+}
+
+function toggle3D(force) {
+  const next = typeof force === 'boolean' ? force : !is3D;
+  if (next === is3D) return;
+  is3D = next;
+  stage.classList.toggle('mode3d', is3D);
+  $('#z3d').classList.toggle('on', is3D);
+  $('#z3d').setAttribute('aria-pressed', is3D ? 'true' : 'false');
+  $('#z3d').textContent = is3D ? '2D' : '3D';
+  $('#hint').textContent = is3D ? HINT_3D : HINT_2D;
+  $('#hint').classList.remove('off');
+  setTimeout(() => { $('#hint').classList.add('off'); }, 5200);
+
+  if (is3D) {
+    initStars3D();
+    if (!N.length || typeof N[0].x3 !== 'number') computeLayout3D(layout3D, true);
+    fit3D();
+    lastFrame3D = performance.now();
+    if (!raf3D) raf3D = requestAnimationFrame(loop3D);
+  } else {
+    if (raf3D) { cancelAnimationFrame(raf3D); raf3D = 0; }
+    clearOrbitFocus(true);
+    updateZoomLabel();
+    needsDraw = true;
+    draw();
+  }
+}
+
+function loop3D(now) {
+  if (!is3D) { raf3D = 0; return; }
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame3D) / 1000));
+  lastFrame3D = now;
+
+  // 부드러운 카메라 자동 회전 및 보간
+  if (spin3D && !drag3D) cam3D.tYaw += dt * (orbitFocus ? 0.32 : 0.11);
+  const lerpK = 1 - Math.exp(-dt * 7.5);
+  cam3D.yaw += (cam3D.tYaw - cam3D.yaw) * lerpK;
+  cam3D.pitch += (cam3D.tPitch - cam3D.pitch) * lerpK;
+  cam3D.dist += (cam3D.tDist - cam3D.dist) * lerpK;
+  cam3D.cx += (cam3D.tcx - cam3D.cx) * lerpK;
+  cam3D.cy += (cam3D.tcy - cam3D.cy) * lerpK;
+  cam3D.cz += (cam3D.tcz - cam3D.cz) * lerpK;
+
+  // 노드 3D 위치 보간 (은하계 ↔ 군집체 모핑)
+  const nLerp = 1 - Math.exp(-dt * 4.5);
+  for (const n of N) {
+    if (drag3D && drag3D.node === n) continue;
+    n.x3 += (n.tx3 - n.x3) * nLerp;
+    n.y3 += (n.ty3 - n.y3) * nLerp;
+    n.z3 += (n.tz3 - n.z3) * nLerp;
+  }
+
+  // 클릭 파동 효과 업데이트
+  for (let i = pulses3D.length - 1; i >= 0; i--) {
+    pulses3D[i].t += dt * 1.45;
+    if (pulses3D[i].t >= 1) pulses3D.splice(i, 1);
+  }
+
+  draw3D(now * 0.001);
+  raf3D = requestAnimationFrame(loop3D);
+}
+
+function draw3D(timeSec = performance.now() * 0.001) {
+  if (!ctx) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // 1) 배경 별빛(Starfield) + 미세한 시차(Parallax)
+  ctx.save();
+  for (const s of stars3D) {
+    const px = ((s.x * W - cam3D.yaw * 52 * s.depth) % W + W) % W;
+    const py = ((s.y * H + cam3D.pitch * 36 * s.depth) % H + H) % H;
+    const tw = 0.65 + 0.35 * Math.sin(timeSec * s.speed + s.twinkle);
+    ctx.globalAlpha = s.alpha * tw;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(px, py, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 2) 은하 중심 성운 / 군집체 성운 헤일로
+  if (layout3D === 'galaxy') {
+    const c = project3D(0, 0, 0);
+    if (c) {
+      const gr = clamp(240 * c.scale, 60, 420);
+      const g = ctx.createRadialGradient(c.sx, c.sy, 0, c.sx, c.sy, gr);
+      g.addColorStop(0, 'rgba(199,210,254,0.28)');
+      g.addColorStop(0.32, 'rgba(99,102,241,0.14)');
+      g.addColorStop(0.68, 'rgba(139,92,246,0.05)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(c.sx, c.sy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    for (const cc of clusterCenters3D) {
+      if (filterCat !== 'all' && cc.cat !== filterCat) continue;
+      const p = project3D(cc.x, cc.y, cc.z);
+      if (!p) continue;
+      const gr = clamp(cc.r * 1.65 * p.scale, 28, 280);
+      const [r, g, b] = hexToRgb(cc.color);
+      const grad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, gr);
+      grad.addColorStop(0, `rgba(${r},${g},${b},0.16)`);
+      grad.addColorStop(0.55, `rgba(${r},${g},${b},0.05)`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 3) 모든 노드 투영 + 깊이 정렬(Painter's algorithm)
+  projMap3D.clear();
+  const list = [];
+  for (const n of N) {
+    if (!nodeVisible(n)) continue;
+    const p = project3D(n.x3, n.y3, n.z3);
+    if (!p) continue;
+    const rad = clamp(n.r * p.scale * 1.05, 2.1, 30);
+    const info = { n, sx: p.sx, sy: p.sy, r: rad, depth: p.depth, scale: p.scale };
+    projMap3D.set(n.id, info);
+    list.push(info);
+  }
+  list.sort((a, b) => b.depth - a.depth);
+
+  // 선택/호버 이웃 집합 계산
+  const focus = selected || hovered;
+  const nbr = new Set();
+  if (focus) {
+    nbr.add(focus.id);
+    for (const e of (adj.get(focus.id) || [])) {
+      nbr.add(e.a.id === focus.id ? e.b.id : e.a.id);
+    }
+  }
+
+  // 4) 엣지 렌더링
+  ctx.lineCap = 'round';
+  for (const e of L) {
+    const a = projMap3D.get(e.a.id);
+    const b = projMap3D.get(e.b.id);
+    if (!a || !b) continue;
+    const avgDepth = (a.depth + b.depth) * 0.5;
+    const fog = clamp(1.35 - avgDepth / 1500, 0.08, 0.9);
+    const isFocusEdge = focus && (e.a.id === focus.id || e.b.id === focus.id);
+    const isOrbitEdge = orbit2Hop && orbit2Hop.has(e.a.id) && orbit2Hop.has(e.b.id);
+    let alphaE = fog * 0.24;
+    if (query) alphaE = (matches(e.a) || matches(e.b)) ? 0.55 : 0.04;
+    if (orbit2Hop) alphaE = isOrbitEdge ? 0.52 : 0.03;
+    if (isFocusEdge) alphaE = 0.85;
+    ctx.strokeStyle = isFocusEdge ? catRgba(focus.category, alphaE) : `rgba(148,163,184,${alphaE.toFixed(3)})`;
+    ctx.lineWidth = isFocusEdge ? clamp(1.8 * a.scale, 1.2, 2.8) : clamp(0.8 * a.scale, 0.5, 1.4);
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.stroke();
+  }
+
+  // 5) 클릭 파동(Shockwave) 링
+  for (const pl of pulses3D) {
+    const p = project3D(pl.x, pl.y, pl.z);
+    if (!p) continue;
+    const rr = (12 + pl.t * 86) * p.scale;
+    const [r, g, b] = hexToRgb(pl.color);
+    ctx.strokeStyle = `rgba(${r},${g},${b},${(1 - pl.t).toFixed(3)})`;
+    ctx.lineWidth = 2.2 * (1 - pl.t) + 0.6;
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, rr, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 6) 노드 구체 렌더링 (글로우 + 하이라이트)
+  const labelQueue = [];
+  for (const it of list) {
+    const { n, sx, sy, r, depth } = it;
+    const fog = clamp(1.38 - depth / 1550, 0.22, 1);
+    let a = fog;
+    if (query && !matches(n)) a *= 0.14;
+    if (orbit2Hop && !orbit2Hop.has(n.id)) a *= 0.14;
+    if (focus && !nbr.has(n.id) && !orbit2Hop) a *= 0.26;
+    const isSel = selected === n;
+    const isHov = hovered === n;
+    const isHit = query && matches(n);
+    const col = catHex(n.category);
+    const [cr, cg, cb] = hexToRgb(col);
+
+    // 외곽 광채
+    const haloR = r * (isSel || isHov ? 3.2 : isHit ? 2.8 : 2.1);
+    const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+    halo.addColorStop(0, `rgba(${cr},${cg},${cb},${(a * (isSel || isHov ? 0.65 : 0.36)).toFixed(3)})`);
+    halo.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3D 구체 본체
+    const sg = ctx.createRadialGradient(sx - r * 0.32, sy - r * 0.32, r * 0.08, sx, sy, r);
+    sg.addColorStop(0, `rgba(255,255,255,${clamp(a * 1.1, 0, 1).toFixed(3)})`);
+    sg.addColorStop(0.35, `rgba(${cr},${cg},${cb},${a.toFixed(3)})`);
+    sg.addColorStop(1, `rgba(${Math.round(cr * 0.35)},${Math.round(cg * 0.35)},${Math.round(cb * 0.45)},${a.toFixed(3)})`);
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isSel || isHov || isHit) {
+      ctx.strokeStyle = isSel ? '#ffffff' : `rgba(255,255,255,${(a * 0.85).toFixed(3)})`;
+      ctx.lineWidth = isSel ? 2 : 1.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r + 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const deg = neighborDegree(n.id);
+    if (isSel || isHov || isHit || (orbit2Hop && orbit2Hop.has(n.id) && r > 6) || (r > 7.8 && deg >= 3)) {
+      labelQueue.push({ n, sx, sy, r, a, priority: isSel ? 3 : isHov ? 2 : isHit ? 1.5 : 1 });
+    }
+  }
+
+  // 7) 라벨 렌더링 (최대 38개로 쾌적한 가독성 유지)
+  labelQueue.sort((a, b) => b.priority - a.priority || b.r - a.r);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const maxLabels = isMobile() ? 22 : 38;
+  for (let i = 0; i < Math.min(labelQueue.length, maxLabels); i++) {
+    const it = labelQueue[i];
+    const fs = clamp(Math.round(9.5 + it.r * 0.25), 10, 14);
+    ctx.font = `${it.priority >= 2 ? 700 : 600} ${fs}px Pretendard, -apple-system, sans-serif`;
+    const tx = it.sx, ty = it.sy + it.r + 4;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgba(5,7,18,${clamp(it.a * 0.9, 0, 0.9).toFixed(3)})`;
+    ctx.strokeText(it.n.label, tx, ty);
+    ctx.fillStyle = `rgba(241,245,249,${clamp(it.a * 1.05, 0.35, 1).toFixed(3)})`;
+    ctx.fillText(it.n.label, tx, ty);
+  }
+}
+
+function hitTest3D(sx, sy) {
+  let best = null, bestDepth = Infinity;
+  for (const it of projMap3D.values()) {
+    const hitR = it.r + 8;
+    if (Math.hypot(it.sx - sx, it.sy - sy) <= hitR && it.depth < bestDepth) {
+      best = it.n;
+      bestDepth = it.depth;
+    }
+  }
+  return best;
+}
+
+function onPointerDown3D(e) {
+  canvas.setPointerCapture(e.pointerId);
+  const p = localPoint(e);
+  pointers.set(e.pointerId, p);
+  moved = 0; last = p;
+
+  if (pointers.size === 2) {
+    const [a, b] = Array.from(pointers.values());
+    pinch3D = { d: Math.hypot(a.x - b.x, a.y - b.y) };
+    drag3D = null;
+    return;
+  }
+
+  const n = hitTest3D(p.x, p.y);
+  if (n && !e.shiftKey && e.button !== 2) {
+    drag3D = { mode: 'node', node: n, sx: p.x, sy: p.y, lx: p.x, ly: p.y };
+  } else if (e.shiftKey || e.button === 2) {
+    drag3D = { mode: 'pan', sx: p.x, sy: p.y, lx: p.x, ly: p.y };
+  } else {
+    drag3D = { mode: 'orbit', sx: p.x, sy: p.y, lx: p.x, ly: p.y };
+  }
+  canvas.classList.add('grabbing');
+}
+
+function onPointerMove3D(e) {
+  const p = localPoint(e);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+
+  if (pointers.size === 2 && pinch3D) {
+    const [a, b] = Array.from(pointers.values());
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch3D.d > 4) {
+      cam3D.tDist = clamp(cam3D.tDist * (pinch3D.d / d), 140, 2200);
+      updateZoomLabel3D();
+    }
+    pinch3D = { d };
+    return;
+  }
+
+  if (drag3D) {
+    const dx = p.x - drag3D.lx, dy = p.y - drag3D.ly;
+    moved += Math.hypot(dx, dy);
+    drag3D.lx = p.x; drag3D.ly = p.y;
+
+    if (drag3D.mode === 'orbit') {
+      cam3D.tYaw += dx * 0.0068;
+      cam3D.tPitch = clamp(cam3D.tPitch + dy * 0.006, -1.35, 1.35);
+    } else if (drag3D.mode === 'pan') {
+      const k = cam3D.dist / cam3D.fov;
+      const cosY = Math.cos(cam3D.yaw), sinY = Math.sin(cam3D.yaw);
+      cam3D.tcx -= (dx * cosY) * k;
+      cam3D.tcz += (dx * sinY) * k;
+      cam3D.tcy -= dy * k;
+    } else if (drag3D.mode === 'node' && moved > 5) {
+      const n = drag3D.node;
+      const k = cam3D.dist / cam3D.fov;
+      const cosY = Math.cos(cam3D.yaw), sinY = Math.sin(cam3D.yaw);
+      n.x3 += dx * cosY * k;
+      n.z3 -= dx * sinY * k;
+      n.y3 += dy * k;
+      n.tx3 = n.x3; n.ty3 = n.y3; n.tz3 = n.z3;
+    }
+    return;
+  }
+
+  const n = hitTest3D(p.x, p.y);
+  if (n !== hovered) {
+    hovered = n;
+    canvas.classList.toggle('onnode', !!n);
+    const tip = $('#tooltip');
+    if (n) {
+      tip.textContent = n.label;
+      tip.style.left = p.x + 'px';
+      tip.style.top = p.y + 'px';
+      tip.classList.add('on');
+    } else {
+      tip.classList.remove('on');
+    }
+  } else if (n) {
+    const tip = $('#tooltip');
+    tip.style.left = p.x + 'px';
+    tip.style.top = p.y + 'px';
+  }
+}
+
+function handleMultiClick3D(n) {
+  const now = performance.now();
+  const id = n ? n.id : '__bg__';
+  if (clickState3D.nodeId === id && now - clickState3D.time < 420) {
+    clickState3D.count += 1;
+  } else {
+    clickState3D.count = 1;
+    clickState3D.nodeId = id;
+  }
+  clickState3D.time = now;
+  clearTimeout(clickState3D.timer);
+
+  if (n) {
+    if (clickState3D.count === 1) {
+      // 1x 클릭: 선택 + 연결 하이라이트 + 파동 효과
+      selected = n;
+      addPulse3D(n);
+      cam3D.tcx = n.x3 * 0.45; cam3D.tcy = n.y3 * 0.45; cam3D.tcz = n.z3 * 0.45;
+      clickState3D.timer = setTimeout(() => { clickState3D.count = 0; }, 430);
+    } else if (clickState3D.count === 2) {
+      // 2x 더블클릭: 집중 줌 + 상세 팝업 열기
+      clickState3D.timer = setTimeout(() => {
+        selected = n;
+        addPulse3D(n);
+        cam3D.tcx = n.x3; cam3D.tcy = n.y3; cam3D.tcz = n.z3;
+        cam3D.tDist = 340;
+        renderPanel(n);
+        openPanel();
+        updateZoomLabel3D();
+        clickState3D.count = 0;
+      }, 220);
+    } else if (clickState3D.count >= 3) {
+      // 3x 트리플클릭: 궤도 집중 모드 (2-hop 군집 하이라이트 + 자동 공전)
+      clickState3D.count = 0;
+      setOrbitFocus(n);
+    }
+  } else {
+    if (clickState3D.count === 1) {
+      clickState3D.timer = setTimeout(() => {
+        if (selected && panelOpen) closePanel();
+        else selected = null;
+        clickState3D.count = 0;
+      }, 280);
+    } else if (clickState3D.count === 2) {
+      clickState3D.timer = setTimeout(() => {
+        fit3D();
+        clickState3D.count = 0;
+      }, 240);
+    } else if (clickState3D.count >= 3) {
+      clickState3D.count = 0;
+      setLayout3D(layout3D === 'galaxy' ? 'cluster' : 'galaxy');
+    }
+  }
+}
+
+function onPointerUp3D(e) {
+  pointers.delete(e.pointerId);
+  if (pinch3D) {
+    if (pointers.size < 2) pinch3D = null;
+    if (!pointers.size) { drag3D = null; canvas.classList.remove('grabbing'); }
+    return;
+  }
+  if (!drag3D) return;
+  const n = drag3D.mode === 'node' ? drag3D.node : null;
+  const wasClick = moved < 6;
+  drag3D = null;
+  canvas.classList.remove('grabbing');
+  if (wasClick) handleMultiClick3D(n);
+}
+
+function onWheel3D(e) {
+  const f = Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0014));
+  cam3D.tDist = clamp(cam3D.tDist * f, 140, 2200);
+  updateZoomLabel3D();
+}
+
 async function boot() {
   canvas = $('#cv'); ctx = canvas.getContext('2d'); stage = $('#stage');
 
@@ -1349,13 +2033,32 @@ async function boot() {
     if (!pointers.size) { hovered = null; canvas.classList.remove('onnode'); $('#tooltip').classList.remove('on'); needsDraw = true; draw(); }
   });
   canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('dblclick', () => fitView());
+  canvas.addEventListener('dblclick', () => { if (!is3D) fitView(); });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  $('#zIn').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.28));
-  $('#zOut').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.28));
-  $('#zFit').addEventListener('click', () => fitView());
-  $('#zReset').addEventListener('click', relayout);
+  $('#z3d').addEventListener('click', () => toggle3D());
+  $('#mGalaxy').addEventListener('click', () => setLayout3D('galaxy'));
+  $('#mCluster').addEventListener('click', () => setLayout3D('cluster'));
+  $('#mSpin').addEventListener('click', () => {
+    spin3D = !spin3D;
+    $('#mSpin').setAttribute('aria-pressed', spin3D ? 'true' : 'false');
+    toast(spin3D ? '자동 회전을 켰습니다.' : '자동 회전을 껐습니다.', 1200);
+  });
+  $('#orbitExit').addEventListener('click', () => clearOrbitFocus());
+
+  $('#zIn').addEventListener('click', () => {
+    if (is3D) { cam3D.tDist = clamp(cam3D.tDist / 1.28, 140, 2200); updateZoomLabel3D(); }
+    else zoomAt(W / 2, H / 2, 1.28);
+  });
+  $('#zOut').addEventListener('click', () => {
+    if (is3D) { cam3D.tDist = clamp(cam3D.tDist * 1.28, 140, 2200); updateZoomLabel3D(); }
+    else zoomAt(W / 2, H / 2, 1 / 1.28);
+  });
+  $('#zFit').addEventListener('click', () => { if (is3D) fit3D(); else fitView(); });
+  $('#zReset').addEventListener('click', () => {
+    if (is3D) { computeLayout3D(layout3D, false); fit3D(); toast('3D 배치를 재정렬했습니다.', 1500); }
+    else relayout();
+  });
   $('#pClose').addEventListener('click', closePanel);
   $('#scrim').addEventListener('click', closePanel);
 
@@ -1368,7 +2071,17 @@ async function boot() {
   sp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       const first = N.find((n) => matchSet.has(n.id));
-      if (first) { selectNode(first, { focus: true, zoom: 1.25 }); }
+      if (first) {
+        if (is3D) {
+          selected = first;
+          addPulse3D(first);
+          cam3D.tcx = first.x3; cam3D.tcy = first.y3; cam3D.tcz = first.z3;
+          cam3D.tDist = 340;
+          updateZoomLabel3D();
+        } else {
+          selectNode(first, { focus: true, zoom: 1.25 });
+        }
+      }
     }
     if (e.key === 'Escape') { sp.value = ''; runSearch(''); }
   });
@@ -1376,11 +2089,24 @@ async function boot() {
 
   document.addEventListener('keydown', (e) => {
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
-    if (e.key === 'Escape') { if (selected) closePanel(); }
-    else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.25);
-    else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.25);
-    else if (e.key === 'f' || e.key === 'F') fitView();
-    else if (e.key === 'r' || e.key === 'R') relayout();
+    if (e.key === 'Escape') {
+      if (selected && panelOpen) closePanel();
+      else if (is3D && orbitFocus) clearOrbitFocus();
+    }
+    else if (e.key === '3') toggle3D();
+    else if (e.key === '+' || e.key === '=') {
+      if (is3D) { cam3D.tDist = clamp(cam3D.tDist / 1.25, 140, 2200); updateZoomLabel3D(); }
+      else zoomAt(W / 2, H / 2, 1.25);
+    }
+    else if (e.key === '-') {
+      if (is3D) { cam3D.tDist = clamp(cam3D.tDist * 1.25, 140, 2200); updateZoomLabel3D(); }
+      else zoomAt(W / 2, H / 2, 1 / 1.25);
+    }
+    else if (e.key === 'f' || e.key === 'F') { if (is3D) fit3D(); else fitView(); }
+    else if (e.key === 'r' || e.key === 'R') {
+      if (is3D) { computeLayout3D(layout3D, false); fit3D(); }
+      else relayout();
+    }
   });
 
   const hideHint = () => { $('#hint').classList.add('off'); };
